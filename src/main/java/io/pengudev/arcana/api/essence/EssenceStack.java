@@ -197,4 +197,8 @@ public class EssenceStack {
     if (essence == Essence.EMPTY) return EMPTY;
     return new EssenceStack(essence, amount);
   }
+
+  public static EssenceStack of(Essence essence, int amount) {
+    return new EssenceStack(essence, amount);
+  }
 }

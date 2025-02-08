@@ -2,7 +2,7 @@ package io.pengudev.arcana.api.registry;
 
 import io.pengudev.arcana.ArcanaMod;
 import io.pengudev.arcana.api.essence.Essence;
-import io.pengudev.arcana.api.research.ResearchCategoryList;
+import io.pengudev.arcana.api.research.ResearchNote;
 import io.pengudev.arcana.api.wand.WandBody;
 import io.pengudev.arcana.api.wand.WandCap;
 import io.pengudev.arcana.api.wand.WandTriggerEvent;
@@ -10,8 +10,7 @@ import io.pengudev.arcana.api.wand.WandTriggerEvent;
 public class ArcanaRegistries {
 
   public static final ArcanaRegistry.StringKeyRegistry<Essence> ESSENCE = new EssenceRegistry();
-
-  public static final ArcanaRegistry.ResourceLocationKeyRegistry<ResearchCategoryList> RESEARCH_CATEGORIES = new ResearchCategoryRegistry();
+  public static final ArcanaRegistry.ResourceLocationKeyRegistry<ResearchNote> RESEARCH = new ArcanaRegistry.ResourceLocationKeyRegistry<>(ArcanaMod.rl("research"));
 
   public static final ArcanaRegistry.StringKeyRegistry<WandBody> WAND_RODS = new ArcanaRegistry.StringKeyRegistry<>(ArcanaMod.rl("wand_rods"));
 

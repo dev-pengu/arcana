@@ -187,4 +187,12 @@ public class EssenceList implements Iterable<EssenceStack> {
     tag.put("Essences", essenceList);
     return tag;
   }
+
+  public static EssenceList of(EssenceStack... stacks) {
+    EssenceList list = new EssenceList();
+    for (var stack : stacks) {
+      list.add(stack.getEssence(), stack.getAmount());
+    }
+    return list;
+  }
 }

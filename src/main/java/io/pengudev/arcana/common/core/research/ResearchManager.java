@@ -1,11 +1,10 @@
 package io.pengudev.arcana.common.core.research;
 
 import io.pengudev.arcana.ArcanaMod;
-import io.pengudev.arcana.api.essence.Essence;
 import io.pengudev.arcana.api.essence.EssenceList;
 import io.pengudev.arcana.api.registry.ArcanaRegistries;
 import io.pengudev.arcana.api.research.ResearchCategoryList;
-import io.pengudev.arcana.api.research.ResearchItem;
+import io.pengudev.arcana.api.research.ResearchNote;
 import io.pengudev.arcana.api.research.ResearchTrigger;
 import io.pengudev.arcana.api.research.ResearchTrigger.EntityTrigger;
 import io.pengudev.arcana.api.research.ResearchTrigger.EssenceResearchTrigger;
@@ -27,7 +26,6 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.registries.ForgeRegistries;
 
-import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -53,8 +51,8 @@ public class ResearchManager {
 
     private final ConcurrentMap<UUID, Set<String>> completedResearch = new ConcurrentHashMap<>();
 
-    private final Set<ResearchItem> allHiddenResearch = null;
-    private final Set<ResearchItem> allResearch = null;
+    private final Set<ResearchNote> allHiddenResearch = null;
+    private final Set<ResearchNote> allResearch = null;
 
     public ResearchManager() {}
 
@@ -68,7 +66,7 @@ public class ResearchManager {
         for (ResearchCategoryList categoryList : ArcanaRegistries.RESEARCH_CATEGORIES) {
 
             itemLoop:
-            for (ResearchItem item : categoryList.getResearch().values()) {
+            for (ResearchNote item : categoryList.getResearch().values()) {
                 boolean valid = item.getId() != null && (item.isLost() || item.isHidden()) &&
                         !isResearchComplete(player.getUUID(), item.getId());
                 if (!valid) {
