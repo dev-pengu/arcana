@@ -1,15 +1,17 @@
 package io.pengudev.arcana.client;
 
-import io.pengudev.arcana.common.CommonProxy;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
-public class ClientProxy extends CommonProxy {
+public class ClientProxy {
 
-    public ClientProxy() {
-        super();
-        init();
-    }
+  public ClientProxy(IEventBus eventBus) {
+    eventBus.register(this);
+  }
 
-    public static void init() {
-
-    }
+  @SubscribeEvent
+  public void clientSetup(FMLClientSetupEvent e) {
+    ClientPacketHandler.checkHandlers();
+  }
 }

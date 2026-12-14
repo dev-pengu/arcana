@@ -1,42 +1,36 @@
 package io.pengudev.arcana;
 
-import com.mojang.logging.LogUtils;
-import io.pengudev.arcana.api.ArcanaApi;
 import io.pengudev.arcana.client.ClientProxy;
+import io.pengudev.arcana.common.ArcanaAPIImpl;
 import io.pengudev.arcana.common.CommonProxy;
-import io.pengudev.arcana.common.core.InternalMethodHandler;
-import io.pengudev.arcana.common.core.research.CorruptionManager;
-import io.pengudev.arcana.common.core.research.EssenceManager;
-import io.pengudev.arcana.common.core.research.ScanManager;
-import io.pengudev.arcana.common.core.research.ResearchManager;
+import io.pengudev.arcana.config.ConfigModules;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-@Mod(ArcanaMod.MODID)
+@Mod(Constants.MOD_ID)
 public class ArcanaMod
 {
-    public static final String MODID = "arcana";
-    private static final Logger LOGGER = LogUtils.getLogger();
-    public static CommonProxy proxy;
+    private static final Logger LOGGER = LoggerFactory.getLogger(ArcanaMod.class);
 
-    public ArcanaMod() {
-        ArcanaApi.instance = this;
-        ArcanaApi.internalMethodHandler = new InternalMethodHandler();
-        proxy = DistExecutor.unsafeRunForDist(() -> ClientProxy::new, () -> CommonProxy::new);
-        proxy.setResearchManager(new ResearchManager());
-        proxy.setCorruptionManager(new CorruptionManager());
-        proxy.setEssenceManager(new EssenceManager());
-        proxy.setScanManager(new ScanManager());
-        // Register our mod's ForgeConfigSpec so that Forge can create and load the config file for us
-        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+    public ArcanaMod(FMLJavaModLoadingContext context) {
+        log().info("{} is initializing...", Constants.MOD_NAME);
+      ArcanaAPIImpl.install();
+      ConfigModules.registerAll();
+      IEventBus bus = context.getModEventBus();
+      new CommonProxy(bus);
+      if (FMLEnvironment.dist.isClient()) {
+        new ClientProxy(bus);
+      }
+
     }
 
     public static ResourceLocation rl(String id) {
-        return new ResourceLocation(ArcanaMod.MODID, id);
+        return new ResourceLocation(Constants.MOD_ID, id);
     }
 
     public static Logger log() {

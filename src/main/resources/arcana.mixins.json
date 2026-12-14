@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "refmap": "arcana.refmap.json",
+  "package": "io.pengudev.arcana.mixins",
+  "plugin": "io.pengudev.arcana.mixins.ArcanaMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+
+  ],
+  "client": [
+
+  ],
+  "injectors": {
+    "defaultRequire": 1,
+    "maxShiftBy": 5
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

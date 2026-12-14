@@ -1,49 +1,55 @@
 package io.pengudev.arcana.common;
 
-import io.pengudev.arcana.ArcanaMod;
-import io.pengudev.arcana.api.addon.AddonFinder;
-import io.pengudev.arcana.api.addon.IArcanaAddon;
-import io.pengudev.arcana.api.registry.ArcanaRegistry;
-import io.pengudev.arcana.common.core.research.CorruptionManager;
-import io.pengudev.arcana.common.core.research.EssenceManager;
-import io.pengudev.arcana.common.core.research.ScanManager;
-import io.pengudev.arcana.common.core.research.ResearchManager;
-import io.pengudev.arcana.common.data.essence.Essences;
-import lombok.Getter;
-import lombok.Setter;
+import io.pengudev.arcana.common.network.NetworkService;
+import io.pengudev.arcana.common.registry.ArcanaAspects;
+import io.pengudev.arcana.common.registry.ArcanaBlockEntities;
+import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.common.registry.ArcanaCreativeModeTabs;
+import io.pengudev.arcana.common.registry.ArcanaItems;
+import io.pengudev.arcana.common.registry.ArcanaMenus;
+import io.pengudev.arcana.common.registry.ArcanaRecipes;
+import io.pengudev.arcana.common.registry.ArcanaRegistrate;
+import io.pengudev.arcana.common.registry.ArcanaRegistration;
+import io.pengudev.arcana.common.registry.ArcanaRegistries;
+import io.pengudev.arcana.common.registry.ArcanaRegistry;
+import io.pengudev.arcana.common.registry.ArcanaSounds;
+import io.pengudev.arcana.datagen.ArcanaDatagen;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLConstructModEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
+import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
 
-@Getter
-@Setter
 public class CommonProxy {
-    private ResearchManager researchManager;
-    private EssenceManager essenceManager;
-    private ScanManager scanManager;
-    private CorruptionManager corruptionManager;
 
+  public CommonProxy(IEventBus eventBus) {
+    eventBus.register(this);
+    ArcanaRegistries.init();
+    NetworkService.init();
+    ArcanaCreativeModeTabs.init();
+    ArcanaAspects.init();
+    ArcanaItems.init();
+    ArcanaSounds.init();
+    ArcanaRecipes.init();
+    ArcanaBlocks.init();
+    ArcanaBlockEntities.init();
+    ArcanaMenus.init();
+    ArcanaDatagen.init(eventBus);
+    ArcanaRegistration.REGISTRATE.registerRegistrate(eventBus);
+  }
 
-    public CommonProxy() {
-        IEventBus eventBus = FMLJavaModLoadingContext.get().getModEventBus();
-        eventBus.register(this);
-    }
+  @SubscribeEvent
+  public void commonSetup(FMLCommonSetupEvent e) {
 
-    public static void init() {
-        ArcanaMod.log().info("Arcana common proxy init");
-        ArcanaRegistry.REGISTRIES.values().forEach(ArcanaRegistry::unfreeze);
-        Essences.init();
+  }
 
+  @SubscribeEvent
+  public void enqueueIMC(InterModEnqueueEvent e) {
 
-        AddonFinder.getAddons().forEach(IArcanaAddon::intializeAddon);
+  }
 
-        ArcanaRegistry.REGISTRIES.values().forEach(ArcanaRegistry::freeze);
-    }
-
-    @SubscribeEvent
-    public void modConstruct(FMLConstructModEvent event) {
-        // this is done to delay initialization of content to be after KJS has set up.
-        event.enqueueWork(CommonProxy::init);
-    }
+  @SubscribeEvent
+  public void loadComplete(FMLLoadCompleteEvent e) {
+    ArcanaRegistry.REGISTERED.values().forEach(ArcanaRegistry::freeze);
+  }
 }

@@ -1,0 +1,43 @@
+package io.pengudev.arcana.common;
+
+import io.pengudev.arcana.ArcanaAPI;
+import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.common.aspect.AspectApiImpl;
+import io.pengudev.arcana.config.ConfigModules;
+import io.pengudev.arcana.internal.ArcanaAPIHolder;
+import io.pengudev.arcana.module.AspectAPI;
+import java.util.Map;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import net.minecraftforge.fml.ModList;
+
+/** The mod's implementation of the public addon API. */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class ArcanaAPIImpl implements ArcanaAPI {
+
+  public static void install() {
+    ArcanaAPIHolder.install(new ArcanaAPIImpl());
+  }
+
+  @Override
+  public String getModVersion() {
+    return ModList.get().getModContainerById(Constants.MOD_ID)
+        .map(container -> container.getModInfo().getVersion().toString())
+        .orElse("unknown");
+  }
+
+  @Override
+  public <T> T configModule(Class<T> configModule) {
+    return ConfigModules.get(configModule);
+  }
+
+  @Override
+  public Map<Class<?>, Object> config() {
+    return ConfigModules.all();
+  }
+
+  @Override
+  public AspectAPI aspect() {
+    return AspectApiImpl.INSTANCE;
+  }
+}
