@@ -1,6 +1,9 @@
 package io.pengudev.arcana.datagen.handlers;
 
 import com.tterrag.registrate.providers.RegistrateLangProvider;
+import io.pengudev.arcana.common.registry.ArcanaRegistries;
+import io.pengudev.arcana.integration.jade.JadeConfig;
+import io.pengudev.arcana.integration.recipeviewer.RecipeViewerText;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -17,7 +20,15 @@ import org.jetbrains.annotations.NotNull;
 public class LangHandler {
 
   public static void init(RegistrateLangProvider provider) {
-
+    for (String[] entry : JadeConfig.ENGLISH) {
+      provider.add(entry[0], entry[1]);
+    }
+    for (RecipeViewerText text : RecipeViewerText.values()) {
+      provider.add(text.getTranslationKey(), text.getEnglishText());
+    }
+    ArcanaRegistries.ASPECTS.entries().forEach(entry -> provider.add(
+        entry.getValue().getDescriptionId(),
+        RegistrateLangProvider.toEnglishName(entry.getKey().getPath())));
   }
 
   /**

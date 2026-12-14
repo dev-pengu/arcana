@@ -1,0 +1,93 @@
+package io.pengudev.arcana.integration.probe;
+
+import io.pengudev.arcana.Constants;
+import java.util.ArrayList;
+import java.util.List;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/** What the mod's blocks show in probe overlays (Jade, The One Probe) */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class BlockProbe {
+
+  private static final String PREFIX = "probe." + Constants.MOD_ID + ".";
+
+  public enum Kind {
+    INFO
+  }
+
+  public record Line(Kind kind, Component text, float progress) {
+
+    static Line text(Kind kind, Component text) {
+      return new Line(kind, text, -1);
+    }
+
+    public boolean isProgress() {
+      return progress >= 0;
+    }
+
+    public CompoundTag save() {
+      CompoundTag tag = new CompoundTag();
+      tag.putString("kind", kind.name());
+      tag.putString("text", Component.Serializer.toJson(text));
+      tag.putFloat("progress", progress);
+      return tag;
+    }
+
+    public static @Nullable Line load(CompoundTag tag) {
+      Component text = Component.Serializer.fromJson(tag.getString("text"));
+      if (text == null) {
+        return null;
+      }
+      Kind kind;
+      try {
+        kind = Kind.valueOf(tag.getString("kind"));
+      } catch (IllegalArgumentException e) {
+        kind = Kind.INFO;
+      }
+      return new Line(kind, text, tag.getFloat("progress"));
+    }
+  }
+
+  public static ListTag save(List<Line> lines) {
+    ListTag list = new ListTag();
+    lines.forEach(line -> list.add(line.save()));
+    return list;
+  }
+
+  public static List<Line> load(ListTag list) {
+    List<Line> lines = new ArrayList<>();
+    for (int i = 0; i < list.size(); i++) {
+      Line line = Line.load(list.getCompound(i));
+      if (line != null) {
+        lines.add(line);
+      }
+    }
+    return lines;
+  }
+
+  public static List<Line> lines(Level level, BlockPos pos, Direction side, Vec3 hit) {
+    BlockEntity blockEntity = level.getBlockEntity(pos);
+    List<Line> lines = new ArrayList<>();
+    if (blockEntity == null) {
+      return lines;
+    }
+    // add to lines here
+
+    return lines;
+  }
+
+  private static MutableComponent translatable(String key, Object... args) {
+    return Component.translatable(key, args);
+  }
+}

@@ -15,7 +15,7 @@ public class ArcanaCreativeModeTabs {
 
   // TODO update icon
   public static RegistryEntry<CreativeModeTab> DEFAULT = ArcanaRegistration.REGISTRATE
-      .defaultCreativeTab("open_computers",
+      .defaultCreativeTab("arcana",
           builder -> builder
               .displayItems(
                   new RegistrateDisplayItemsGenerator("arcana", ArcanaRegistration.REGISTRATE))

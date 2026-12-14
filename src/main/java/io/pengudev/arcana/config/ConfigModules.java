@@ -3,6 +3,7 @@ package io.pengudev.arcana.config;
 import dev.toma.configuration.Configuration;
 import dev.toma.configuration.config.Config;
 import dev.toma.configuration.config.format.ConfigFormats;
+import io.pengudev.arcana.ArcanaMod;
 import io.pengudev.arcana.Constants;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -48,7 +49,7 @@ public final class ConfigModules {
         .sorted() // deterministic order in the config group screen
         .forEach(ConfigModules::register);
 
-    OpenComputers.log().info("Registered {} config module(s)", INSTANCES.size());
+    ArcanaMod.log().info("Registered {} config module(s)", INSTANCES.size());
   }
 
   private static void register(String className) {

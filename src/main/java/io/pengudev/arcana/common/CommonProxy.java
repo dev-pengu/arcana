@@ -14,8 +14,12 @@ import io.pengudev.arcana.common.registry.ArcanaRegistries;
 import io.pengudev.arcana.common.registry.ArcanaRegistry;
 import io.pengudev.arcana.common.registry.ArcanaSounds;
 import io.pengudev.arcana.datagen.ArcanaDatagen;
+import io.pengudev.arcana.integration.ModIntegration;
+import io.pengudev.arcana.integration.theoneprobe.TheOneProbePlugin;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.InterModComms;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
@@ -33,6 +37,7 @@ public class CommonProxy {
     ArcanaRecipes.init();
     ArcanaBlocks.init();
     ArcanaBlockEntities.init();
+    ModIntegration.registerAll(eventBus, MinecraftForge.EVENT_BUS);
     ArcanaMenus.init();
     ArcanaDatagen.init(eventBus);
     ArcanaRegistration.REGISTRATE.registerRegistrate(eventBus);
@@ -45,7 +50,10 @@ public class CommonProxy {
 
   @SubscribeEvent
   public void enqueueIMC(InterModEnqueueEvent e) {
-
+    if (ModIntegration.TOP.isLoaded()) {
+      InterModComms.sendTo(
+          ModIntegration.TOP.getModId(), TheOneProbePlugin.IMC_METHOD, TheOneProbePlugin::new);
+    }
   }
 
   @SubscribeEvent

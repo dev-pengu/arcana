@@ -49,7 +49,7 @@ public class CustomTags {
   /**
    * Generates tag under the mod's namespace
    *
-   * @return #oc_overclocked:path
+   * @return #arcana:path
    */
   public static <T> TagKey<T> createModTag(Registry<T> registry, String path) {
     return optionalTag(registry, Constants.resource(path));
@@ -58,7 +58,7 @@ public class CustomTags {
   /**
    * Generates tag under the mod's namespace
    *
-   * @return #oc_overclocked:path
+   * @return #arcana:path
    */
   public static <T> TagKey<T> createModTag(ResourceKey<? extends Registry<T>> registryKey, String path) {
     return TagKey.create(registryKey, Constants.resource(path));
@@ -109,7 +109,7 @@ public class CustomTags {
   /**
    * Generates item tag under the mod's namespace
    *
-   * @return Item tag #oc_overclocked:path
+   * @return Item tag #arcana:path
    */
   public static TagKey<Item> createModItemTag(String path) {
     return createModTag(BuiltInRegistries.ITEM, path);
@@ -127,7 +127,7 @@ public class CustomTags {
   /**
    * Generates fluid tag under the mod's namespace
    *
-   * @return Fluid tag #oc_overclocked:path
+   * @return Fluid tag #arcana:path
    */
   public static TagKey<Fluid> createModFluidTag(String path) {
     return createModTag(BuiltInRegistries.FLUID, path);

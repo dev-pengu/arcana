@@ -20,6 +20,7 @@ dependencies {
     // Recipe Viewers
     "modCompileOnly"(forge.bundles.jei)
     "modCompileOnly"(forge.bundles.rei)
+    "compileOnly"(forge.clothBasicMath)
     "modCompileOnly"(forge.architectury)
     "modCompileOnly"(forge.emi)
 

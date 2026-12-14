@@ -6,6 +6,7 @@ import io.pengudev.arcana.ArcanaAPI;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -36,7 +37,7 @@ public abstract class ArcanaRegistry<K, V> implements Iterable<V> {
   protected int version = 0;
 
   public ArcanaRegistry(ResourceLocation registryName) {
-    this.entries = new HashMap<>();
+    this.entries = new LinkedHashMap<>(); // keeps registration order when iterating
     this.reversed = new HashMap<>();
     this.registryName = registryName;
 
