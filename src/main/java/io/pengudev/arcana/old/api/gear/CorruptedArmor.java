@@ -6,5 +6,5 @@
 //
 // public interface CorruptedArmor {
 //
-//     int getCorruption(ItemStack stack, Player player);
+// int getCorruption(ItemStack stack, Player player);
 // }

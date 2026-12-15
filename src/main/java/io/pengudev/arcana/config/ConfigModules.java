@@ -1,18 +1,21 @@
 package io.pengudev.arcana.config;
 
+import io.pengudev.arcana.ArcanaMod;
+import io.pengudev.arcana.Constants;
+
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.forgespi.language.ModFileScanData;
+
 import dev.toma.configuration.Configuration;
 import dev.toma.configuration.config.Config;
 import dev.toma.configuration.config.format.ConfigFormats;
-import io.pengudev.arcana.ArcanaMod;
-import io.pengudev.arcana.Constants;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import org.objectweb.asm.Type;
+
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.forgespi.language.ModFileScanData;
-import org.objectweb.asm.Type;
 
 /**
  * Finds and registers every config module in this mod.
@@ -25,59 +28,58 @@ import org.objectweb.asm.Type;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ConfigModules {
 
-  private static final Type CONFIG_ANNOTATION = Type.getType(Config.class);
-  private static final Map<Class<?>, Object> INSTANCES = new LinkedHashMap<>();
-  private static boolean registered = false;
+    private static final Type CONFIG_ANNOTATION = Type.getType(Config.class);
+    private static final Map<Class<?>, Object> INSTANCES = new LinkedHashMap<>();
+    private static boolean registered = false;
 
+    /**
+     * Registers all config modules. Must be called from the mod constructor, before FMLClientSetupEvent,
+     * because that's when the Configuration library builds the config screens.
+     */
+    public static synchronized void registerAll() {
+        if (registered) {
+            return;
+        }
+        registered = true;
 
-  /**
-   * Registers all config modules. Must be called from the mod constructor, before FMLClientSetupEvent,
-   * because that's when the Configuration library builds the config screens.
-   */
-  public static synchronized void registerAll() {
-    if (registered) {
-      return;
+        ModList.get().getModFileById(Constants.MOD_ID).getFile().getScanResult()
+                .getAnnotations().stream()
+                .filter(annotation -> CONFIG_ANNOTATION.equals(annotation.annotationType()))
+                .map(ModFileScanData.AnnotationData::clazz)
+                .map(Type::getClassName)
+                .distinct()
+                .sorted() // deterministic order in the config group screen
+                .forEach(ConfigModules::register);
+
+        ArcanaMod.log().info("Registered {} config module(s)", INSTANCES.size());
     }
-    registered = true;
 
-    ModList.get().getModFileById(Constants.MOD_ID).getFile().getScanResult()
-        .getAnnotations().stream()
-        .filter(annotation -> CONFIG_ANNOTATION.equals(annotation.annotationType()))
-        .map(ModFileScanData.AnnotationData::clazz)
-        .map(Type::getClassName)
-        .distinct()
-        .sorted() // deterministic order in the config group screen
-        .forEach(ConfigModules::register);
-
-    ArcanaMod.log().info("Registered {} config module(s)", INSTANCES.size());
-  }
-
-  private static void register(String className) {
-    Class<?> configClass;
-    try {
-      configClass = Class.forName(className, true, ConfigModules.class.getClassLoader());
-    } catch (ClassNotFoundException e) {
-      throw new IllegalStateException("Config module class not found: " + className, e);
+    private static void register(String className) {
+        Class<?> configClass;
+        try {
+            configClass = Class.forName(className, true, ConfigModules.class.getClassLoader());
+        } catch (ClassNotFoundException e) {
+            throw new IllegalStateException("Config module class not found: " + className, e);
+        }
+        Object instance = Configuration.registerConfig(configClass, ConfigFormats.yaml()).getConfigInstance();
+        INSTANCES.put(configClass, instance);
     }
-    Object instance = Configuration.registerConfig(configClass, ConfigFormats.yaml()).getConfigInstance();
-    INSTANCES.put(configClass, instance);
-  }
 
-  /**
-   * Returns the live instance of a config module. The library updates its fields in place whenever the file
-   * is reloaded or synced from the server.
-   */
-  public static <T> T get(Class<T> configClass) {
-    Object instance = INSTANCES.get(configClass);
-    if (instance == null) {
-      throw new IllegalStateException("Config module " + configClass.getName() +
-          " is not registered. Is it annotated with @Config, and has ConfigModules.registerAll() run?");
+    /**
+     * Returns the live instance of a config module. The library updates its fields in place whenever the file
+     * is reloaded or synced from the server.
+     */
+    public static <T> T get(Class<T> configClass) {
+        Object instance = INSTANCES.get(configClass);
+        if (instance == null) {
+            throw new IllegalStateException("Config module " + configClass.getName() +
+                    " is not registered. Is it annotated with @Config, and has ConfigModules.registerAll() run?");
+        }
+        return configClass.cast(instance);
     }
-    return configClass.cast(instance);
-  }
 
-  /** All registered config modules, keyed by class. */
-  public static Map<Class<?>, Object> all() {
-    return Collections.unmodifiableMap(INSTANCES);
-  }
+    /** All registered config modules, keyed by class. */
+    public static Map<Class<?>, Object> all() {
+        return Collections.unmodifiableMap(INSTANCES);
+    }
 }

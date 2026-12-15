@@ -5,12 +5,12 @@
 //
 // public class ClientProxy extends CommonProxy {
 //
-//     public ClientProxy() {
-//         super();
-//         init();
-//     }
+// public ClientProxy() {
+// super();
+// init();
+// }
 //
-//     public static void init() {
+// public static void init() {
 //
-//     }
+// }
 // }

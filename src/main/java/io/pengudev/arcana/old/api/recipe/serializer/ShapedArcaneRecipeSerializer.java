@@ -10,18 +10,18 @@
 //
 // public class ShapedArcaneRecipeSerializer implements RecipeSerializer<ShapedArcaneRecipe> {
 //
-//     @Override
-//     public ShapedArcaneRecipe fromJson(ResourceLocation p_44103_, JsonObject p_44104_) {
-//         return null;
-//     }
+// @Override
+// public ShapedArcaneRecipe fromJson(ResourceLocation p_44103_, JsonObject p_44104_) {
+// return null;
+// }
 //
-//     @Override
-//     public @Nullable ShapedArcaneRecipe fromNetwork(ResourceLocation p_44105_, FriendlyByteBuf p_44106_) {
-//         return null;
-//     }
+// @Override
+// public @Nullable ShapedArcaneRecipe fromNetwork(ResourceLocation p_44105_, FriendlyByteBuf p_44106_) {
+// return null;
+// }
 //
-//     @Override
-//     public void toNetwork(FriendlyByteBuf p_44101_, ShapedArcaneRecipe p_44102_) {
+// @Override
+// public void toNetwork(FriendlyByteBuf p_44101_, ShapedArcaneRecipe p_44102_) {
 //
-//     }
+// }
 // }

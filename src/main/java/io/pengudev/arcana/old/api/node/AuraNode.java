@@ -9,19 +9,19 @@
 // import java.util.List;
 //
 // public interface AuraNode extends EssenceContainer {
-//     ResourceLocation getId();
+// ResourceLocation getId();
 //
-//     List<EssenceStack> getEssenceBase();
+// List<EssenceStack> getEssenceBase();
 //
-//     NodeType getNodeType();
+// NodeType getNodeType();
 //
-//     void setNodeType(NodeType value);
+// void setNodeType(NodeType value);
 //
-//     NodeModifier getNodeModifier();
+// NodeModifier getNodeModifier();
 //
-//     void setNodeModifier(NodeModifier value);
+// void setNodeModifier(NodeModifier value);
 //
-//     int getNodeArcana(Essence essence);
+// int getNodeArcana(Essence essence);
 //
-//     void setNodeArcana(Essence essence, short amount);
+// void setNodeArcana(Essence essence, short amount);
 // }

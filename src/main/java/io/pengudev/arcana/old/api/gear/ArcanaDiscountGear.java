@@ -7,5 +7,5 @@
 //
 // public interface ArcanaDiscountGear {
 //
-//     int getArcanaDiscount(ItemStack stack, Player player, Essence essence);
+// int getArcanaDiscount(ItemStack stack, Player player, Essence essence);
 // }

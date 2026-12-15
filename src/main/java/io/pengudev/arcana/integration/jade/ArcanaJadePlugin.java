@@ -8,13 +8,9 @@ import snownee.jade.api.WailaPlugin;
 @WailaPlugin
 public class ArcanaJadePlugin implements IWailaPlugin {
 
-  @Override
-  public void register(IWailaCommonRegistration registration) {
+    @Override
+    public void register(IWailaCommonRegistration registration) {}
 
-  }
-
-  @Override
-  public void registerClient(IWailaClientRegistration registration) {
-
-  }
+    @Override
+    public void registerClient(IWailaClientRegistration registration) {}
 }

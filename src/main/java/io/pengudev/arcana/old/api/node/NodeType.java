@@ -4,10 +4,10 @@
 // import net.minecraft.resources.ResourceLocation;
 //
 // public enum NodeType {
-//     NORMAL,
-//     UNSTABLE,
-//     DARK,
-//     CORRUPTED,
-//     HUNGRY,
-//     PURE
+// NORMAL,
+// UNSTABLE,
+// DARK,
+// CORRUPTED,
+// HUNGRY,
+// PURE
 // }

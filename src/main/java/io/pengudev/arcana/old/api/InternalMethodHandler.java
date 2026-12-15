@@ -9,35 +9,35 @@
 //
 // public interface InternalMethodHandler {
 //
-//   boolean isResearchComplete(UUID playerId, ResourceLocation researchId);
+// boolean isResearchComplete(UUID playerId, ResourceLocation researchId);
 //
-//   boolean hasDiscoveredEssence(UUID playerId, Essence essence);
+// boolean hasDiscoveredEssence(UUID playerId, Essence essence);
 //
-//   EssenceList getDiscoveredEssences(UUID playerId);
+// EssenceList getDiscoveredEssences(UUID playerId);
 //
-//   void addCorruptionToPlayer(UUID playerId, CorruptionType type, int amount);
+// void addCorruptionToPlayer(UUID playerId, CorruptionType type, int amount);
 //
 //
-//   class NoOpInternalMethodHandler implements InternalMethodHandler {
+// class NoOpInternalMethodHandler implements InternalMethodHandler {
 //
-//     @Override
-//     public boolean isResearchComplete(UUID playerId, ResourceLocation researchId) {
-//       return false;
-//     }
+// @Override
+// public boolean isResearchComplete(UUID playerId, ResourceLocation researchId) {
+// return false;
+// }
 //
-//     @Override
-//     public boolean hasDiscoveredEssence(UUID playerId, Essence essence) {
-//       return false;
-//     }
+// @Override
+// public boolean hasDiscoveredEssence(UUID playerId, Essence essence) {
+// return false;
+// }
 //
-//     @Override
-//     public EssenceList getDiscoveredEssences(UUID playerId) {
-//       return new EssenceList();
-//     }
+// @Override
+// public EssenceList getDiscoveredEssences(UUID playerId) {
+// return new EssenceList();
+// }
 //
-//     @Override
-//     public void addCorruptionToPlayer(UUID playerId, CorruptionType type, int amount) {
+// @Override
+// public void addCorruptionToPlayer(UUID playerId, CorruptionType type, int amount) {
 //
-//     }
-//   }
+// }
+// }
 // }

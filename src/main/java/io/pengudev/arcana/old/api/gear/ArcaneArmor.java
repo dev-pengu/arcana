@@ -4,5 +4,5 @@
 // import net.minecraft.world.item.ItemStack;
 //
 // public interface ArcaneArmor {
-//     int getArcanicCharge(ItemStack stack);
+// int getArcanicCharge(ItemStack stack);
 // }

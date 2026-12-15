@@ -1,5 +1,6 @@
 {
   "arcana.recipe_viewer.aspect": "Aspect",
+  "arcana.recipe_viewer.aspect_sources": "Aspect Sources",
   "arcanaGroup.arcana.arcana": "Arcana",
   "aspect.arcana.air": "Air",
   "aspect.arcana.armour": "Armour",
@@ -60,5 +61,6 @@
   "aspect.arcana.weapon": "Weapon",
   "aspect.arcana.wind": "Wind",
   "aspect.arcana.wrath": "Wrath",
+  "emi.category.arcana.aspect_sources": "Aspect Sources",
   "itemGroup.arcana.arcana": "Arcana"
 }

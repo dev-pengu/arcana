@@ -10,13 +10,16 @@
 //
 // public class ArcanaRegistries {
 //
-//   public static final ArcanaRegistry.StringKeyRegistry<Essence> ESSENCE = new EssenceRegistry();
+// public static final ArcanaRegistry.StringKeyRegistry<Essence> ESSENCE = new EssenceRegistry();
 //
-//   public static final ArcanaRegistry.ResourceLocationKeyRegistry<ResearchCategoryList> RESEARCH_CATEGORIES = new ResearchCategoryRegistry();
+// public static final ArcanaRegistry.ResourceLocationKeyRegistry<ResearchCategoryList> RESEARCH_CATEGORIES = new
+// ResearchCategoryRegistry();
 //
-//   public static final ArcanaRegistry.StringKeyRegistry<WandBody> WAND_RODS = new ArcanaRegistry.StringKeyRegistry<>(ArcanaMod.rl("wand_rods"));
+// public static final ArcanaRegistry.StringKeyRegistry<WandBody> WAND_RODS = new
+// ArcanaRegistry.StringKeyRegistry<>(ArcanaMod.rl("wand_rods"));
 //
-//   public static final ArcanaRegistry.StringKeyRegistry<WandCap> WAND_CAPS = new ArcanaRegistry.StringKeyRegistry<>(ArcanaMod.rl("wand_caps"));
+// public static final ArcanaRegistry.StringKeyRegistry<WandCap> WAND_CAPS = new
+// ArcanaRegistry.StringKeyRegistry<>(ArcanaMod.rl("wand_caps"));
 //
-//   public static final ArcanaRegistry<Integer, WandTriggerEvent> WAND_TRIGGER_EVENTS = new WandTriggerRegistry();
+// public static final ArcanaRegistry<Integer, WandTriggerEvent> WAND_TRIGGER_EVENTS = new WandTriggerRegistry();
 // }

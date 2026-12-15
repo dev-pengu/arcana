@@ -7,29 +7,29 @@
 //
 // public interface IArcanaAddon {
 //
-//   /**
-//    * Runs after Arcana has setup its content.
-//    */
-//   void intializeAddon();
+// /**
+// * Runs after Arcana has setup its content.
+// */
+// void intializeAddon();
 //
-//   /**
-//    * this addons mod idi
-//    * @return the Mod ID this addon uses for content
-//    */
-//   String addonModId();
+// /**
+// * this addons mod idi
+// * @return the Mod ID this addon uses for content
+// */
+// String addonModId();
 //
-//   /**
-//    * Call init on custom sound class(es) here
-//    */
-//   default void registerSounds() {}
+// /**
+// * Call init on custom sound class(es) here
+// */
+// default void registerSounds() {}
 //
-//   /**
-//    * Call init on custom IWorldGenLayer class(es) here
-//    */
-//   default void registerWorldgenLayers() {}
+// /**
+// * Call init on custom IWorldGenLayer class(es) here
+// */
+// default void registerWorldgenLayers() {}
 //
-//   default void addRecipes(Consumer<FinishedRecipe> provider) {}
+// default void addRecipes(Consumer<FinishedRecipe> provider) {}
 //
-//   default void removeRecipes(Consumer<ResourceLocation> consumer) {}
+// default void removeRecipes(Consumer<ResourceLocation> consumer) {}
 //
 // }

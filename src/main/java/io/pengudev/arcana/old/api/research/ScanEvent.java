@@ -9,13 +9,13 @@
 //
 // @FunctionalInterface
 // public interface ScanEvent {
-//     ScanResult scan(ItemStack stack, Level level, Player player);
+// ScanResult scan(ItemStack stack, Level level, Player player);
 //
-//     @Getter
-//     @AllArgsConstructor
-//     enum ScanType {
-//         OBJECT,
-//         ENTITY,
-//         PHENOMENON
-//     }
+// @Getter
+// @AllArgsConstructor
+// enum ScanType {
+// OBJECT,
+// ENTITY,
+// PHENOMENON
+// }
 // }

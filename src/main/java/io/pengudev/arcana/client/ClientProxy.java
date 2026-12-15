@@ -6,12 +6,12 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 public class ClientProxy {
 
-  public ClientProxy(IEventBus eventBus) {
-    eventBus.register(this);
-  }
+    public ClientProxy(IEventBus eventBus) {
+        eventBus.register(this);
+    }
 
-  @SubscribeEvent
-  public void clientSetup(FMLClientSetupEvent e) {
-    ClientPacketHandler.checkHandlers();
-  }
+    @SubscribeEvent
+    public void clientSetup(FMLClientSetupEvent e) {
+        ClientPacketHandler.checkHandlers();
+    }
 }

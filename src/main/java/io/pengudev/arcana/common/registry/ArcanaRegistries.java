@@ -6,7 +6,7 @@ import io.pengudev.arcana.common.registry.ArcanaRegistry.RLKeyed;
 
 public class ArcanaRegistries {
 
-  public static final ArcanaRegistry.RLKeyed<Aspect> ASPECTS = new RLKeyed<>(Constants.resource("aspects"));
+    public static final ArcanaRegistry.RLKeyed<Aspect> ASPECTS = new RLKeyed<>(Constants.resource("aspects"));
 
-  public static void init() {}
+    public static void init() {}
 }

@@ -14,31 +14,31 @@
 // import java.util.List;
 //
 // public interface WandAdornment {
-//     int getColor();
+// int getColor();
 //
-//     ResourceLocation getFocusDepthLayerIcon();
+// ResourceLocation getFocusDepthLayerIcon();
 //
-//     ResourceLocation getOrnament();
+// ResourceLocation getOrnament();
 //
-//     AnimationType getAnimation();
+// AnimationType getAnimation();
 //
-//     List<EssenceStack> getArcanaCost();
+// List<EssenceStack> getArcanaCost();
 //
-//     boolean isCostPerTick();
+// boolean isCostPerTick();
 //
-//     InteractionResult onWandClick(ItemStack stack, UseOnContext context);
+// InteractionResult onWandClick(ItemStack stack, UseOnContext context);
 //
-//     void onUsingTick(ItemStack stack, Player player, int v);
+// void onUsingTick(ItemStack stack, Player player, int v);
 //
-//     // TODO what is the last arg?
-//     void onStoppedUsing(ItemStack stack, Level level, Player player, int v);
+// // TODO what is the last arg?
+// void onStoppedUsing(ItemStack stack, Level level, Player player, int v);
 //
-//     boolean onBlockStartBreak(ItemStack stack, BlockPos pos, Player player);
+// boolean onBlockStartBreak(ItemStack stack, BlockPos pos, Player player);
 //
-//     boolean acceptsEnchant(Enchantment enchantment);
+// boolean acceptsEnchant(Enchantment enchantment);
 //
-//     enum AnimationType {
-//         WAVE,
-//         CHARGE
-//     }
+// enum AnimationType {
+// WAVE,
+// CHARGE
+// }
 // }

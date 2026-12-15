@@ -6,5 +6,5 @@
 // import net.minecraft.world.item.context.UseOnContext;
 //
 // public interface WandInteractable {
-//     InteractionResult onWandClick(ItemStack stack, UseOnContext context);
+// InteractionResult onWandClick(ItemStack stack, UseOnContext context);
 // }

@@ -15,30 +15,30 @@
 // import org.jetbrains.annotations.Nullable;
 //
 // public class EssenceHandlerBlockEntity extends BlockEntity {
-//     protected EssenceContainerImpl essenceContainer = new EssenceContainerImpl(64);
+// protected EssenceContainerImpl essenceContainer = new EssenceContainerImpl(64);
 //
-//     private final LazyOptional<EssenceHandler> holder = LazyOptional.of(() -> essenceContainer);
+// private final LazyOptional<EssenceHandler> holder = LazyOptional.of(() -> essenceContainer);
 //
-//     public EssenceHandlerBlockEntity(@NotNull BlockEntityType<?> blockEntityType, BlockPos pos, BlockState state) {
-//         super(blockEntityType, pos, state);
-//     }
+// public EssenceHandlerBlockEntity(@NotNull BlockEntityType<?> blockEntityType, BlockPos pos, BlockState state) {
+// super(blockEntityType, pos, state);
+// }
 //
-//     @Override
-//     public void load(@NotNull CompoundTag tag) {
-//         super.load(tag);
-//         essenceContainer.readFromNBT(tag);
-//     }
+// @Override
+// public void load(@NotNull CompoundTag tag) {
+// super.load(tag);
+// essenceContainer.readFromNBT(tag);
+// }
 //
-//     @Override
-//     protected void saveAdditional(@NotNull CompoundTag tag) {
-//         super.saveAdditional(tag);
-//         essenceContainer.writeToNBT(tag);
-//     }
+// @Override
+// protected void saveAdditional(@NotNull CompoundTag tag) {
+// super.saveAdditional(tag);
+// essenceContainer.writeToNBT(tag);
+// }
 //
-//     @Override
-//     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction facing) {
-//         if (cap == ArcanaCapabilities.ESSENCE_HANDLER)
-//             return holder.cast();
-//         return super.getCapability(cap, facing);
-//     }
+// @Override
+// public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction facing) {
+// if (cap == ArcanaCapabilities.ESSENCE_HANDLER)
+// return holder.cast();
+// return super.getCapability(cap, facing);
+// }
 // }

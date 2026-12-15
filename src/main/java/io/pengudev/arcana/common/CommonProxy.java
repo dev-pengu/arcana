@@ -8,7 +8,6 @@ import io.pengudev.arcana.common.registry.ArcanaCreativeModeTabs;
 import io.pengudev.arcana.common.registry.ArcanaItems;
 import io.pengudev.arcana.common.registry.ArcanaMenus;
 import io.pengudev.arcana.common.registry.ArcanaRecipes;
-import io.pengudev.arcana.common.registry.ArcanaRegistrate;
 import io.pengudev.arcana.common.registry.ArcanaRegistration;
 import io.pengudev.arcana.common.registry.ArcanaRegistries;
 import io.pengudev.arcana.common.registry.ArcanaRegistry;
@@ -16,6 +15,7 @@ import io.pengudev.arcana.common.registry.ArcanaSounds;
 import io.pengudev.arcana.datagen.ArcanaDatagen;
 import io.pengudev.arcana.integration.ModIntegration;
 import io.pengudev.arcana.integration.theoneprobe.TheOneProbePlugin;
+
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -26,38 +26,36 @@ import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
 
 public class CommonProxy {
 
-  public CommonProxy(IEventBus eventBus) {
-    eventBus.register(this);
-    ArcanaRegistries.init();
-    NetworkService.init();
-    ArcanaCreativeModeTabs.init();
-    ArcanaAspects.init();
-    ArcanaItems.init();
-    ArcanaSounds.init();
-    ArcanaRecipes.init();
-    ArcanaBlocks.init();
-    ArcanaBlockEntities.init();
-    ModIntegration.registerAll(eventBus, MinecraftForge.EVENT_BUS);
-    ArcanaMenus.init();
-    ArcanaDatagen.init(eventBus);
-    ArcanaRegistration.REGISTRATE.registerRegistrate(eventBus);
-  }
-
-  @SubscribeEvent
-  public void commonSetup(FMLCommonSetupEvent e) {
-
-  }
-
-  @SubscribeEvent
-  public void enqueueIMC(InterModEnqueueEvent e) {
-    if (ModIntegration.TOP.isLoaded()) {
-      InterModComms.sendTo(
-          ModIntegration.TOP.getModId(), TheOneProbePlugin.IMC_METHOD, TheOneProbePlugin::new);
+    public CommonProxy(IEventBus eventBus) {
+        eventBus.register(this);
+        ArcanaRegistries.init();
+        NetworkService.init();
+        ArcanaCreativeModeTabs.init();
+        ArcanaAspects.init();
+        ArcanaItems.init();
+        ArcanaSounds.init();
+        ArcanaRecipes.init();
+        ArcanaBlocks.init();
+        ArcanaBlockEntities.init();
+        ModIntegration.registerAll(eventBus, MinecraftForge.EVENT_BUS);
+        ArcanaMenus.init();
+        ArcanaDatagen.init(eventBus);
+        ArcanaRegistration.REGISTRATE.registerRegistrate(eventBus);
     }
-  }
 
-  @SubscribeEvent
-  public void loadComplete(FMLLoadCompleteEvent e) {
-    ArcanaRegistry.REGISTERED.values().forEach(ArcanaRegistry::freeze);
-  }
+    @SubscribeEvent
+    public void commonSetup(FMLCommonSetupEvent e) {}
+
+    @SubscribeEvent
+    public void enqueueIMC(InterModEnqueueEvent e) {
+        if (ModIntegration.TOP.isLoaded()) {
+            InterModComms.sendTo(
+                    ModIntegration.TOP.getModId(), TheOneProbePlugin.IMC_METHOD, TheOneProbePlugin::new);
+        }
+    }
+
+    @SubscribeEvent
+    public void loadComplete(FMLLoadCompleteEvent e) {
+        ArcanaRegistry.REGISTERED.values().forEach(ArcanaRegistry::freeze);
+    }
 }

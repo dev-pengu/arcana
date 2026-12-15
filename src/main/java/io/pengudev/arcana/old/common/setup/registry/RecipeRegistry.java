@@ -12,11 +12,15 @@
 // import net.minecraftforge.registries.RegistryObject;
 //
 // public class RecipeRegistry {
-//     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(ForgeRegistries.Keys.RECIPE_SERIALIZERS, ArcanaMod.MODID);
-//     public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(ForgeRegistries.Keys.RECIPE_TYPES, ArcanaMod.MODID);
+// public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
+// DeferredRegister.create(ForgeRegistries.Keys.RECIPE_SERIALIZERS, ArcanaMod.MODID);
+// public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES =
+// DeferredRegister.create(ForgeRegistries.Keys.RECIPE_TYPES, ArcanaMod.MODID);
 //
-//     public static String SHAPED_ARCANE_CRAFTING_ID = "shaped_arcane_crafting";
+// public static String SHAPED_ARCANE_CRAFTING_ID = "shaped_arcane_crafting";
 //
-//     public static final RegistryObject<RecipeType<ShapedArcaneRecipe>> SHAPED_ARCANE_RECIPE_TYPE = RECIPE_TYPES.register(SHAPED_ARCANE_CRAFTING_ID, ArcanaRecipeType::new);
-//     public static final RegistryObject<ShapedArcaneRecipeSerializer> SHAPED_ARCANE_RECIPE_SERIALIZER = RECIPE_SERIALIZERS.register(SHAPED_ARCANE_CRAFTING_ID, ShapedArcaneRecipeSerializer::new);
+// public static final RegistryObject<RecipeType<ShapedArcaneRecipe>> SHAPED_ARCANE_RECIPE_TYPE =
+// RECIPE_TYPES.register(SHAPED_ARCANE_CRAFTING_ID, ArcanaRecipeType::new);
+// public static final RegistryObject<ShapedArcaneRecipeSerializer> SHAPED_ARCANE_RECIPE_SERIALIZER =
+// RECIPE_SERIALIZERS.register(SHAPED_ARCANE_CRAFTING_ID, ShapedArcaneRecipeSerializer::new);
 // }

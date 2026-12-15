@@ -6,13 +6,13 @@
 //
 // public interface Corruption {
 //
-//     @Getter
-//     @AllArgsConstructor
-//     enum CorruptionType {
-//         COMMON(true),
-//         PERMANENT(false),
-//         TEMPORARY(true);
+// @Getter
+// @AllArgsConstructor
+// enum CorruptionType {
+// COMMON(true),
+// PERMANENT(false),
+// TEMPORARY(true);
 //
-//         private final boolean canBeRemoved;
-//     }
+// private final boolean canBeRemoved;
+// }
 // }

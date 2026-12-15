@@ -8,5 +8,5 @@
 // import net.minecraft.world.level.Level;
 //
 // public interface WandTriggerManager {
-//     boolean perform(Level level, ItemStack stack, Player player, BlockPos pos, Direction side, int eventId);
+// boolean perform(Level level, ItemStack stack, Player player, BlockPos pos, Direction side, int eventId);
 // }

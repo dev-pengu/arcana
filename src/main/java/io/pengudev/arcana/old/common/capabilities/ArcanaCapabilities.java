@@ -8,5 +8,5 @@
 //
 // public class ArcanaCapabilities {
 //
-//     public static Capability<EssenceHandler> ESSENCE_HANDLER = CapabilityManager.get(new CapabilityToken<>(){});
+// public static Capability<EssenceHandler> ESSENCE_HANDLER = CapabilityManager.get(new CapabilityToken<>(){});
 // }

@@ -5,5 +5,5 @@
 // import net.minecraft.world.item.ItemStack;
 //
 // public interface NodeRevealer {
-//     boolean showNodes(ItemStack stack, LivingEntity entity);
+// boolean showNodes(ItemStack stack, LivingEntity entity);
 // }

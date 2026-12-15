@@ -5,27 +5,27 @@
 //
 // public interface EssenceTransport {
 //
-//     boolean canConnect(Direction facing);
+// boolean canConnect(Direction facing);
 //
-//     boolean canInput(Direction facing);
+// boolean canInput(Direction facing);
 //
-//     boolean canOutput(Direction facing);
+// boolean canOutput(Direction facing);
 //
-//     void request(Essence essence, int amount);
+// void request(Essence essence, int amount);
 //
-//     Essence processingType(Direction direction);
+// Essence processingType(Direction direction);
 //
-//     int processingAmount(Direction direction);
+// int processingAmount(Direction direction);
 //
-//     int drainEssence(Essence essence, int amount, Direction direction);
+// int drainEssence(Essence essence, int amount, Direction direction);
 //
-//     int addEssence(Essence essence, int amount, Direction direction);
+// int addEssence(Essence essence, int amount, Direction direction);
 //
-//     Essence getFilteredEssenceType(Direction direction);
+// Essence getFilteredEssenceType(Direction direction);
 //
-//     int getFilteredAmount(Direction direction);
+// int getFilteredAmount(Direction direction);
 //
-//     void setFilter(EssenceFilter filter);
+// void setFilter(EssenceFilter filter);
 //
-//     int getMinimumProcessingAmount();
+// int getMinimumProcessingAmount();
 // }

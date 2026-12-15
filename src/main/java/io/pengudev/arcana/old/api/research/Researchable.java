@@ -5,5 +5,5 @@
 //
 // @FunctionalInterface
 // public interface Researchable {
-//     ResourceLocation getResearchKey();
+// ResourceLocation getResearchKey();
 // }

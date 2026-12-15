@@ -13,9 +13,9 @@
 //
 // public class RecipeUtil {
 //
-//     public static Optional<SmeltingRecipe> smeltingRecipeFromInput(ItemStack input, Level level) {
-//         RecipeManager recipeManager = level.getRecipeManager();
+// public static Optional<SmeltingRecipe> smeltingRecipeFromInput(ItemStack input, Level level) {
+// RecipeManager recipeManager = level.getRecipeManager();
 //
-//         return recipeManager.getRecipeFor(RecipeType.SMELTING, new SimpleContainer(input), level);
-//     }
+// return recipeManager.getRecipeFor(RecipeType.SMELTING, new SimpleContainer(input), level);
+// }
 // }

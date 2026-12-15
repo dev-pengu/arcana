@@ -6,5 +6,5 @@
 //
 // @FunctionalInterface
 // public interface ComponentTickSubscription {
-//     void onTick(ItemStack stack, Player player);
+// void onTick(ItemStack stack, Player player);
 // }

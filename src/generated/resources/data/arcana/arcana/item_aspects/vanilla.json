@@ -1,0 +1,304 @@
+{
+  "entries": {
+    "#minecraft:flowers": [
+      {
+        "amount": 2.0,
+        "aspect": "arcana:plant"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:senses"
+      }
+    ],
+    "#minecraft:leaves": [
+      {
+        "amount": 2.0,
+        "aspect": "arcana:plant"
+      }
+    ],
+    "#minecraft:logs": [
+      {
+        "amount": 8.0,
+        "aspect": "arcana:tree"
+      }
+    ],
+    "#minecraft:saplings": [
+      {
+        "amount": 2.0,
+        "aspect": "arcana:tree"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:plant"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:life"
+      }
+    ],
+    "minecraft:bone": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:death"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:undead"
+      }
+    ],
+    "minecraft:clay_ball": [
+      {
+        "amount": 2.0,
+        "aspect": "arcana:earth"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:water"
+      }
+    ],
+    "minecraft:coal": [
+      {
+        "amount": 8.0,
+        "aspect": "arcana:fire"
+      },
+      {
+        "amount": 4.0,
+        "aspect": "arcana:energy"
+      }
+    ],
+    "minecraft:cobblestone": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:earth"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:chaos"
+      }
+    ],
+    "minecraft:copper_ingot": [
+      {
+        "amount": 6.0,
+        "aspect": "arcana:metal"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:exchange"
+      }
+    ],
+    "minecraft:diamond": [
+      {
+        "amount": 8.0,
+        "aspect": "arcana:crystal"
+      },
+      {
+        "amount": 8.0,
+        "aspect": "arcana:greed"
+      }
+    ],
+    "minecraft:dirt": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:earth"
+      }
+    ],
+    "minecraft:emerald": [
+      {
+        "amount": 8.0,
+        "aspect": "arcana:crystal"
+      },
+      {
+        "amount": 8.0,
+        "aspect": "arcana:exchange"
+      }
+    ],
+    "minecraft:ender_pearl": [
+      {
+        "amount": 8.0,
+        "aspect": "arcana:ender"
+      },
+      {
+        "amount": 4.0,
+        "aspect": "arcana:journey"
+      }
+    ],
+    "minecraft:feather": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:flight"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:air"
+      }
+    ],
+    "minecraft:gold_ingot": [
+      {
+        "amount": 8.0,
+        "aspect": "arcana:metal"
+      },
+      {
+        "amount": 4.0,
+        "aspect": "arcana:greed"
+      }
+    ],
+    "minecraft:grass_block": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:earth"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:plant"
+      }
+    ],
+    "minecraft:gravel": [
+      {
+        "amount": 2.0,
+        "aspect": "arcana:earth"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:chaos"
+      }
+    ],
+    "minecraft:gunpowder": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:fire"
+      },
+      {
+        "amount": 4.0,
+        "aspect": "arcana:chaos"
+      }
+    ],
+    "minecraft:iron_ingot": [
+      {
+        "amount": 8.0,
+        "aspect": "arcana:metal"
+      }
+    ],
+    "minecraft:lapis_lazuli": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:senses"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:mana"
+      }
+    ],
+    "minecraft:lava_bucket": [
+      {
+        "amount": 8.0,
+        "aspect": "arcana:fire"
+      },
+      {
+        "amount": 4.0,
+        "aspect": "arcana:earth"
+      }
+    ],
+    "minecraft:leather": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:beast"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:armour"
+      }
+    ],
+    "minecraft:quartz": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:crystal"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:nether"
+      }
+    ],
+    "minecraft:redstone": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:energy"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:machine"
+      }
+    ],
+    "minecraft:rotten_flesh": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:flesh"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:undead"
+      }
+    ],
+    "minecraft:sand": [
+      {
+        "amount": 2.0,
+        "aspect": "arcana:earth"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:chaos"
+      }
+    ],
+    "minecraft:slime_ball": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:slime"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:water"
+      }
+    ],
+    "minecraft:stone": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:earth"
+      }
+    ],
+    "minecraft:string": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:fabric"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:beast"
+      }
+    ],
+    "minecraft:water_bucket": [
+      {
+        "amount": 8.0,
+        "aspect": "arcana:water"
+      }
+    ],
+    "minecraft:wheat": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:harvest"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:plant"
+      }
+    ],
+    "minecraft:wheat_seeds": [
+      {
+        "amount": 2.0,
+        "aspect": "arcana:seeds"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:plant"
+      }
+    ]
+  }
+}

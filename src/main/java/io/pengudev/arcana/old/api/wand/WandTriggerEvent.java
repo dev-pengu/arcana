@@ -10,7 +10,7 @@
 //
 // public record WandTriggerEvent(int id, WandTriggerManager manager, Block block) {
 //
-//     public boolean perform(Level level, ItemStack wand, Player player, BlockPos pos, Direction direction) {
-//         return manager.perform(level, wand, player, pos, direction, id);
-//     }
+// public boolean perform(Level level, ItemStack wand, Player player, BlockPos pos, Direction direction) {
+// return manager.perform(level, wand, player, pos, direction, id);
+// }
 // }

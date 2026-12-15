@@ -9,9 +9,9 @@ import net.minecraftforge.eventbus.api.IEventBus;
  */
 public interface ContentIntegration<T extends ContentIntegration<T>> {
 
-  /**
-   * Registers event listeners, during mod construction: registry and setup events on the mod bus,
-   * gameplay events (block interaction, capabilities, our API events) on the Forge bus.
-   */
-  default void registerEvents(IEventBus modBus, IEventBus forgeBus) {}
+    /**
+     * Registers event listeners, during mod construction: registry and setup events on the mod bus,
+     * gameplay events (block interaction, capabilities, our API events) on the Forge bus.
+     */
+    default void registerEvents(IEventBus modBus, IEventBus forgeBus) {}
 }

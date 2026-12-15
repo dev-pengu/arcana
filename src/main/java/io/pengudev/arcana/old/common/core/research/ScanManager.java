@@ -16,54 +16,54 @@
 //
 // public class ScanManager {
 //
-//   private final Table<UUID, ScanType, List<String>> scanTable = HashBasedTable.create();
+// private final Table<UUID, ScanType, List<String>> scanTable = HashBasedTable.create();
 //
 //
-//   public void wipe(UUID playerId) {
-//     for (ScanType type : ScanType.values()) {
-//       scanTable.remove(playerId, type);
-//     }
-//   }
+// public void wipe(UUID playerId) {
+// for (ScanType type : ScanType.values()) {
+// scanTable.remove(playerId, type);
+// }
+// }
 //
-//   public List<String> getScansOfType(UUID playerId, ScanType type) {
-//     List<String> scans = scanTable.get(playerId, type);
-//     if (scans == null) {
-//       scans = new ArrayList<>();
-//       scanTable.put(playerId, type, scans);
-//     }
-//     return scans;
-//   }
+// public List<String> getScansOfType(UUID playerId, ScanType type) {
+// List<String> scans = scanTable.get(playerId, type);
+// if (scans == null) {
+// scans = new ArrayList<>();
+// scanTable.put(playerId, type, scans);
+// }
+// return scans;
+// }
 //
-//   public void scan(UUID playerID, ScanType type, String identifier) {
-//     List<String> scans = getScansOfType(playerID, type);
-//     scans.add(identifier);
-//     scanTable.put(playerID, type, scans);
-//   }
+// public void scan(UUID playerID, ScanType type, String identifier) {
+// List<String> scans = getScansOfType(playerID, type);
+// scans.add(identifier);
+// scanTable.put(playerID, type, scans);
+// }
 //
-//   public boolean isScanned(UUID playerID, ScanType type, String identifier) {
-//     List<String> scans = getScansOfType(playerID, type);
-//     return scans.contains(identifier);
-//   }
+// public boolean isScanned(UUID playerID, ScanType type, String identifier) {
+// List<String> scans = getScansOfType(playerID, type);
+// return scans.contains(identifier);
+// }
 //
 //
-//   private int generateEntityHash(Entity entity) {
-//     String hash = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()).toString();
+// private int generateEntityHash(Entity entity) {
+// String hash = ForgeRegistries.ENTITY_TYPES.getKey(entity.getType()).toString();
 //
-//     if (entity instanceof Player player) {
-//       hash = "player_" + player.getStringUUID();
-//     }
-//     if (entity instanceof LivingEntity livingEntity) {
-//       if (livingEntity.isBaby()) {
-//         hash = hash + "CHILD";
-//       }
-//     }
-//     if (entity instanceof PowerableMob) {
-//       hash = hash + "POWERED";
-//     }
-//     if (entity instanceof Creeper creeper && creeper.isIgnited()) {
-//       hash = hash + "IGNITED";
-//     }
-//     return hash.hashCode();
-//   }
+// if (entity instanceof Player player) {
+// hash = "player_" + player.getStringUUID();
+// }
+// if (entity instanceof LivingEntity livingEntity) {
+// if (livingEntity.isBaby()) {
+// hash = hash + "CHILD";
+// }
+// }
+// if (entity instanceof PowerableMob) {
+// hash = hash + "POWERED";
+// }
+// if (entity instanceof Creeper creeper && creeper.isIgnited()) {
+// hash = hash + "IGNITED";
+// }
+// return hash.hashCode();
+// }
 //
 // }

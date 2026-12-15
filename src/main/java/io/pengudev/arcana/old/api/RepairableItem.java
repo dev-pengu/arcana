@@ -5,5 +5,5 @@
 // import net.minecraft.world.item.ItemStack;
 //
 // public interface RepairableItem {
-//     boolean doRepair(ItemStack stack, Player player, int amount);
+// boolean doRepair(ItemStack stack, Player player, int amount);
 // }

@@ -35,103 +35,104 @@
 // import java.util.concurrent.ConcurrentMap;
 //
 // public class ResearchManager {
-//     private static final String RESEARCH_KEY = "arcana.research";
-//     private static final String ESSENCE_KEY = "arcana.essences";
-//     private static final String SCANNED_OBJ_KEY = "arcana.scan.objects";
-//     private static final String SCANNED_ENT_KEY = "arcana.scan.entities";
-//     private static final String SCANNED_PHE_KEY = "arcana.scan.phenomena";
+// private static final String RESEARCH_KEY = "arcana.research";
+// private static final String ESSENCE_KEY = "arcana.essences";
+// private static final String SCANNED_OBJ_KEY = "arcana.scan.objects";
+// private static final String SCANNED_ENT_KEY = "arcana.scan.entities";
+// private static final String SCANNED_PHE_KEY = "arcana.scan.phenomena";
 //
-//     private static ResearchManager instance;
-//     public static ResearchManager instance() {
-//         if (instance == null) {
-//             instance = new ResearchManager();
-//         }
-//          return instance;
-//     }
+// private static ResearchManager instance;
+// public static ResearchManager instance() {
+// if (instance == null) {
+// instance = new ResearchManager();
+// }
+// return instance;
+// }
 //
-//     private final Map<UUID, List<ResourceLocation>> researchCompleted = new HashMap<>();
+// private final Map<UUID, List<ResourceLocation>> researchCompleted = new HashMap<>();
 //
-//     private final ConcurrentMap<UUID, Set<String>> completedResearch = new ConcurrentHashMap<>();
+// private final ConcurrentMap<UUID, Set<String>> completedResearch = new ConcurrentHashMap<>();
 //
-//     private final Set<ResearchItem> allHiddenResearch = null;
-//     private final Set<ResearchItem> allResearch = null;
+// private final Set<ResearchItem> allHiddenResearch = null;
+// private final Set<ResearchItem> allResearch = null;
 //
-//     public ResearchManager() {}
+// public ResearchManager() {}
 //
-//     public void wipe(UUID playerId) {
-//         researchCompleted.remove(playerId);
-//     }
+// public void wipe(UUID playerId) {
+// researchCompleted.remove(playerId);
+// }
 //
-//     public boolean createClue(Level level, Player player, Object clue, EssenceList essences) {
-//         ArrayList<ResourceLocation> researchKeys = new ArrayList<>();
+// public boolean createClue(Level level, Player player, Object clue, EssenceList essences) {
+// ArrayList<ResourceLocation> researchKeys = new ArrayList<>();
 //
-//         for (ResearchCategoryList categoryList : ArcanaRegistries.RESEARCH_CATEGORIES) {
+// for (ResearchCategoryList categoryList : ArcanaRegistries.RESEARCH_CATEGORIES) {
 //
-//             itemLoop:
-//             for (ResearchItem item : categoryList.getResearch().values()) {
-//                 boolean valid = item.getId() != null && (item.isLost() || item.isHidden()) &&
-//                         !isResearchComplete(player.getUUID(), item.getId());
-//                 if (!valid) {
-//                     continue;
-//                 }
-//                 List<ItemStackResearchTrigger> itemTriggers = Arrays.stream(item.getResearchTriggers())
-//                         .flatMap(ResearchTrigger.select(ItemStackResearchTrigger.class)).toList();
-//                 List<EntityTrigger> entityTriggers = Arrays.stream(item.getResearchTriggers())
-//                         .flatMap(ResearchTrigger.select(EntityTrigger.class)).toList();
-//                 List<EssenceResearchTrigger> essenceTriggers = Arrays.stream(item.getResearchTriggers())
-//                         .flatMap(ResearchTrigger.select(EssenceResearchTrigger.class)).toList();
-//                 if (clue instanceof ItemStack stack && !itemTriggers.isEmpty()) {
-//                     for (ItemStackResearchTrigger trigger : itemTriggers) {
-//                         if (trigger.trigger().is(stack.getItem())) {
-//                             researchKeys.add(ForgeRegistries.ITEMS.getKey(stack.getItem()));
-//                             continue itemLoop;
-//                         }
-//                     }
-//                 } else if (clue instanceof EntityType<?> entityType && !entityTriggers.isEmpty()) {
-//                     for (EntityTrigger trigger : entityTriggers) {
-//                         if (trigger.trigger().equals(entityType)) {
-//                             researchKeys.add(ForgeRegistries.ENTITY_TYPES.getKey(entityType));
-//                             continue itemLoop;
-//                         }
-//                     }
-//                 }
+// itemLoop:
+// for (ResearchItem item : categoryList.getResearch().values()) {
+// boolean valid = item.getId() != null && (item.isLost() || item.isHidden()) &&
+// !isResearchComplete(player.getUUID(), item.getId());
+// if (!valid) {
+// continue;
+// }
+// List<ItemStackResearchTrigger> itemTriggers = Arrays.stream(item.getResearchTriggers())
+// .flatMap(ResearchTrigger.select(ItemStackResearchTrigger.class)).toList();
+// List<EntityTrigger> entityTriggers = Arrays.stream(item.getResearchTriggers())
+// .flatMap(ResearchTrigger.select(EntityTrigger.class)).toList();
+// List<EssenceResearchTrigger> essenceTriggers = Arrays.stream(item.getResearchTriggers())
+// .flatMap(ResearchTrigger.select(EssenceResearchTrigger.class)).toList();
+// if (clue instanceof ItemStack stack && !itemTriggers.isEmpty()) {
+// for (ItemStackResearchTrigger trigger : itemTriggers) {
+// if (trigger.trigger().is(stack.getItem())) {
+// researchKeys.add(ForgeRegistries.ITEMS.getKey(stack.getItem()));
+// continue itemLoop;
+// }
+// }
+// } else if (clue instanceof EntityType<?> entityType && !entityTriggers.isEmpty()) {
+// for (EntityTrigger trigger : entityTriggers) {
+// if (trigger.trigger().equals(entityType)) {
+// researchKeys.add(ForgeRegistries.ENTITY_TYPES.getKey(entityType));
+// continue itemLoop;
+// }
+// }
+// }
 //
-//                 if (essences != null && !essences.isEmpty() && !essenceTriggers.isEmpty()) {
-//                     for (EssenceResearchTrigger trigger : essenceTriggers) {
-//                         if (essences.getAmount(trigger.trigger()) > 0) {
-//                             researchKeys.add(item.getId());
-//                             break;
-//                         }
-//                     }
-//                 }
-//             }
-//         }
+// if (essences != null && !essences.isEmpty() && !essenceTriggers.isEmpty()) {
+// for (EssenceResearchTrigger trigger : essenceTriggers) {
+// if (essences.getAmount(trigger.trigger()) > 0) {
+// researchKeys.add(item.getId());
+// break;
+// }
+// }
+// }
+// }
+// }
 //
-//         if (!researchKeys.isEmpty()) {
-//             ResourceLocation researchKey = researchKeys.get(level.random.nextInt(researchKeys.size()));
-//             ArcanaPacketHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer) player), new ResearchCompletePacket(researchKey));
-//             ArcanaMod.proxy.getResearchManager().completeResearch(player.getUUID(), researchKey);
-//             return true;
-//         } else {
-//             return false;
-//         }
-//     }
+// if (!researchKeys.isEmpty()) {
+// ResourceLocation researchKey = researchKeys.get(level.random.nextInt(researchKeys.size()));
+// ArcanaPacketHandler.INSTANCE.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer) player), new
+// ResearchCompletePacket(researchKey));
+// ArcanaMod.proxy.getResearchManager().completeResearch(player.getUUID(), researchKey);
+// return true;
+// } else {
+// return false;
+// }
+// }
 //
 //
-//     public void completeResearch(UUID playerId, ResourceLocation researchId) {
-//         List<ResourceLocation> known = getCompletedResearch(playerId);
-//         known.add(researchId);
-//         researchCompleted.put(playerId, known);
-//     }
+// public void completeResearch(UUID playerId, ResourceLocation researchId) {
+// List<ResourceLocation> known = getCompletedResearch(playerId);
+// known.add(researchId);
+// researchCompleted.put(playerId, known);
+// }
 //
-//     public List<ResourceLocation> getCompletedResearch(UUID playerId) {
-//         List<ResourceLocation> known = researchCompleted.computeIfAbsent(playerId,
-//             k -> new ArrayList<>());
-//         return known;
-//     }
+// public List<ResourceLocation> getCompletedResearch(UUID playerId) {
+// List<ResourceLocation> known = researchCompleted.computeIfAbsent(playerId,
+// k -> new ArrayList<>());
+// return known;
+// }
 //
-//     public boolean isResearchComplete(UUID playerId, ResourceLocation researchId) {
-//         List<ResourceLocation> known = getCompletedResearch(playerId);
-//         return known.contains(researchId);
-//     }
+// public boolean isResearchComplete(UUID playerId, ResourceLocation researchId) {
+// List<ResourceLocation> known = getCompletedResearch(playerId);
+// return known.contains(researchId);
+// }
 // }

@@ -5,11 +5,11 @@
 //
 // public interface EssenceFilter {
 //
-//     boolean test(EssenceStack stack);
+// boolean test(EssenceStack stack);
 //
-//     int testEssenceAmount(EssenceStack stack);
+// int testEssenceAmount(EssenceStack stack);
 //
-//     CompoundTag saveFilter(CompoundTag tag);
+// CompoundTag saveFilter(CompoundTag tag);
 //
-//     void loadFromTag(CompoundTag tag);
+// void loadFromTag(CompoundTag tag);
 // }

@@ -9,9 +9,9 @@
 //
 // public interface ArcaneRecipe extends Researchable, Recipe<ArcaneCraftingContainer> {
 //
-//     ItemStack getRecipeOutput();
+// ItemStack getRecipeOutput();
 //
-//     EssenceList getEssences();
+// EssenceList getEssences();
 //
-//     EssenceList getEssences(ArcaneCraftingContainer container);
+// EssenceList getEssences(ArcaneCraftingContainer container);
 // }

@@ -8,21 +8,21 @@
 //
 // public class EssenceRegistry extends ArcanaRegistry.StringKeyRegistry<Essence> {
 //
-//   public EssenceRegistry() {
-//     super(ArcanaMod.rl("essence"));
-//   }
+// public EssenceRegistry() {
+// super(ArcanaMod.rl("essence"));
+// }
 //
-//   public List<Essence> getPrimalEssences() {
-//     return values().stream()
-//         .filter(Essence::isPrimal)
-//         .toList();
-//   }
+// public List<Essence> getPrimalEssences() {
+// return values().stream()
+// .filter(Essence::isPrimal)
+// .toList();
+// }
 //
-//   public List<Essence> getCompoundEssences() {
-//     return values().stream()
-//         .filter(e -> !e.isPrimal())
-//         .toList();
-//   }
+// public List<Essence> getCompoundEssences() {
+// return values().stream()
+// .filter(e -> !e.isPrimal())
+// .toList();
+// }
 //
 //
 // }

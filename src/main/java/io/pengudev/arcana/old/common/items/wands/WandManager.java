@@ -14,11 +14,11 @@
 //
 // public class WandManager implements WandTriggerManager {
 //
-//   private Table<Integer, Dist, Long> cooldownTable = HashBasedTable.create();
+// private Table<Integer, Dist, Long> cooldownTable = HashBasedTable.create();
 //
-//   @Override
-//   public boolean perform(Level level, ItemStack stack, Player player, BlockPos pos, Direction side,
-//       int eventId) {
-//     return false;
-//   }
+// @Override
+// public boolean perform(Level level, ItemStack stack, Player player, BlockPos pos, Direction side,
+// int eventId) {
+// return false;
+// }
 // }

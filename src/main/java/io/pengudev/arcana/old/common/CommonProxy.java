@@ -20,31 +20,31 @@
 // @Getter
 // @Setter
 // public class CommonProxy {
-//     private ResearchManager researchManager;
-//     private EssenceManager essenceManager;
-//     private ScanManager scanManager;
-//     private CorruptionManager corruptionManager;
+// private ResearchManager researchManager;
+// private EssenceManager essenceManager;
+// private ScanManager scanManager;
+// private CorruptionManager corruptionManager;
 //
 //
-//     public CommonProxy() {
-//         IEventBus eventBus = FMLJavaModLoadingContext.get().getModEventBus();
-//         eventBus.register(this);
-//     }
+// public CommonProxy() {
+// IEventBus eventBus = FMLJavaModLoadingContext.get().getModEventBus();
+// eventBus.register(this);
+// }
 //
-//     public static void init() {
-//         ArcanaMod.log().info("Arcana common proxy init");
-//         ArcanaRegistry.REGISTRIES.values().forEach(ArcanaRegistry::unfreeze);
-//         Essences.init();
+// public static void init() {
+// ArcanaMod.log().info("Arcana common proxy init");
+// ArcanaRegistry.REGISTRIES.values().forEach(ArcanaRegistry::unfreeze);
+// Essences.init();
 //
 //
-//         AddonFinder.getAddons().forEach(IArcanaAddon::intializeAddon);
+// AddonFinder.getAddons().forEach(IArcanaAddon::intializeAddon);
 //
-//         ArcanaRegistry.REGISTRIES.values().forEach(ArcanaRegistry::freeze);
-//     }
+// ArcanaRegistry.REGISTRIES.values().forEach(ArcanaRegistry::freeze);
+// }
 //
-//     @SubscribeEvent
-//     public void modConstruct(FMLConstructModEvent event) {
-//         // this is done to delay initialization of content to be after KJS has set up.
-//         event.enqueueWork(CommonProxy::init);
-//     }
+// @SubscribeEvent
+// public void modConstruct(FMLConstructModEvent event) {
+// // this is done to delay initialization of content to be after KJS has set up.
+// event.enqueueWork(CommonProxy::init);
+// }
 // }

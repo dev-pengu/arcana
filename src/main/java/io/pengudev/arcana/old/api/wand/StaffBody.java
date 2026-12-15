@@ -9,14 +9,15 @@
 // @Getter
 // @Setter
 // public class StaffBody extends WandBody {
-//     boolean runic = false;
+// boolean runic = false;
 //
 //
-//     public StaffBody(String tag, int arcanaCapacity, ItemStack item, int craftCost, ResourceLocation texture) {
-//         super(tag + "_staff", arcanaCapacity, item, craftCost, texture);
-//     }
+// public StaffBody(String tag, int arcanaCapacity, ItemStack item, int craftCost, ResourceLocation texture) {
+// super(tag + "_staff", arcanaCapacity, item, craftCost, texture);
+// }
 //
-//     public StaffBody(String tag, int arcanaCapacity, ItemStack item, int craftCost, ResourceLocation texture, ComponentTickSubscription onUpdate) {
-//         super(tag + "_staff", arcanaCapacity, item, craftCost, texture, onUpdate);
-//     }
+// public StaffBody(String tag, int arcanaCapacity, ItemStack item, int craftCost, ResourceLocation texture,
+// ComponentTickSubscription onUpdate) {
+// super(tag + "_staff", arcanaCapacity, item, craftCost, texture, onUpdate);
+// }
 // }

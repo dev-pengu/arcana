@@ -1,5 +1,6 @@
 {
   "arcana.recipe_viewer.aspect": "ʇɔǝdsⱯ",
+  "arcana.recipe_viewer.aspect_sources": "sǝɔɹnoS ʇɔǝdsⱯ",
   "arcanaGroup.arcana.arcana": "ɐuɐɔɹⱯ",
   "aspect.arcana.air": "ɹıⱯ",
   "aspect.arcana.armour": "ɹnoɯɹⱯ",
@@ -60,5 +61,6 @@
   "aspect.arcana.weapon": "uodɐǝM",
   "aspect.arcana.wind": "puıM",
   "aspect.arcana.wrath": "ɥʇɐɹM",
+  "emi.category.arcana.aspect_sources": "sǝɔɹnoS ʇɔǝdsⱯ",
   "itemGroup.arcana.arcana": "ɐuɐɔɹⱯ"
 }
