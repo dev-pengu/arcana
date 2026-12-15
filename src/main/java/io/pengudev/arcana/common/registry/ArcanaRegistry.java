@@ -39,8 +39,18 @@ public abstract class ArcanaRegistry<K, V> implements Iterable<V> {
     @Getter
     protected int version = 0;
 
+    /** Creates a registry that iterates in no particular order. */
     public ArcanaRegistry(ResourceLocation registryName) {
-        this.entries = new LinkedHashMap<>(); // keeps registration order when iterating
+        this(registryName, false);
+    }
+
+    /**
+     * @param ordered whether iterating the registry visits entries in the order they were registered.
+     *                This costs a little memory per entry, so only turn it on for registries whose
+     *                order is shown to players or otherwise matters.
+     */
+    public ArcanaRegistry(ResourceLocation registryName, boolean ordered) {
+        this.entries = ordered ? new LinkedHashMap<>() : new HashMap<>();
         this.reversed = new HashMap<>();
         this.registryName = registryName;
 
@@ -207,6 +217,11 @@ public abstract class ArcanaRegistry<K, V> implements Iterable<V> {
             super(registryName);
         }
 
+        /** See {@link ArcanaRegistry#ArcanaRegistry(ResourceLocation, boolean)}. */
+        public StringKeyed(ResourceLocation registryName, boolean ordered) {
+            super(registryName, ordered);
+        }
+
         @Override
         public void writeBuf(V value, FriendlyByteBuf buf) {
             buf.writeBoolean(containValue(value));
@@ -252,6 +267,11 @@ public abstract class ArcanaRegistry<K, V> implements Iterable<V> {
 
         public RLKeyed(ResourceLocation registryName) {
             super(registryName);
+        }
+
+        /** See {@link ArcanaRegistry#ArcanaRegistry(ResourceLocation, boolean)}. */
+        public RLKeyed(ResourceLocation registryName, boolean ordered) {
+            super(registryName, ordered);
         }
 
         @Override

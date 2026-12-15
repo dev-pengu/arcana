@@ -6,7 +6,8 @@ import io.pengudev.arcana.common.registry.ArcanaRegistry.RLKeyed;
 
 public class ArcanaRegistries {
 
-    public static final ArcanaRegistry.RLKeyed<Aspect> ASPECTS = new RLKeyed<>(Constants.resource("aspects"));
+    /** Ordered, so aspects are listed primals first, then each tier of combinations. */
+    public static final ArcanaRegistry.RLKeyed<Aspect> ASPECTS = new RLKeyed<>(Constants.resource("aspects"), true);
 
     public static void init() {}
 }
