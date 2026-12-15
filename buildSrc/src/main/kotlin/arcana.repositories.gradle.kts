@@ -1,0 +1,61 @@
+repositories {
+    mavenLocal()
+    mavenCentral()
+
+    exclusiveContent { // Configuration (dev.toma)
+        forRepository { maven { url = uri("https://maven.firstdarkdev.xyz/snapshots") } }
+        filter { includeGroup("dev.toma.configuration") }
+    }
+
+    maven { // JEI
+        name = "Jared's Maven"
+        url = uri("https://maven.blamejared.com/")
+    }
+
+    maven { // JEI mirror, AE2
+        name = "ModMaven"
+        url = uri("https://modmaven.dev")
+    }
+
+    exclusiveContent { // FTB mods
+        forRepository { maven { url = uri("https://maven.ftb.dev/releases") } }
+        filter { includeGroup("dev.ftb.mods") }
+    }
+    exclusiveContent { // TOP
+        forRepository { maven { url = uri("https://maven.k-4u.nl") } }
+        filter { includeGroup("mcjty.theoneprobe") }
+    }
+    exclusiveContent { // Modrinth Maven
+        forRepository { maven { url = uri("https://api.modrinth.com/maven") } }
+        filter { includeGroup("maven.modrinth") }
+    }
+    exclusiveContent { // Curseforge Maven
+        forRepository { maven { url = uri("https://cursemaven.com") } }
+        filter { includeGroup("curse.maven") }
+    }
+
+    exclusiveContent { // terraformers - EMI
+        forRepository { maven { url = uri("https://maven.terraformersmc.com/releases/") } }
+        filter { includeGroup("dev.emi") }
+    }
+    exclusiveContent { // shedaniel - REI, architectury, cloth-config
+        forRepository { maven { url = uri("https://maven.shedaniel.me/") } }
+        filter {
+            includeGroupAndSubgroups("me.shedaniel")
+            includeGroup("dev.architectury")
+        }
+    }
+
+    exclusiveContent { // tterrag - registrate
+        forRepository { maven { url = uri("https://maven.tterrag.com/") } }
+        filter { includeGroup("com.tterrag.registrate") }
+    }
+    exclusiveContent { // Curios
+        forRepository { maven { url = uri("https://maven.theillusivec4.top/") } }
+        filter { includeGroup("top.theillusivec4.curios") }
+    }
+    exclusiveContent { // KotlinForForge
+        forRepository { maven { url = uri("https://thedarkcolour.github.io/KotlinForForge/") } }
+        filter { includeGroup("thedarkcolour") }
+    }
+}

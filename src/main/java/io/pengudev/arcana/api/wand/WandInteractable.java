@@ -1,9 +1,0 @@
-package io.pengudev.arcana.api.wand;
-
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.context.UseOnContext;
-
-public interface WandInteractable {
-    InteractionResult onWandClick(ItemStack stack, UseOnContext context);
-}
