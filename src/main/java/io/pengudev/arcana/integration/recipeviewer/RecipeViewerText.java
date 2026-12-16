@@ -1,13 +1,13 @@
 package io.pengudev.arcana.integration.recipeviewer;
 
-import io.pengudev.arcana.integration.IntegrationLocalization;
+import io.pengudev.arcana.common.LocalizationText;
 
 import lombok.Getter;
 
 import java.util.Locale;
 
 /** The text of the recipe viewer integrations, the same for JEI, REI and EMI. */
-public enum RecipeViewerText implements IntegrationLocalization {
+public enum RecipeViewerText implements LocalizationText {
 
     /** Tooltip line marking a recipe viewer entry as an aspect. */
     ASPECT("Aspect"),

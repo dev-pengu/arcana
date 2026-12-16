@@ -1,6 +1,7 @@
 package io.pengudev.arcana.datagen.handlers;
 
 import io.pengudev.arcana.common.registry.ArcanaRegistries;
+import io.pengudev.arcana.common.registry.CommandText;
 import io.pengudev.arcana.integration.jade.JadeConfig;
 import io.pengudev.arcana.integration.recipeviewer.AspectSource;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerText;
@@ -26,6 +27,9 @@ public class LangHandler {
     public static void init(RegistrateLangProvider provider) {
         for (String[] entry : JadeConfig.ENGLISH) {
             provider.add(entry[0], entry[1]);
+        }
+        for (CommandText text : CommandText.values()) {
+            provider.add(text.getTranslationKey(), text.getEnglishText());
         }
         for (RecipeViewerText text : RecipeViewerText.values()) {
             provider.add(text.getTranslationKey(), text.getEnglishText());

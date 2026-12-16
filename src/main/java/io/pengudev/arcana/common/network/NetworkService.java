@@ -2,7 +2,11 @@ package io.pengudev.arcana.common.network;
 
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.client.ClientPacketHandler;
+import io.pengudev.arcana.common.network.packet.KnowledgeDeltaPacket;
+import io.pengudev.arcana.common.network.packet.RequestKnowledgeSyncPacket;
 import io.pengudev.arcana.common.network.packet.SyncItemAspectsPacket;
+import io.pengudev.arcana.common.network.packet.SyncKnowledgePacket;
+import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
@@ -111,5 +115,10 @@ public class NetworkService {
 
     public static void init() {
         register(SyncItemAspectsPacket.class, SyncItemAspectsPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(SyncResearchDataPacket.class, SyncResearchDataPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(SyncKnowledgePacket.class, SyncKnowledgePacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(KnowledgeDeltaPacket.class, KnowledgeDeltaPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(RequestKnowledgeSyncPacket.class, RequestKnowledgeSyncPacket::decode,
+                NetworkDirection.PLAY_TO_SERVER);
     }
 }

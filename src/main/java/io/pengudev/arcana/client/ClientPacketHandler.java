@@ -1,14 +1,26 @@
 package io.pengudev.arcana.client;
 
+import io.pengudev.arcana.ArcanaMod;
 import io.pengudev.arcana.common.aspect.item.ItemAspects;
+import io.pengudev.arcana.common.aspect.item.ItemAspects.Source;
 import io.pengudev.arcana.common.network.NetworkService;
 import io.pengudev.arcana.common.network.NetworkService.NetPacket;
+import io.pengudev.arcana.common.network.packet.KnowledgeDeltaPacket;
+import io.pengudev.arcana.common.network.packet.RequestKnowledgeSyncPacket;
 import io.pengudev.arcana.common.network.packet.SyncItemAspectsPacket;
+import io.pengudev.arcana.common.network.packet.SyncKnowledgePacket;
+import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket;
+import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket.File;
+import io.pengudev.arcana.common.research.ResearchData;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
+
 import java.util.HashMap;
-import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -21,17 +33,35 @@ public class ClientPacketHandler {
     private static final Map<Class<?>, Consumer<?>> HANDLERS = new HashMap<>();
 
     /** Item aspects received so far from a sync split across several packets. */
-    private static final Map<Item, ItemAspects.Source> incomingItemAspects = new LinkedHashMap<>();
+    private static final BufferedPacketAccumulator<Item, ItemAspects.Source, Map<Item, Source>> itemAspectsAccumulator = BufferedPacketAccumulator.<Item, ItemAspects.Source, Map<Item, Source>>builder()
+            .dataBuilder(Map::putAll)
+            .dataConsumer(ItemAspects::set)
+            .build();
+
+    /** Research data files received so far from a sync split across several packets. */
+    private static final BufferedPacketAccumulator<SyncResearchDataPacket.Kind, Map<ResourceLocation, JsonElement>, List<File>> researchAccumulator = BufferedPacketAccumulator.<SyncResearchDataPacket.Kind, Map<ResourceLocation, JsonElement>, List<File>>builder()
+            .dataBuilder((map, files) -> {
+                for (File file : files) {
+                    map.computeIfAbsent(file.kind(), kind -> new HashMap<>())
+                            .put(file.id(), JsonParser.parseString(file.json()));
+                }
+            })
+            .dataConsumer(map -> ResearchData.setClient(ResearchData.build(
+                    map.getOrDefault(SyncResearchDataPacket.Kind.KNOWLEDGE, Map.of()),
+                    map.getOrDefault(SyncResearchDataPacket.Kind.TAB, Map.of()),
+                    map.getOrDefault(SyncResearchDataPacket.Kind.ENTRY, Map.of()))))
+            .build();
 
     static {
-        on(SyncItemAspectsPacket.class, packet -> {
-            if (packet.first()) {
-                incomingItemAspects.clear();
-            }
-            incomingItemAspects.putAll(packet.entries());
-            if (packet.last()) {
-                ItemAspects.set(incomingItemAspects);
-                incomingItemAspects.clear();
+        on(SyncItemAspectsPacket.class, itemAspectsAccumulator::accumulate);
+        on(SyncResearchDataPacket.class, researchAccumulator::accumulate);
+        on(SyncKnowledgePacket.class, packet -> ClientKnowledge.set(packet.unlocked()));
+        on(KnowledgeDeltaPacket.class, packet -> {
+            ClientKnowledge.DeltaResult result = ClientKnowledge.applyDelta(packet.deltas(),
+                    packet.checksum());
+            if (result == ClientKnowledge.DeltaResult.REQUEST_SYNC) {
+                ArcanaMod.log().warn("Knowledge out of sync with the server, asking for a full sync");
+                NetworkService.sendToServer(new RequestKnowledgeSyncPacket());
             }
         });
     }

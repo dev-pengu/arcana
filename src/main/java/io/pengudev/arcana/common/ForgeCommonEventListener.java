@@ -5,13 +5,22 @@ import io.pengudev.arcana.common.aspect.item.ItemAspectLoader;
 import io.pengudev.arcana.common.aspect.item.ItemAspects;
 import io.pengudev.arcana.common.network.NetworkService;
 import io.pengudev.arcana.common.network.packet.SyncItemAspectsPacket;
+import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket;
+import io.pengudev.arcana.common.registry.ArcanaCommands;
+import io.pengudev.arcana.common.research.ResearchData;
+import io.pengudev.arcana.common.research.ResearchDataLoader;
+import io.pengudev.arcana.server.research.KnowledgeManager;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.event.OnDatapackSyncEvent;
+import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TagsUpdatedEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -22,6 +31,7 @@ public class ForgeCommonEventListener {
     @SubscribeEvent
     public static void addReloadListeners(AddReloadListenerEvent event) {
         event.addListener(new ItemAspectLoader(event.getServerResources().getRecipeManager()));
+        event.addListener(new ResearchDataLoader());
     }
 
     /** Works out item aspects once the server's tags are bound, which is after all data has loaded. */
@@ -32,12 +42,37 @@ public class ForgeCommonEventListener {
         }
     }
 
-    /** Sends item aspects to a player joining, or to everyone after {@code /reload}. */
+    /** Sends item aspects and research data to a player joining, or to everyone after {@code /reload}. */
     @SubscribeEvent
     public static void datapackSync(OnDatapackSyncEvent event) {
-        List<SyncItemAspectsPacket> packets = SyncItemAspectsPacket.split(ItemAspects.all());
         ServerPlayer player = event.getPlayer();
-        for (SyncItemAspectsPacket packet : packets) {
+        send(player, SyncItemAspectsPacket.split(ItemAspects.all()));
+        send(player, SyncResearchDataPacket.split(ResearchData.server()));
+    }
+
+    /** Sends a player the knowledge they have unlocked when they log in. */
+    @SubscribeEvent
+    public static void playerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            KnowledgeManager.sync(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void playerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            KnowledgeManager.playerLoggedOut(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void registerCommands(RegisterCommandsEvent event) {
+        ArcanaCommands.register(event.getDispatcher());
+    }
+
+    /** Sends packets to one player, or to everyone if {@code player} is null. */
+    private static void send(@Nullable ServerPlayer player, List<? extends NetworkService.NetPacket> packets) {
+        for (NetworkService.NetPacket packet : packets) {
             if (player != null) {
                 NetworkService.sendToPlayer(player, packet);
             } else {

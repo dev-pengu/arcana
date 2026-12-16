@@ -1,0 +1,6 @@
+{
+  "background": "arcana:textures/gui/arcanum/basics.png",
+  "icon": "minecraft:book",
+  "name": "arcana.arcanum.tab.basics",
+  "sort": 0
+}

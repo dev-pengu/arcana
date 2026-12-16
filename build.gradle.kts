@@ -122,6 +122,10 @@ tasks.withType<JavaCompile>().configureEach {
     options.compilerArgs.add("-Aquiet=true") // Suppress mixin notes
 }
 
+tasks.named<Test>("test") {
+    useJUnitPlatform()
+}
+
 tasks.named<ProcessResources>("processResources") {
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
 }

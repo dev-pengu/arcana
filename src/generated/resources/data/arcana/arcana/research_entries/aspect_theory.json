@@ -1,0 +1,23 @@
+{
+  "description": {
+    "text": "Everything is made of something."
+  },
+  "icon": "minecraft:amethyst_shard",
+  "knowledge": "arcana:aspect_theory",
+  "name": {
+    "text": "Aspect Theory"
+  },
+  "pages": [
+    {
+      "type": "arcana:text",
+      "anchor": "intro",
+      "show_title_separator": true,
+      "text": "Every object in the world is made of aspects: fragments of primal essence bound together.",
+      "title": "Aspect Theory",
+      "use_markdown_in_title": false
+    }
+  ],
+  "tab": "arcana:basics",
+  "x": 0,
+  "y": 0
+}

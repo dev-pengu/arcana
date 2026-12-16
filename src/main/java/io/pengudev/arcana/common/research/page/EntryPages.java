@@ -1,0 +1,34 @@
+package io.pengudev.arcana.common.research.page;
+
+import io.pengudev.arcana.common.registry.ArcanaRegistries;
+import io.pengudev.arcana.research.arcanum.EntryPage;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.GsonHelper;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
+/** Arcana's page types, and reading a page of any registered type. */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class EntryPages {
+
+    public static final EntryPageType TEXT = ArcanaRegistries.PAGE_TYPES.register(TextPage.TYPE, TextPage::read);
+    public static final EntryPageType RECIPE = ArcanaRegistries.PAGE_TYPES.register(RecipePage.TYPE,
+            RecipePage::read);
+
+    public static void init() {}
+
+    /** Reads a page, picking its reader by its {@code "type"}. */
+    public static EntryPage read(JsonObject json) {
+        String typeName = GsonHelper.getAsString(json, "type");
+        ResourceLocation type = ResourceLocation.tryParse(typeName);
+        EntryPageType reader = type != null ? ArcanaRegistries.PAGE_TYPES.get(type) : null;
+        if (reader == null) {
+            throw new JsonParseException("Unknown page type '%s'".formatted(typeName));
+        }
+        return reader.read(type, GsonHelper.getAsString(json, "anchor", ""), json);
+    }
+}
