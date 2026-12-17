@@ -13,6 +13,7 @@ import io.pengudev.arcana.common.registry.ArcanaRegistries;
 import io.pengudev.arcana.common.registry.ArcanaRegistry;
 import io.pengudev.arcana.common.registry.ArcanaSounds;
 import io.pengudev.arcana.common.research.page.EntryPages;
+import io.pengudev.arcana.common.research.trigger.KnowledgeTriggers;
 import io.pengudev.arcana.datagen.ArcanaDatagen;
 import io.pengudev.arcana.integration.ModIntegration;
 import io.pengudev.arcana.integration.theoneprobe.TheOneProbePlugin;
@@ -34,6 +35,7 @@ public class CommonProxy {
         ArcanaCreativeModeTabs.init();
         ArcanaAspects.init();
         EntryPages.init();
+        KnowledgeTriggers.init();
         ArcanaItems.init();
         ArcanaSounds.init();
         ArcanaRecipes.init();
@@ -47,7 +49,10 @@ public class CommonProxy {
 
     @SubscribeEvent
     public void commonSetup(FMLCommonSetupEvent e) {
-        e.enqueueWork(EntryPages::postRegisterEvent);
+        e.enqueueWork(() -> {
+            EntryPages.postRegisterEvent();
+            KnowledgeTriggers.postRegisterEvent();
+        });
     }
 
     @SubscribeEvent

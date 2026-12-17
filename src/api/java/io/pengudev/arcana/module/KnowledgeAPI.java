@@ -61,8 +61,14 @@ public interface KnowledgeAPI {
     List<Knowledge> getMissingPrerequisites(Player player, Knowledge knowledge);
 
     /**
+     * Returns whether the player has met the knowledge's {@linkplain Knowledge#trigger() trigger}.
+     * Knowledge with no trigger is always met.
+     */
+    boolean isTriggerMet(Player player, Knowledge knowledge);
+
+    /**
      * Returns whether the player could unlock the knowledge now: it is loaded, they don't have it
-     * yet, and they have all of its prerequisites.
+     * yet, they have all of its prerequisites and they have met its trigger.
      */
     boolean canUnlock(Player player, Knowledge knowledge);
 
@@ -71,7 +77,8 @@ public interface KnowledgeAPI {
     // -----------------------------------------------------------------
 
     /**
-     * Unlocks knowledge for a player, if they have all of its prerequisites. Doesn't take its
+     * Unlocks knowledge for a player, if they have all of its prerequisites and have met its
+     * {@linkplain Knowledge#trigger() trigger}. Doesn't take its
      * {@linkplain Knowledge#aspects() aspects}: charge those first.
      *
      * <p>
@@ -111,6 +118,21 @@ public interface KnowledgeAPI {
     List<Knowledge> forceUnlock(ServerPlayer player, Knowledge knowledge);
 
     /**
+     * Unlocks every {@linkplain Knowledge.UnlockMethod#AUTOMATIC automatic} knowledge the player can
+     * now unlock: they have its prerequisites and have met its {@linkplain Knowledge#trigger()
+     * trigger}, if it has one. Unlocking one can make another unlockable, so this repeats until
+     * nothing changes.
+     *
+     * <p>
+     * Arcana calls this after every unlock and scan, when a player logs in and after
+     * {@code /reload}, so automatic knowledge is unlocked as soon as it can be. A mod with its own
+     * trigger type calls it when one of its triggers might have become met.
+     *
+     * @return the knowledge that was unlocked, in order
+     */
+    List<Knowledge> unlockAutomatic(ServerPlayer player);
+
+    /**
      * Takes knowledge away from a player, along with all unlocked knowledge that depends on it at any
      * depth, so that a player never has knowledge without its prerequisites. Posts
      * {@link io.pengudev.arcana.event.KnowledgeEvent.Revoked} for each.
@@ -136,6 +158,8 @@ public interface KnowledgeAPI {
         ALREADY_UNLOCKED,
         /** The player is missing at least one prerequisite. */
         MISSING_PREREQUISITES,
+        /** The player hasn't met the knowledge's {@linkplain Knowledge#trigger() trigger}. */
+        TRIGGER_NOT_MET,
         /** The knowledge isn't loaded, e.g. it was removed by {@code /reload}. */
         NOT_LOADED,
         /** A {@link io.pengudev.arcana.event.KnowledgeEvent.Unlock} listener stopped it. */

@@ -70,38 +70,39 @@ public interface Knowledge {
     boolean milestone();
 
     /**
-     * Returns whether this knowledge stays out of reach until the player does something in the
-     * world, such as scanning a particular item, block or mob. The arcanum draws it in beige.
+     * Returns what the player has to do in the world before they can unlock this knowledge, such as
+     * scanning a particular item, block or mob, or null if nothing. The arcanum draws triggered
+     * knowledge in beige.
      *
      * <p>
-     * The trigger only gates the research: once it has been met, the knowledge is still unlocked
-     * through its {@link #unlockMethod()}, e.g. researched or purchased. {@link
-     * UnlockMethod#AUTOMATIC automatic} knowledge has nothing to research, so meeting the trigger
-     * unlocks it straight away. Triggers themselves aren't implemented yet: for now this only
-     * changes how it is drawn.
+     * The trigger only gates the knowledge: once it has been met, the knowledge is still unlocked
+     * through its {@link #unlockMethod()}, e.g. researched or purchased.
+     * {@link UnlockMethod#AUTOMATIC Automatic} knowledge has nothing to research, so meeting the
+     * trigger unlocks it straight away, once its prerequisites are unlocked too.
+     *
+     * @see io.pengudev.arcana.module.KnowledgeAPI#isTriggerMet
      */
-    // TODO: when triggers are built, replace this with an optional KnowledgeTrigger definition (e.g.
-    // "trigger": {"type": "arcana:scan", "target": "minecraft:amethyst_shard"}) backed by a registry of
-    // trigger types, keeping triggered() as trigger() != null. Meeting the trigger makes RESEARCH and
-    // PURCHASE knowledge available to research or buy; AUTOMATIC knowledge unlocks on the spot.
-    boolean triggered();
+    @Nullable
+    KnowledgeTrigger trigger();
+
+    /** Returns whether this knowledge has a {@linkplain #trigger() trigger}. */
+    default boolean triggered() {
+        return trigger() != null;
+    }
 
     /** Writes this knowledge in its datapack file format, without its id. */
     JsonObject serialize();
 
     /**
      * How knowledge is unlocked. Each has its own frame in the arcanum.
-     *
-     * <p>
-     * None of these are built yet: for now knowledge is only unlocked through {@link KnowledgeAPI}
-     * and commands, whatever its method.
      */
     enum UnlockMethod {
 
         /**
-         * Free: unlocked as soon as its prerequisites are, with no research. Also for pages on core
-         * mechanics. Drawn with a circle. If it is {@linkplain #triggered() triggered}, it unlocks
-         * as soon as the trigger is met, drawn with a beige circle.
+         * Free: unlocked as soon as its prerequisites are, with no research; knowledge with no
+         * prerequisites is unlocked for every player straight away. Also for pages on core mechanics.
+         * Drawn with a circle. If it is {@linkplain #triggered() triggered}, it waits for the trigger
+         * too, drawn with a beige circle.
          */
         AUTOMATIC("automatic"),
         /**

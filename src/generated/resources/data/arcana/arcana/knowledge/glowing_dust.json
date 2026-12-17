@@ -3,6 +3,9 @@
   "prerequisites": [
     "arcana:aspect_theory"
   ],
-  "triggered": true,
+  "trigger": {
+    "type": "arcana:scan",
+    "item": "minecraft:glowstone_dust"
+  },
   "unlock": "automatic"
 }

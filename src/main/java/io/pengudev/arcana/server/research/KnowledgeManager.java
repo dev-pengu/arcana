@@ -47,6 +47,9 @@ public final class KnowledgeManager {
 
     private static final int SYNC_REQUEST_COOLDOWN_TICKS = 20;
 
+    /** Whether {@link #unlockAutomatic} is running, so the unlocks it makes don't start it again. */
+    private static boolean unlockingAutomatic;
+
     /** The server tick of each online player's last sync request. */
     private static final Map<UUID, Integer> lastSyncRequest = new HashMap<>();
 
@@ -69,13 +72,46 @@ public final class KnowledgeManager {
                 return UnlockResult.MISSING_PREREQUISITES;
             }
         }
+        if (!isTriggerMet(player, loaded)) {
+            return UnlockResult.TRIGGER_NOT_MET;
+        }
         if (MinecraftForge.EVENT_BUS.post(new KnowledgeEvent.Unlock(player, loaded))) {
             return UnlockResult.CANCELLED;
         }
         unlocked.add(loaded.id());
         changed(player, List.of(loaded), List.of());
         MinecraftForge.EVENT_BUS.post(new KnowledgeEvent.Unlocked(player, loaded));
+        unlockAutomatic(player);
         return UnlockResult.UNLOCKED;
+    }
+
+    public static boolean isTriggerMet(ServerPlayer player, Knowledge knowledge) {
+        return knowledge.trigger() == null || knowledge.trigger().isMet(player);
+    }
+
+    public static List<Knowledge> unlockAutomatic(ServerPlayer player) {
+        if (unlockingAutomatic) {
+            return List.of();
+        }
+        unlockingAutomatic = true;
+        try {
+            List<Knowledge> unlockedNow = new ArrayList<>();
+            boolean changed = true;
+            while (changed) {
+                changed = false;
+                for (Knowledge knowledge : ResearchData.server().knowledge().values()) {
+                    if (knowledge.unlockMethod() == Knowledge.UnlockMethod.AUTOMATIC &&
+                            !knowledgeOf(player).has(knowledge.id()) &&
+                            unlock(player, knowledge) == UnlockResult.UNLOCKED) {
+                        unlockedNow.add(knowledge);
+                        changed = true;
+                    }
+                }
+            }
+            return unlockedNow;
+        } finally {
+            unlockingAutomatic = false;
+        }
     }
 
     public static UnlockResult purchase(ServerPlayer player, Knowledge knowledge) {
@@ -88,6 +124,9 @@ public final class KnowledgeManager {
         }
         if (loaded.unlockMethod() != Knowledge.UnlockMethod.PURCHASE) {
             return UnlockResult.NOT_PURCHASABLE;
+        }
+        if (!isTriggerMet(player, loaded)) {
+            return UnlockResult.TRIGGER_NOT_MET;
         }
         if (!ResearchPointsManager.canAfford(ResearchPointsManager.points(player), loaded.aspects())) {
             return UnlockResult.CANNOT_AFFORD;
@@ -110,6 +149,7 @@ public final class KnowledgeManager {
         if (!added.isEmpty()) {
             changed(player, added, List.of());
             added.forEach(k -> MinecraftForge.EVENT_BUS.post(new KnowledgeEvent.Unlocked(player, k)));
+            unlockAutomatic(player);
         }
         return added;
     }
@@ -193,7 +233,7 @@ public final class KnowledgeManager {
      * Returns whether packets can be sent to the player. Players without a real connection, such as
      * other mods' fake players, can't be sent to: Forge fails trying.
      */
-    private static boolean canReceivePackets(ServerPlayer player) {
+    static boolean canReceivePackets(ServerPlayer player) {
         return !(player instanceof FakePlayer) && player.connection != null &&
                 player.connection.connection.channel() != null;
     }

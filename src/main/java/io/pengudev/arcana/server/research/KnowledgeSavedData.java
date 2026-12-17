@@ -1,6 +1,7 @@
 package io.pengudev.arcana.server.research;
 
 import io.pengudev.arcana.common.research.PlayerKnowledge;
+import io.pengudev.arcana.common.research.PlayerScans;
 import io.pengudev.arcana.common.research.ResearchPoints;
 
 import net.minecraft.nbt.CompoundTag;
@@ -14,7 +15,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Every player's knowledge and research points, saved with the world in
+ * Every player's knowledge, research points and scans, saved with the world in
  * {@code data/arcana_knowledge.dat}. Keyed by player UUID, so it survives death and works for
  * players who are offline.
  */
@@ -24,6 +25,7 @@ public class KnowledgeSavedData extends SavedData {
 
     private final Map<UUID, PlayerKnowledge> players = new HashMap<>();
     private final Map<UUID, ResearchPoints> points = new HashMap<>();
+    private final Map<UUID, PlayerScans> scans = new HashMap<>();
 
     /** Returns the server's knowledge data, which lives on the overworld. */
     public static KnowledgeSavedData get(MinecraftServer server) {
@@ -46,6 +48,14 @@ public class KnowledgeSavedData extends SavedData {
         return points.computeIfAbsent(player, uuid -> new ResearchPoints());
     }
 
+    /**
+     * Returns what a player has scanned, creating it empty if they have scanned nothing. Call
+     * {@link #setDirty()} after changing it.
+     */
+    public PlayerScans scans(UUID player) {
+        return scans.computeIfAbsent(player, uuid -> new PlayerScans());
+    }
+
     private static KnowledgeSavedData load(CompoundTag nbt) {
         KnowledgeSavedData data = new KnowledgeSavedData();
         CompoundTag playersTag = nbt.getCompound("players");
@@ -59,6 +69,9 @@ public class KnowledgeSavedData extends SavedData {
                 ResearchPoints researchPoints = new ResearchPoints();
                 researchPoints.load(tag);
                 data.points.put(uuid, researchPoints);
+                PlayerScans playerScans = new PlayerScans();
+                playerScans.load(tag);
+                data.scans.put(uuid, playerScans);
             } catch (IllegalArgumentException e) {
                 // not a UUID: skip it
             }
@@ -80,6 +93,13 @@ public class KnowledgeSavedData extends SavedData {
             if (!researchPoints.isEmpty()) {
                 CompoundTag tag = playersTag.getCompound(uuid.toString());
                 researchPoints.save(tag);
+                playersTag.put(uuid.toString(), tag);
+            }
+        });
+        scans.forEach((uuid, playerScans) -> {
+            if (!playerScans.isEmpty()) {
+                CompoundTag tag = playersTag.getCompound(uuid.toString());
+                playerScans.save(tag);
                 playersTag.put(uuid.toString(), tag);
             }
         });

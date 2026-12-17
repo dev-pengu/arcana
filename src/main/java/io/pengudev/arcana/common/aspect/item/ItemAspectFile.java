@@ -8,7 +8,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
 
 /**
- * One {@code data/<namespace>/arcana/item_aspects/*.json} file.
+ * One {@code data/<namespace>/arcana/item_aspects/*.json} file. Entity aspect files, in
+ * {@code arcana/entity_aspects}, use the same format with entity type ids and tags as keys.
  *
  * <pre>{@code
  * {
@@ -24,6 +25,7 @@ import java.util.Map;
  *                adding to it
  * @param entries aspects by item id, or by item tag when the key starts with {@code #}. An empty
  *                list means the item has no aspects and none should be worked out from its recipes.
+ *                Amounts are rounded up to whole numbers when they load.
  */
 public record ItemAspectFile(boolean replace, Map<String, AspectList> entries) {
 

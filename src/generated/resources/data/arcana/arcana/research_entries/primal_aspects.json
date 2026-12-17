@@ -1,0 +1,25 @@
+{
+  "description": {
+    "text": "Learned the moment aspect theory is."
+  },
+  "icon": "minecraft:glowstone",
+  "knowledge": "arcana:primal_aspects",
+  "name": {
+    "text": "Primal Aspects"
+  },
+  "pages": [
+    {
+      "type": "arcana:text",
+      "show_title_separator": true,
+      "text": "Air, earth, fire, water, order and chaos: the roots of all else.",
+      "title": "Primal Aspects",
+      "use_markdown_in_title": false
+    }
+  ],
+  "parents": [
+    "arcana:aspect_theory"
+  ],
+  "tab": "arcana:basics",
+  "x": -1,
+  "y": 2
+}

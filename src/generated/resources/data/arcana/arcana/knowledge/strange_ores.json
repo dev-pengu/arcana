@@ -13,6 +13,9 @@
   "prerequisites": [
     "arcana:aspect_theory"
   ],
-  "triggered": true,
+  "trigger": {
+    "type": "arcana:scan",
+    "item": "minecraft:amethyst_shard"
+  },
   "unlock": "research"
 }

@@ -1,17 +1,18 @@
 package io.pengudev.arcana.common.research;
 
-import io.pengudev.arcana.ArcanaMod;
 import io.pengudev.arcana.aspect.AspectList;
-import io.pengudev.arcana.aspect.AspectStack;
+import io.pengudev.arcana.common.aspect.WholeAspects;
+import io.pengudev.arcana.common.research.trigger.KnowledgeTriggers;
 import io.pengudev.arcana.research.Knowledge;
+import io.pengudev.arcana.research.KnowledgeTrigger;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 
 import com.google.gson.JsonObject;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -24,7 +25,7 @@ import java.util.List;
  *   "complexity": 2,                                      // optional, default 1
  *   "unlock": "research",                                 // optional: automatic, research (default) or purchase
  *   "milestone": false,                                   // optional
- *   "triggered": false                                    // optional
+ *   "trigger": {"type": "arcana:scan", "item": "minecraft:amethyst_shard"}  // optional
  * }
  * }</pre>
  *
@@ -32,7 +33,7 @@ import java.util.List;
  */
 public record KnowledgeImpl(ResourceLocation id, List<Knowledge> preRequisite, AspectList aspects,
                             int complexity,
-                            UnlockMethod unlockMethod, boolean milestone, boolean triggered)
+                            UnlockMethod unlockMethod, boolean milestone, @Nullable KnowledgeTrigger trigger)
         implements Knowledge {
 
     public KnowledgeImpl {
@@ -41,11 +42,13 @@ public record KnowledgeImpl(ResourceLocation id, List<Knowledge> preRequisite, A
 
     /** A file read but not yet linked: its prerequisites are still ids. */
     public record Unlinked(ResourceLocation id, List<ResourceLocation> prerequisites, AspectList aspects,
-                           int complexity, UnlockMethod unlockMethod, boolean milestone, boolean triggered) {
+                           int complexity, UnlockMethod unlockMethod, boolean milestone,
+                           @Nullable KnowledgeTrigger trigger) {
 
         public static Unlinked read(ResourceLocation id, JsonObject json) {
             AspectList aspects = json.has("aspects") ?
-                    wholeAmounts(id, ResearchJson.decode(AspectList.CODEC, json.get("aspects"), "aspects")) :
+                    WholeAspects.roundUp(ResearchJson.decode(AspectList.CODEC, json.get("aspects"), "aspects"),
+                            "Knowledge " + id) :
                     AspectList.EMPTY;
             int complexity = GsonHelper.getAsInt(json, "complexity", 1);
             if (complexity < 0) {
@@ -59,30 +62,12 @@ public record KnowledgeImpl(ResourceLocation id, List<Knowledge> preRequisite, A
             }
             return new Unlinked(id, ResearchJson.ids(json, "prerequisites"), aspects, complexity, method,
                     GsonHelper.getAsBoolean(json, "milestone", false),
-                    GsonHelper.getAsBoolean(json, "triggered", false));
-        }
-
-        /**
-         * Returns the cost with every amount a whole number. Research points only come whole, so a
-         * fraction is rounded up, with a warning naming the knowledge and the aspect.
-         */
-        static AspectList wholeAmounts(ResourceLocation id, AspectList aspects) {
-            boolean whole = true;
-            List<AspectStack> rounded = new ArrayList<>();
-            for (AspectStack stack : aspects) {
-                float amount = stack.getAmount();
-                if (amount != Math.ceil(amount)) {
-                    ArcanaMod.log().warn("Knowledge {} costs {} {}, which isn't a whole number: rounding it up to {}",
-                            id, amount, stack.getAspect().id(), (int) Math.ceil(amount));
-                    whole = false;
-                }
-                rounded.add(new AspectStack(stack.getAspect(), (float) Math.ceil(amount)));
-            }
-            return whole ? aspects : AspectList.of(rounded);
+                    json.has("trigger") ?
+                            KnowledgeTriggers.read(GsonHelper.getAsJsonObject(json, "trigger")) : null);
         }
 
         public KnowledgeImpl link(List<Knowledge> prerequisites) {
-            return new KnowledgeImpl(id, prerequisites, aspects, complexity, unlockMethod, milestone, triggered);
+            return new KnowledgeImpl(id, prerequisites, aspects, complexity, unlockMethod, milestone, trigger);
         }
     }
 
@@ -100,8 +85,8 @@ public record KnowledgeImpl(ResourceLocation id, List<Knowledge> preRequisite, A
         if (milestone) {
             json.addProperty("milestone", true);
         }
-        if (triggered) {
-            json.addProperty("triggered", true);
+        if (trigger != null) {
+            json.add("trigger", trigger.serialize());
         }
         return json;
     }

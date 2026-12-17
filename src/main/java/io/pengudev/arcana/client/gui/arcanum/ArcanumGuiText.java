@@ -26,6 +26,10 @@ public enum ArcanumGuiText implements LocalizationText {
     BACK_TO_TABS("Back to research"),
     /** Argument: the recipe id. Shown on a recipe page whose recipe isn't loaded. */
     RECIPE_NOT_FOUND("Recipe not found: %s"),
+    /** Heads a locked entry's knowledge trigger in its tooltip. */
+    DISCOVER("Discover:"),
+    /** Stands for a knowledge trigger that doesn't describe itself. */
+    DISCOVER_UNKNOWN("Something in the world, yet to be found"),
     /** Heads a locked entry's research point cost in its tooltip. */
     COSTS("Costs:"),
     /** Arguments: the aspect, its cost, how many points the player has. One line of a cost. */

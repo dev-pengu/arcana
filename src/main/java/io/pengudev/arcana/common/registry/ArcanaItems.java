@@ -1,8 +1,11 @@
 package io.pengudev.arcana.common.registry;
 
 import io.pengudev.arcana.common.item.ArcanumItem;
+import io.pengudev.arcana.common.item.ScannerItem;
 
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraftforge.client.model.generators.ItemModelBuilder;
+import net.minecraftforge.client.model.generators.ModelFile;
 
 import com.tterrag.registrate.util.entry.ItemEntry;
 
@@ -21,6 +24,34 @@ public class ArcanaItems {
                         .end();
             })
             .lang("Arcanum")
+            .register();
+
+    public static final ItemEntry<ScannerItem> SCANNER = REGISTRATE.item("scanner", ScannerItem::new)
+            .properties(p -> p.stacksTo(1))
+            .model((ctx, prov) -> {
+                ModelFile generated = new ModelFile.UncheckedModelFile("item/generated");
+                ItemModelBuilder scanning = prov.getBuilder(ctx.getName() + "_scanning")
+                        .parent(generated)
+                        .renderType("translucent")
+                        .texture("layer0", prov.modLoc("item/" + ctx.getName() + "_scanning"))
+                        .transforms()
+                        .transform(ItemDisplayContext.FIRST_PERSON_RIGHT_HAND).scale(0.5F).end()
+                        .transform(ItemDisplayContext.FIRST_PERSON_LEFT_HAND).scale(0.5F).end()
+                        .transform(ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+                        .translation(0, 4, 0).scale(0.5F).end()
+                        .transform(ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
+                        .translation(0, 4, 0).scale(0.5F).end()
+                        .end();
+                prov.getBuilder(ctx.getName())
+                        .parent(generated)
+                        .renderType("translucent")
+                        .texture("layer0", prov.modLoc("item/" + ctx.getName()))
+                        .override()
+                        .predicate(ScannerItem.SCANNING_PROPERTY, 1)
+                        .model(scanning)
+                        .end();
+            })
+            .lang("Scanner")
             .register();
 
     public static void init() {}

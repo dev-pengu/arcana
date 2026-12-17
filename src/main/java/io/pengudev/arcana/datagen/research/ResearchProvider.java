@@ -12,6 +12,7 @@ import io.pengudev.arcana.common.research.page.RecipePage;
 import io.pengudev.arcana.common.research.page.SummaryPage;
 import io.pengudev.arcana.common.research.page.TextPage;
 import io.pengudev.arcana.research.Knowledge;
+import io.pengudev.arcana.research.KnowledgeTrigger;
 import io.pengudev.arcana.research.arcanum.ArcanumText;
 import io.pengudev.arcana.research.arcanum.EntryPage;
 
@@ -167,7 +168,7 @@ public abstract class ResearchProvider implements DataProvider {
         private int complexity = 1;
         private Knowledge.UnlockMethod unlockMethod = Knowledge.UnlockMethod.RESEARCH;
         private boolean milestone;
-        private boolean triggered;
+        private @Nullable KnowledgeTrigger trigger;
 
         private KnowledgeBuilder(ResourceLocation id) {
             this.id = id;
@@ -203,9 +204,9 @@ public abstract class ResearchProvider implements DataProvider {
             return this;
         }
 
-        /** Marks it as needing an in-world trigger. */
-        public KnowledgeBuilder triggered() {
-            this.triggered = true;
+        /** Sets what the player has to do in the world before they can unlock it. */
+        public KnowledgeBuilder trigger(KnowledgeTrigger trigger) {
+            this.trigger = trigger;
             return this;
         }
 
@@ -223,8 +224,8 @@ public abstract class ResearchProvider implements DataProvider {
             if (milestone) {
                 json.addProperty("milestone", true);
             }
-            if (triggered) {
-                json.addProperty("triggered", true);
+            if (trigger != null) {
+                json.add("trigger", trigger.serialize());
             }
             return add(knowledge, "knowledge", id, json, KnowledgeImpl.Unlinked::read);
         }

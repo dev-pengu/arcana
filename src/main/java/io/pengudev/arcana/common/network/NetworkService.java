@@ -7,6 +7,10 @@ import io.pengudev.arcana.common.network.packet.KnowledgeDeltaPacket;
 import io.pengudev.arcana.common.network.packet.PurchaseKnowledgePacket;
 import io.pengudev.arcana.common.network.packet.RequestKnowledgeSyncPacket;
 import io.pengudev.arcana.common.network.packet.ResearchPointsPacket;
+import io.pengudev.arcana.common.network.packet.ScanItemPacket;
+import io.pengudev.arcana.common.network.packet.ScanToastPacket;
+import io.pengudev.arcana.common.network.packet.ScansPacket;
+import io.pengudev.arcana.common.network.packet.SyncEntityAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncItemAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncKnowledgePacket;
 import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket;
@@ -118,13 +122,17 @@ public class NetworkService {
 
     public static void init() {
         register(SyncItemAspectsPacket.class, SyncItemAspectsPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(SyncEntityAspectsPacket.class, SyncEntityAspectsPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(SyncResearchDataPacket.class, SyncResearchDataPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(SyncKnowledgePacket.class, SyncKnowledgePacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(KnowledgeDeltaPacket.class, KnowledgeDeltaPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(ResearchPointsPacket.class, ResearchPointsPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(ScansPacket.class, ScansPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(ScanToastPacket.class, ScanToastPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(RequestKnowledgeSyncPacket.class, RequestKnowledgeSyncPacket::decode,
                 NetworkDirection.PLAY_TO_SERVER);
         register(CloseArcanumPacket.class, CloseArcanumPacket::decode, NetworkDirection.PLAY_TO_SERVER);
         register(PurchaseKnowledgePacket.class, PurchaseKnowledgePacket::decode, NetworkDirection.PLAY_TO_SERVER);
+        register(ScanItemPacket.class, ScanItemPacket::decode, NetworkDirection.PLAY_TO_SERVER);
     }
 }

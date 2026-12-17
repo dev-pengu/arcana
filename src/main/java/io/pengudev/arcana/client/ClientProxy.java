@@ -1,5 +1,7 @@
 package io.pengudev.arcana.client;
 
+import io.pengudev.arcana.client.gui.AspectListTooltip;
+import io.pengudev.arcana.client.gui.ScannerOverlay;
 import io.pengudev.arcana.client.gui.arcanum.CostTooltip;
 import io.pengudev.arcana.client.gui.arcanum.PrerequisiteTooltip;
 import io.pengudev.arcana.client.gui.arcanum.page.PageLayouts;
@@ -7,12 +9,15 @@ import io.pengudev.arcana.client.gui.arcanum.page.RecipeDisplays;
 import io.pengudev.arcana.client.model.ArcanumModel;
 import io.pengudev.arcana.client.render.ArcanumItemRenderer;
 import io.pengudev.arcana.common.item.ArcanumItem;
+import io.pengudev.arcana.common.item.ScannerItem;
 import io.pengudev.arcana.common.registry.ArcanaItems;
 
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
+import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -28,10 +33,17 @@ public class ClientProxy {
         ClientPacketHandler.checkHandlers();
         e.enqueueWork(() -> ItemProperties.register(ArcanaItems.ARCANUM.get(), ArcanumItem.OPEN_PROPERTY,
                 (stack, level, entity, seed) -> ArcanumItem.isOpen(stack) ? 1 : 0));
+        e.enqueueWork(() -> ItemProperties.register(ArcanaItems.SCANNER.get(), ScannerItem.SCANNING_PROPERTY,
+                (stack, level, entity, seed) -> ScannerItem.isScanning(stack, entity) ? 1 : 0));
         e.enqueueWork(() -> {
             RecipeDisplays.postRegisterEvent();
             PageLayouts.postRegisterEvent();
         });
+    }
+
+    @SubscribeEvent
+    public void registerOverlays(RegisterGuiOverlaysEvent e) {
+        e.registerAbove(VanillaGuiOverlay.CROSSHAIR.id(), ScannerOverlay.ID, ScannerOverlay::render);
     }
 
     @SubscribeEvent
@@ -43,6 +55,7 @@ public class ClientProxy {
     public void registerTooltips(RegisterClientTooltipComponentFactoriesEvent e) {
         e.register(PrerequisiteTooltip.class, PrerequisiteTooltip.Client::new);
         e.register(CostTooltip.class, CostTooltip.Client::new);
+        e.register(AspectListTooltip.class, AspectListTooltip.Client::new);
     }
 
     @SubscribeEvent

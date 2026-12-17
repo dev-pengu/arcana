@@ -97,7 +97,9 @@ public class KnowledgeGameTests {
         knowledge().forceUnlock(player, get("arcane_crafting"));
 
         List<Knowledge> revoked = knowledge().revoke(player, get("aspect_theory"));
-        checkEquals(helper, List.of(get("aspect_theory"), get("arcane_crafting")), revoked, "revoked");
+        // primal_aspects is automatic and came with aspect_theory, so it depends on it too
+        checkEquals(helper, List.of(get("aspect_theory"), get("arcane_crafting"), get("primal_aspects")), revoked,
+                "revoked");
         checkEquals(helper, 0, knowledge().getUnlocked(player).size(), "left after revoke");
         checkEquals(helper, List.of(), knowledge().revoke(player, get("aspect_theory")), "second revoke");
         helper.succeed();

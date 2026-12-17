@@ -9,6 +9,7 @@ import io.pengudev.arcana.module.KnowledgeAPI;
 import io.pengudev.arcana.module.ResearchAPI;
 import io.pengudev.arcana.module.ResearchPointsAPI;
 import io.pengudev.arcana.research.Knowledge;
+import io.pengudev.arcana.research.KnowledgeTrigger;
 import io.pengudev.arcana.research.arcanum.ResearchEntry;
 import io.pengudev.arcana.research.arcanum.Tab;
 
@@ -457,7 +458,16 @@ public class ArcanumScreen extends Screen implements ArcanumView {
                         knowledge().hasUnlocked(player(), prerequisite))));
             }
         }
-        if (needed != null && !research().isUnlocked(player(), entry) && !needed.aspects().isEmpty()) {
+        KnowledgeTrigger trigger = needed != null ? needed.trigger() : null;
+        if (trigger != null && !research().isUnlocked(player(), entry)) {
+            lines.add(Either.left(ArcanumGuiText.DISCOVER.text().withStyle(ChatFormatting.GRAY)));
+            Component hint = trigger.description();
+            lines.add(Either.right(new PrerequisiteTooltip(
+                    hint != null ? hint : ArcanumGuiText.DISCOVER_UNKNOWN.text(),
+                    knowledge().isTriggerMet(player(), needed))));
+        }
+        if (needed != null && needed.unlockMethod() == Knowledge.UnlockMethod.PURCHASE &&
+                !research().isUnlocked(player(), entry) && !needed.aspects().isEmpty()) {
             lines.add(Either.left(ArcanumGuiText.COSTS.text().withStyle(ChatFormatting.GRAY)));
             for (AspectStack stack : needed.aspects()) {
                 lines.add(Either.right(new CostTooltip(stack.getAspect(), (int) stack.getAmount(),

@@ -1,6 +1,7 @@
 package io.pengudev.arcana.datagen.research;
 
 import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.common.research.trigger.ScanTrigger;
 import io.pengudev.arcana.research.Knowledge;
 
 import net.minecraft.data.PackOutput;
@@ -43,12 +44,16 @@ public class ArcanaResearchProvider extends ResearchProvider {
         ResourceLocation strangeOres = knowledge("strange_ores")
                 .prerequisites(aspectTheory)
                 .aspects(aspect(EARTH, 4), aspect(CRYSTAL, 2))
-                .triggered()
+                .trigger(ScanTrigger.item(Items.AMETHYST_SHARD))
+                .build();
+        ResourceLocation primalAspects = knowledge("primal_aspects")
+                .prerequisites(aspectTheory)
+                .unlock(Knowledge.UnlockMethod.AUTOMATIC)
                 .build();
         ResourceLocation glowingDust = knowledge("glowing_dust")
                 .prerequisites(aspectTheory)
                 .unlock(Knowledge.UnlockMethod.AUTOMATIC)
-                .triggered()
+                .trigger(ScanTrigger.item(Items.GLOWSTONE_DUST))
                 .build();
 
         // Basics tab
@@ -124,6 +129,15 @@ public class ArcanaResearchProvider extends ResearchProvider {
                 .page(textPage("Strange Ores", "Study an unusual crystal to learn more."),
                         recipePage(new ResourceLocation("copper_ingot_from_smelting_raw_copper"),
                                 "A smelting recipe, drawn in the furnace."))
+                .build();
+        entry("primal_aspects", basics)
+                .knowledge(primalAspects)
+                .parents(aspectTheoryEntry)
+                .at(-1, 2)
+                .icon(Items.GLOWSTONE)
+                .name(Component.literal("Primal Aspects"))
+                .description(Component.literal("Learned the moment aspect theory is."))
+                .page(textPage("Primal Aspects", "Air, earth, fire, water, order and chaos: the roots of all else."))
                 .build();
         entry("glowing_dust", basics)
                 .knowledge(glowingDust)

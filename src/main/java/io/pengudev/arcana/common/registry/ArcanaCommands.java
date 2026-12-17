@@ -4,15 +4,23 @@ import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.common.research.ResearchData;
 import io.pengudev.arcana.module.KnowledgeAPI.UnlockResult;
+import io.pengudev.arcana.module.ScanAPI;
 import io.pengudev.arcana.research.Knowledge;
+import io.pengudev.arcana.research.ScanTarget;
 import io.pengudev.arcana.server.research.KnowledgeManager;
 import io.pengudev.arcana.server.research.ResearchPointsManager;
+import io.pengudev.arcana.server.research.ScanManager;
 
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.commands.arguments.ResourceArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
+import net.minecraft.commands.arguments.blocks.BlockStateArgument;
+import net.minecraft.commands.arguments.item.ItemArgument;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -51,6 +59,12 @@ import java.util.stream.Collectors;
  * aspects into the combination aspect made from them, as a player would
  * <li>{@code /arcana points reset <targets>}: takes all research points away
  * <li>{@code /arcana points list <target>}: lists a player's research points
+ * <li>{@code /arcana scans scan <targets> item|block|entity|player <what>}: scans something for
+ * players, as the scanner would: the first time gives its research points and meets triggers
+ * <li>{@code /arcana scans forget <targets> item|block|entity|player <what>}: forgets a scan, so it
+ * can be made again; points and knowledge it gave are kept
+ * <li>{@code /arcana scans reset <targets>}: forgets everything players have scanned
+ * <li>{@code /arcana scans list <target>}: lists what a player has scanned, in order
  * </ul>
  */
 public class ArcanaCommands {
@@ -86,7 +100,24 @@ public class ArcanaCommands {
 
     public static void init() {}
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    /** What a scans command does to one player and target. */
+    @FunctionalInterface
+    private interface ScanAction {
+
+        ScanCommandResult apply(ServerPlayer player, ScanTarget target);
+    }
+
+    /** A scans command's outcome for one player: its message and whether it succeeded. */
+    private record ScanCommandResult(Component message, boolean success) {}
+
+    /** Reads a scan target from a command's arguments. */
+    @FunctionalInterface
+    private interface TargetReader {
+
+        ScanTarget read(CommandContext<CommandSourceStack> context) throws CommandSyntaxException;
+    }
+
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
         dispatcher.register(Commands.literal("arcana")
                 .then(Commands.literal("knowledge")
                         .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
@@ -142,7 +173,105 @@ public class ArcanaCommands {
                                         .executes(ArcanaCommands::resetPoints)))
                         .then(Commands.literal("list")
                                 .then(Commands.argument("target", EntityArgument.player())
-                                        .executes(ArcanaCommands::listPoints)))));
+                                        .executes(ArcanaCommands::listPoints))))
+                .then(Commands.literal("scans")
+                        .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .then(scanAction("scan", buildContext, (player, target) -> {
+                            ScanAPI.Outcome outcome = ScanManager.scan(player, target).outcome();
+                            Component name = Component.literal(target.toString());
+                            return switch (outcome) {
+                                case SCANNED -> new ScanCommandResult(
+                                        CommandText.SCANS_SCANNED.get(player.getDisplayName(), name), true);
+                                case ALREADY_SCANNED -> new ScanCommandResult(
+                                        CommandText.SCANS_ALREADY_SCANNED.get(player.getDisplayName(), name), false);
+                                case NOT_SCANNABLE -> new ScanCommandResult(
+                                        CommandText.SCANS_NOT_SCANNABLE.get(player.getDisplayName(), name), false);
+                                case CANCELLED -> new ScanCommandResult(
+                                        CommandText.SCANS_CANCELLED.get(player.getDisplayName(), name), false);
+                            };
+                        }))
+                        .then(scanAction("forget", buildContext, (player, target) -> {
+                            Component name = Component.literal(target.toString());
+                            return ScanManager.forget(player, target) ?
+                                    new ScanCommandResult(CommandText.SCANS_FORGOTTEN.get(player.getDisplayName(),
+                                            name), true) :
+                                    new ScanCommandResult(CommandText.SCANS_NOT_SCANNED.get(player.getDisplayName(),
+                                            name), false);
+                        }))
+                        .then(Commands.literal("reset")
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(ArcanaCommands::resetScans)))
+                        .then(Commands.literal("list")
+                                .then(Commands.argument("target", EntityArgument.player())
+                                        .executes(ArcanaCommands::listScans)))));
+    }
+
+    /**
+     * A scans subcommand taking players and a target given as {@code item <item>},
+     * {@code block <block>}, {@code entity <entity type>} or {@code player <player>}.
+     */
+    private static LiteralArgumentBuilder<CommandSourceStack> scanAction(String name, CommandBuildContext buildContext,
+                                                                         ScanAction action) {
+        return Commands.literal(name)
+                .then(Commands.argument("targets", EntityArgument.players())
+                        .then(Commands.literal("item")
+                                .then(Commands.argument("item", ItemArgument.item(buildContext))
+                                        .executes(context -> runScanAction(context, action,
+                                                c -> ScanTarget.of(ItemArgument.getItem(c, "item").getItem())))))
+                        .then(Commands.literal("block")
+                                .then(Commands.argument("block", BlockStateArgument.block(buildContext))
+                                        .executes(context -> runScanAction(context, action,
+                                                c -> ScanTarget.of(BlockStateArgument.getBlock(c, "block")
+                                                        .getState())))))
+                        .then(Commands.literal("entity")
+                                .then(Commands.argument("entity",
+                                        ResourceArgument.resource(buildContext, Registries.ENTITY_TYPE))
+                                        .executes(context -> runScanAction(context, action,
+                                                c -> ScanTarget.of(ResourceArgument.getEntityType(c, "entity")
+                                                        .value())))))
+                        .then(Commands.literal("player")
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(context -> runScanAction(context, action,
+                                                c -> ScanTarget.of(EntityArgument.getPlayer(c, "player")))))));
+    }
+
+    private static int runScanAction(CommandContext<CommandSourceStack> context, ScanAction action,
+                                     TargetReader reader) throws CommandSyntaxException {
+        ScanTarget target = reader.read(context);
+        int succeeded = 0;
+        for (ServerPlayer player : EntityArgument.getPlayers(context, "targets")) {
+            ScanCommandResult result = action.apply(player, target);
+            if (result.success()) {
+                context.getSource().sendSuccess(result::message, true);
+                succeeded++;
+            } else {
+                context.getSource().sendFailure(result.message());
+            }
+        }
+        return succeeded;
+    }
+
+    private static int resetScans(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "targets");
+        for (ServerPlayer player : players) {
+            int forgotten = ScanManager.forgetAll(player);
+            context.getSource().sendSuccess(() -> CommandText.SCANS_RESET.get(forgotten, player.getDisplayName()),
+                    true);
+        }
+        return players.size();
+    }
+
+    private static int listScans(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(context, "target");
+        Set<ScanTarget> scans = ScanManager.scans(player);
+        if (scans.isEmpty()) {
+            context.getSource().sendSuccess(() -> CommandText.SCANS_LIST_NONE.get(player.getDisplayName()), false);
+        } else {
+            String list = scans.stream().map(ScanTarget::toString).collect(Collectors.joining(", "));
+            context.getSource().sendSuccess(
+                    () -> CommandText.SCANS_LIST.get(player.getDisplayName(), scans.size(), list), false);
+        }
+        return scans.size();
     }
 
     private static LiteralArgumentBuilder<CommandSourceStack> pointsChange(String name, int minimum,
@@ -281,6 +410,8 @@ public class ArcanaCommands {
                     source.sendFailure(
                             CommandText.KNOWLEDGE_MISSING_PREREQUISITES.get(playerName, name(knowledge), missing));
                 }
+                case TRIGGER_NOT_MET -> source.sendFailure(
+                        CommandText.KNOWLEDGE_TRIGGER_NOT_MET.get(playerName, name(knowledge)));
                 case CANCELLED -> source.sendFailure(
                         CommandText.KNOWLEDGE_UNLOCK_CANCELLED.get(name(knowledge), playerName));
                 case NOT_LOADED -> throw UNKNOWN_KNOWLEDGE.create(knowledge.id().toString());

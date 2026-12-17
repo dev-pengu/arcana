@@ -22,6 +22,8 @@ public enum CommandText implements LocalizationText {
     KNOWLEDGE_ALREADY_UNLOCKED("%s already has %s"),
     /** Arguments: player, knowledge, the missing prerequisites. */
     KNOWLEDGE_MISSING_PREREQUISITES("%s can't unlock %s yet, missing: %s"),
+    /** Arguments: player, knowledge. */
+    KNOWLEDGE_TRIGGER_NOT_MET("%s can't unlock %s yet: they haven't met its trigger"),
     /** Arguments: knowledge, player. */
     KNOWLEDGE_UNLOCK_CANCELLED("Unlocking %s for %s was cancelled"),
     /** Arguments: knowledge, player, how many were revoked in total. */
@@ -54,6 +56,24 @@ public enum CommandText implements LocalizationText {
     POINTS_NO_COMBINATION("%s and %s don't combine into anything"),
     /** Arguments: the player, the first part, the second part. */
     POINTS_CANNOT_COMBINE("%s doesn't have enough %s and %s to combine"),
+    /** Arguments: the player, what was scanned. */
+    SCANS_SCANNED("%s scanned %s"),
+    /** Arguments: the player, the target. */
+    SCANS_ALREADY_SCANNED("%s has already scanned %s"),
+    /** Arguments: the player, the target. */
+    SCANS_NOT_SCANNABLE("%s can't scan %s"),
+    /** Arguments: the player, the target. */
+    SCANS_CANCELLED("Scanning %2$s for %1$s was cancelled"),
+    /** Arguments: the player, the target. */
+    SCANS_FORGOTTEN("%s forgot scanning %s"),
+    /** Arguments: the player, the target. */
+    SCANS_NOT_SCANNED("%s hasn't scanned %s"),
+    /** Arguments: the number forgotten, the player. */
+    SCANS_RESET("Forgot all %s scans of %s"),
+    /** Arguments: the player, the count, the scans. */
+    SCANS_LIST("%s has scanned %s things: %s"),
+    /** Argument: the player. */
+    SCANS_LIST_NONE("%s hasn't scanned anything"),
     ;
 
     @Getter

@@ -1,6 +1,7 @@
 package io.pengudev.arcana.datagen.handlers;
 
 import io.pengudev.arcana.client.gui.arcanum.ArcanumGuiText;
+import io.pengudev.arcana.common.item.ScannerText;
 import io.pengudev.arcana.common.registry.ArcanaRegistries;
 import io.pengudev.arcana.common.registry.CommandText;
 import io.pengudev.arcana.integration.jade.JadeConfig;
@@ -30,6 +31,9 @@ public class LangHandler {
             provider.add(entry[0], entry[1]);
         }
         for (CommandText text : CommandText.values()) {
+            provider.add(text.getTranslationKey(), text.getEnglishText());
+        }
+        for (ScannerText text : ScannerText.values()) {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
         for (ArcanumGuiText text : ArcanumGuiText.values()) {

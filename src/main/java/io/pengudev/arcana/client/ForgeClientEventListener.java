@@ -4,7 +4,9 @@ import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.client.animation.ArcanumAnimations;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -23,8 +25,16 @@ public class ForgeClientEventListener {
         }
         Minecraft mc = Minecraft.getInstance();
         ArcanumClient.tick(mc);
+        InventoryScanner.tick(mc);
         if (!mc.isPaused()) {
             ArcanumAnimations.tick(mc);
+        }
+    }
+
+    @SubscribeEvent
+    public static void renderScreen(ScreenEvent.Render.Post e) {
+        if (e.getScreen() instanceof AbstractContainerScreen<?> screen) {
+            InventoryScanner.render(screen, e.getGuiGraphics(), e.getMouseX(), e.getMouseY());
         }
     }
 

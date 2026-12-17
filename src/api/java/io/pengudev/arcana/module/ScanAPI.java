@@ -1,0 +1,97 @@
+package io.pengudev.arcana.module;
+
+import io.pengudev.arcana.aspect.AspectList;
+import io.pengudev.arcana.research.ScanTarget;
+
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+
+import java.util.Set;
+
+/**
+ * API module for scanning: players study items, blocks, creatures and each other with the scanner,
+ * once each,
+ * and learn their aspects as {@linkplain ResearchPointsAPI research points}. Scans also meet
+ * {@linkplain io.pengudev.arcana.research.KnowledgeTrigger knowledge triggers}. Get it from
+ * {@code ArcanaAPI.get().scanning()}.
+ *
+ * <p>
+ * What each player has scanned is saved with the world. Methods that read it work on both sides;
+ * on a client they only know about the local player, from what the server last sent. Methods that
+ * change it take a {@link ServerPlayer} and only work on the server.
+ */
+public interface ScanAPI {
+
+    /** Returns whether the player has scanned the target. */
+    boolean hasScanned(Player player, ScanTarget target);
+
+    /** Returns everything the player has scanned, in the order they scanned it, as a read-only view. */
+    Set<ScanTarget> getScans(Player player);
+
+    /** How many points of {@code arcana:human} scanning a player gives. */
+    int PLAYER_HUMAN_POINTS = 2;
+    /** How many other aspects, neither primal nor human, picked at random, scanning a player gives. */
+    int PLAYER_RANDOM_ASPECTS = 2;
+    /** The fewest points of each random aspect scanning a player gives. */
+    int PLAYER_RANDOM_MIN = 2;
+    /** The most points of each random aspect scanning a player gives. */
+    int PLAYER_RANDOM_MAX = 4;
+
+    /**
+     * Returns the research points a first scan of the target always gives: its aspects, from the
+     * {@code arcana/item_aspects} and {@code arcana/entity_aspects} datapack files, as whole numbers.
+     * Blocks with no item form have none.
+     *
+     * <p>
+     * A player gives {@link #PLAYER_HUMAN_POINTS} human. Scanning one also gives
+     * {@link #PLAYER_RANDOM_ASPECTS} other aspects, picked at random when scanned, of
+     * {@link #PLAYER_RANDOM_MIN} to {@link #PLAYER_RANDOM_MAX} points each; those aren't included here.
+     */
+    AspectList getPoints(ScanTarget target);
+
+    /**
+     * Scans a target for a player. The first time, records the scan, gives them the target's
+     * {@linkplain #getPoints research points} and unlocks any automatic knowledge whose trigger it
+     * meets. Posts {@link io.pengudev.arcana.event.ScanEvent.Scan}, which can stop it, then
+     * {@link io.pengudev.arcana.event.ScanEvent.Scanned}.
+     *
+     * @return what happened, and the points given
+     */
+    ScanResult scan(ServerPlayer player, ScanTarget target);
+
+    /**
+     * Forgets that the player scanned the target, so they can scan it again. Doesn't take back the
+     * points or any knowledge it unlocked.
+     *
+     * @return whether they had scanned it
+     */
+    boolean forget(ServerPlayer player, ScanTarget target);
+
+    /**
+     * Forgets everything the player has scanned.
+     *
+     * @return how many scans were forgotten
+     */
+    int forgetAll(ServerPlayer player);
+
+    /**
+     * The outcome of {@link #scan}.
+     *
+     * @param outcome what happened
+     * @param points  the research points given; empty unless it was {@link Outcome#SCANNED}
+     */
+    record ScanResult(Outcome outcome, AspectList points) {}
+
+    /** What happened when scanning. */
+    enum Outcome {
+
+        /** A first scan: it was recorded and its points given. */
+        SCANNED,
+        /** The player had already scanned it. */
+        ALREADY_SCANNED,
+        /** It can't be scanned by this player: players can't scan themselves. */
+        NOT_SCANNABLE,
+        /** A {@link io.pengudev.arcana.event.ScanEvent.Scan} listener stopped it. */
+        CANCELLED
+    }
+}

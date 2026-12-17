@@ -3,6 +3,7 @@ package io.pengudev.arcana.common.research;
 import io.pengudev.arcana.client.ClientKnowledge;
 import io.pengudev.arcana.module.KnowledgeAPI;
 import io.pengudev.arcana.research.Knowledge;
+import io.pengudev.arcana.research.KnowledgeTrigger;
 import io.pengudev.arcana.server.research.KnowledgeManager;
 
 import net.minecraft.resources.ResourceLocation;
@@ -85,9 +86,21 @@ public final class KnowledgeApiImpl implements KnowledgeAPI {
     }
 
     @Override
+    public boolean isTriggerMet(Player player, Knowledge knowledge) {
+        Knowledge loaded = loaded(player, knowledge);
+        KnowledgeTrigger trigger = (loaded != null ? loaded : knowledge).trigger();
+        return trigger == null || trigger.isMet(player);
+    }
+
+    @Override
     public boolean canUnlock(Player player, Knowledge knowledge) {
         return loaded(player, knowledge) != null && !hasUnlocked(player, knowledge) &&
-                getMissingPrerequisites(player, knowledge).isEmpty();
+                getMissingPrerequisites(player, knowledge).isEmpty() && isTriggerMet(player, knowledge);
+    }
+
+    @Override
+    public List<Knowledge> unlockAutomatic(ServerPlayer player) {
+        return KnowledgeManager.unlockAutomatic(player);
     }
 
     @Override
