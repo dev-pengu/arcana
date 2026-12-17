@@ -4,6 +4,7 @@ import io.pengudev.arcana.internal.ArcanaAPIHolder;
 import io.pengudev.arcana.module.AspectAPI;
 import io.pengudev.arcana.module.KnowledgeAPI;
 import io.pengudev.arcana.module.ResearchAPI;
+import io.pengudev.arcana.module.ResearchPointsAPI;
 
 import org.jetbrains.annotations.ApiStatus;
 
@@ -58,4 +59,6 @@ public interface ArcanaAPI {
     KnowledgeAPI knowledge();
 
     ResearchAPI research();
+
+    ResearchPointsAPI researchPoints();
 }

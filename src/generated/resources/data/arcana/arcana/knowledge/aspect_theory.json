@@ -9,5 +9,6 @@
       "aspect": "arcana:air"
     }
   ],
-  "complexity": 1
+  "complexity": 1,
+  "unlock": "research"
 }

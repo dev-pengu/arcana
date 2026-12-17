@@ -1,5 +1,5 @@
 {
-  "background": "arcana:textures/gui/arcanum/basics.png",
+  "background": "arcana:textures/research/basics_bg.png",
   "icon": "minecraft:book",
   "name": "arcana.arcanum.tab.basics",
   "sort": 0

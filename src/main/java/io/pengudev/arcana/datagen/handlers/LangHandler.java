@@ -1,5 +1,6 @@
 package io.pengudev.arcana.datagen.handlers;
 
+import io.pengudev.arcana.client.gui.arcanum.ArcanumGuiText;
 import io.pengudev.arcana.common.registry.ArcanaRegistries;
 import io.pengudev.arcana.common.registry.CommandText;
 import io.pengudev.arcana.integration.jade.JadeConfig;
@@ -31,6 +32,11 @@ public class LangHandler {
         for (CommandText text : CommandText.values()) {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
+        for (ArcanumGuiText text : ArcanumGuiText.values()) {
+            provider.add(text.getTranslationKey(), text.getEnglishText());
+        }
+        // TODO Placeholder research tab, remove when research is added.
+        provider.add("arcana.arcanum.tab.basics", "Basics");
         for (RecipeViewerText text : RecipeViewerText.values()) {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }

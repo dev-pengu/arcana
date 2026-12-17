@@ -80,9 +80,24 @@ public interface KnowledgeAPI {
      *
      * @return what happened
      */
-    // TODO: follow up once there is a player aspect pool: charge Knowledge#aspects() from it when
-    // researching (here or in the research table flow) and add a result for "can't afford it".
+    // TODO: once research notes and the research mini-game exist, charge Knowledge#aspects() for
+    // RESEARCH knowledge when it is researched, as purchase() does for PURCHASE knowledge.
     UnlockResult unlock(ServerPlayer player, Knowledge knowledge);
+
+    /**
+     * Buys {@linkplain Knowledge.UnlockMethod#PURCHASE purchase} knowledge for a player: if they have
+     * its prerequisites and enough {@linkplain ResearchPointsAPI research points}, takes its
+     * {@linkplain Knowledge#aspects() aspects} from their points and unlocks it. This is what
+     * clicking it in the arcanum does.
+     *
+     * <p>
+     * Posts the same events as {@link #unlock}; if a listener stops it, no points are taken.
+     *
+     * @return what happened: {@link UnlockResult#NOT_PURCHASABLE} for knowledge unlocked another way,
+     *         {@link UnlockResult#CANNOT_AFFORD} if the player is short of points, or any result of
+     *         {@link #unlock}
+     */
+    UnlockResult purchase(ServerPlayer player, Knowledge knowledge);
 
     /**
      * Unlocks knowledge for a player along with every prerequisite they are missing, at any depth,
@@ -124,7 +139,11 @@ public interface KnowledgeAPI {
         /** The knowledge isn't loaded, e.g. it was removed by {@code /reload}. */
         NOT_LOADED,
         /** A {@link io.pengudev.arcana.event.KnowledgeEvent.Unlock} listener stopped it. */
-        CANCELLED;
+        CANCELLED,
+        /** {@link #purchase} only: the knowledge isn't bought with research points. */
+        NOT_PURCHASABLE,
+        /** {@link #purchase} only: the player doesn't have enough research points. */
+        CANNOT_AFFORD;
 
         /** Returns whether the player has the knowledge afterwards. */
         public boolean hasKnowledge() {

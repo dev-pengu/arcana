@@ -14,7 +14,9 @@
     }
   ],
   "complexity": 2,
+  "milestone": true,
   "prerequisites": [
     "arcana:aspect_theory"
-  ]
+  ],
+  "unlock": "research"
 }

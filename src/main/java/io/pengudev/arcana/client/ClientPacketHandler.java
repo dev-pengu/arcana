@@ -7,6 +7,7 @@ import io.pengudev.arcana.common.network.NetworkService;
 import io.pengudev.arcana.common.network.NetworkService.NetPacket;
 import io.pengudev.arcana.common.network.packet.KnowledgeDeltaPacket;
 import io.pengudev.arcana.common.network.packet.RequestKnowledgeSyncPacket;
+import io.pengudev.arcana.common.network.packet.ResearchPointsPacket;
 import io.pengudev.arcana.common.network.packet.SyncItemAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncKnowledgePacket;
 import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket;
@@ -56,6 +57,7 @@ public class ClientPacketHandler {
         on(SyncItemAspectsPacket.class, itemAspectsAccumulator::accumulate);
         on(SyncResearchDataPacket.class, researchAccumulator::accumulate);
         on(SyncKnowledgePacket.class, packet -> ClientKnowledge.set(packet.unlocked()));
+        on(ResearchPointsPacket.class, packet -> ClientResearchPoints.apply(packet.points(), packet.replace()));
         on(KnowledgeDeltaPacket.class, packet -> {
             ClientKnowledge.DeltaResult result = ClientKnowledge.applyDelta(packet.deltas(),
                     packet.checksum());

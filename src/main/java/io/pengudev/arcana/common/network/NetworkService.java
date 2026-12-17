@@ -2,8 +2,11 @@ package io.pengudev.arcana.common.network;
 
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.client.ClientPacketHandler;
+import io.pengudev.arcana.common.network.packet.CloseArcanumPacket;
 import io.pengudev.arcana.common.network.packet.KnowledgeDeltaPacket;
+import io.pengudev.arcana.common.network.packet.PurchaseKnowledgePacket;
 import io.pengudev.arcana.common.network.packet.RequestKnowledgeSyncPacket;
+import io.pengudev.arcana.common.network.packet.ResearchPointsPacket;
 import io.pengudev.arcana.common.network.packet.SyncItemAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncKnowledgePacket;
 import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket;
@@ -118,7 +121,10 @@ public class NetworkService {
         register(SyncResearchDataPacket.class, SyncResearchDataPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(SyncKnowledgePacket.class, SyncKnowledgePacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(KnowledgeDeltaPacket.class, KnowledgeDeltaPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(ResearchPointsPacket.class, ResearchPointsPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(RequestKnowledgeSyncPacket.class, RequestKnowledgeSyncPacket::decode,
                 NetworkDirection.PLAY_TO_SERVER);
+        register(CloseArcanumPacket.class, CloseArcanumPacket::decode, NetworkDirection.PLAY_TO_SERVER);
+        register(PurchaseKnowledgePacket.class, PurchaseKnowledgePacket::decode, NetworkDirection.PLAY_TO_SERVER);
     }
 }

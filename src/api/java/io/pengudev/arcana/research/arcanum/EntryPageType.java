@@ -1,20 +1,19 @@
-package io.pengudev.arcana.common.research.page;
-
-import io.pengudev.arcana.research.arcanum.EntryPage;
+package io.pengudev.arcana.research.arcanum;
 
 import net.minecraft.resources.ResourceLocation;
 
 import com.google.gson.JsonObject;
 
 /**
- * Reads one kind of arcanum page from JSON. Registered in
- * {@link io.pengudev.arcana.common.registry.ArcanaRegistries#PAGE_TYPES}, keyed by the {@code "type"}
- * the page's JSON gives.
+ * Reads one kind of arcanum page from JSON. Each page type is registered under the id its pages give
+ * as their {@code "type"}, with {@link io.pengudev.arcana.event.RegisterEntryPageTypesEvent}.
  */
 @FunctionalInterface
 public interface EntryPageType {
 
     /**
+     * Reads a page of this type.
+     *
      * @param type   this page type's id
      * @param anchor the page's anchor, already read
      * @param json   the page's JSON

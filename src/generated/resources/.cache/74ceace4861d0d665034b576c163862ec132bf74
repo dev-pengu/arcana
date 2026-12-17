@@ -1,6 +1,13 @@
-// 1.20.1	2026-12-15T23:09:58.857751	Research: arcana
-6312dd9b41ff82e54041a00568849305409295c1 data/arcana/arcana/knowledge/arcane_crafting.json
-8f3e15e34eece765befce10a9514fa72224bf539 data/arcana/arcana/knowledge/aspect_theory.json
-3cc63e5086f5183fb7815eeb42dec1582581de34 data/arcana/arcana/research_entries/arcane_crafting.json
-00b09ef6c4e12d8a47469d8a2d6800dff18d046d data/arcana/arcana/research_entries/aspect_theory.json
-c51fcde0a095eda69fd65767eaac971f4ff92aed data/arcana/arcana/research_tabs/basics.json
+// 1.20.1	2026-12-16T21:19:09.586414	Research: arcana
+5f8058d5ed09ef5c94a972755c903525adce7edb data/arcana/arcana/knowledge/arcane_crafting.json
+a1b3f37e7d9d50a71e88af6c1ffbca1280144391 data/arcana/arcana/knowledge/aspect_theory.json
+2bb7906fdc16694dfa440307053dfc128ed63638 data/arcana/arcana/knowledge/elemental_attunement.json
+073c793a01f087127437f28de10e0058c35f949f data/arcana/arcana/knowledge/glowing_dust.json
+586c4e68cc6eefeb703ad0157f0292fe336af492 data/arcana/arcana/knowledge/strange_ores.json
+0db4ea7025d404186aa2c2f4f623ebc414bd5170 data/arcana/arcana/research_entries/arcane_crafting.json
+f7ce4947800ce1cf26853ed16a8d50c7c6e0a3d5 data/arcana/arcana/research_entries/aspect_theory.json
+9f837ed5f52348c345fb9186b7693cffbd53af56 data/arcana/arcana/research_entries/elemental_attunement.json
+f050968ee30f974111d3cc97b41bfeb26ee0bc39 data/arcana/arcana/research_entries/glowing_dust.json
+eb397434cebb5f7634c85120bee1e974155d86f6 data/arcana/arcana/research_entries/introduction.json
+d7a859b5f1f2aa7c1afea5a8ace3d1bc274ff10e data/arcana/arcana/research_entries/strange_ores.json
+16740292fdf8dfca7b9c68c7b16c05f0bd698f89 data/arcana/arcana/research_tabs/basics.json

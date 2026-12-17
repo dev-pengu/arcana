@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
  *   "name": "arcana.arcanum.tab.basics",
  *   "icon": "minecraft:book",                     // or {"id": ..., "Count": ..., "tag": ...}
  *   "sort": 0,                                    // optional, default 0
- *   "background": "arcana:textures/gui/arcanum/basics.png",
+ *   "background": "arcana:textures/research/basics_bg.png", // optional, default Tab.DEFAULT_BACKGROUND
  *   "unlock_knowledge": "arcana:aspect_theory"    // optional
  * }
  * }</pre>
@@ -36,8 +36,13 @@ public record TabImpl(ResourceLocation id, String name, ItemStack icon, int sort
 
         public static Unlinked read(ResourceLocation id, JsonObject json) {
             return new Unlinked(id, GsonHelper.getAsString(json, "name"), ResearchJson.icon(json, "icon"),
-                    GsonHelper.getAsInt(json, "sort", 0), ResearchJson.id(json, "background"),
+                    GsonHelper.getAsInt(json, "sort", 0), background(json),
                     ResearchJson.optionalId(json, "unlock_knowledge"));
+        }
+
+        private static ResourceLocation background(JsonObject json) {
+            ResourceLocation background = ResearchJson.optionalId(json, "background");
+            return background != null ? background : DEFAULT_BACKGROUND;
         }
 
         public TabImpl link(@Nullable Knowledge knowledge) {

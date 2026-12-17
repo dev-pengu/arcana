@@ -1,5 +1,6 @@
 package io.pengudev.arcana.research.arcanum;
 
+import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.research.Knowledge;
 
 import net.minecraft.resources.ResourceLocation;
@@ -20,6 +21,10 @@ import org.jetbrains.annotations.Nullable;
  */
 public interface Tab {
 
+    /** The background of a tab whose file doesn't name one. */
+    ResourceLocation DEFAULT_BACKGROUND = ResourceLocation.fromNamespaceAndPath(ArcanaAPI.MOD_ID,
+            "textures/research/research_bg1_b.png");
+
     /** Returns this tab's id: the id of the file it was loaded from. */
     ResourceLocation id();
 
@@ -37,7 +42,8 @@ public interface Tab {
 
     /**
      * Returns the texture drawn behind the tab's entries, e.g.
-     * {@code arcana:textures/gui/arcanum/basics.png}.
+     * {@code arcana:textures/research/basics_bg.png}: {@link #DEFAULT_BACKGROUND} if the tab's file
+     * doesn't name one.
      */
     ResourceLocation background();
 

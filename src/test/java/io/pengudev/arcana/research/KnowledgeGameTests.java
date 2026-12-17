@@ -137,8 +137,8 @@ public class KnowledgeGameTests {
         check(helper, research.isAvailable(player, crafting), "child available once parent unlocked");
         check(helper, research.isVisible(player, crafting), "hidden child visible once available");
         check(helper, !research.isUnlocked(player, crafting), "child still locked");
-        checkEquals(helper, List.of(crafting, theory),
-                research.getVisibleEntries(player, theory.arcanumTab()), "visible entries");
+        List<ResearchEntry> visible = research.getVisibleEntries(player, theory.arcanumTab());
+        check(helper, visible.containsAll(List.of(crafting, theory)), "visible entries include both: " + visible);
         helper.succeed();
     }
 }

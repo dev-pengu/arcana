@@ -9,7 +9,9 @@ import io.pengudev.arcana.common.research.ResearchEntryImpl;
 import io.pengudev.arcana.common.research.ResearchJson;
 import io.pengudev.arcana.common.research.TabImpl;
 import io.pengudev.arcana.common.research.page.RecipePage;
+import io.pengudev.arcana.common.research.page.SummaryPage;
 import io.pengudev.arcana.common.research.page.TextPage;
+import io.pengudev.arcana.research.Knowledge;
 import io.pengudev.arcana.research.arcanum.ArcanumText;
 import io.pengudev.arcana.research.arcanum.EntryPage;
 
@@ -44,7 +46,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
  * <pre>{@code
  * ResourceLocation theory = knowledge("aspect_theory").aspects(aspect(ORDER, 2)).build();
  * ResourceLocation basics = tab("basics").name("arcana.arcanum.tab.basics").icon(Items.BOOK)
- *         .background(Constants.resource("textures/gui/arcanum/basics.png")).build();
+ *         .background(Constants.resource("textures/research/basics_bg.png")).build();
  * entry("aspect_theory", basics).knowledge(theory).at(0, 0).icon(Items.AMETHYST_SHARD)
  *         .name(Component.literal("Aspect Theory")).description(Component.literal("..."))
  *         .page(textPage("Aspect Theory", "...")).build();
@@ -81,21 +83,21 @@ public abstract class ResearchProvider implements DataProvider {
 
     /** Starts a knowledge file, {@code <modId>:<path>}. */
     protected KnowledgeBuilder knowledge(String path) {
-        return new KnowledgeBuilder(new ResourceLocation(modId, path));
+        return new KnowledgeBuilder(ResourceLocation.fromNamespaceAndPath(modId, path));
     }
 
     /** Starts a research tab file, {@code <modId>:<path>}. */
     protected TabBuilder tab(String path) {
-        return new TabBuilder(new ResourceLocation(modId, path));
+        return new TabBuilder(ResourceLocation.fromNamespaceAndPath(modId, path));
     }
 
     /** Starts a research entry file, {@code <modId>:<path>}, in a tab. */
     protected EntryBuilder entry(String path, ResourceLocation tab) {
-        return new EntryBuilder(new ResourceLocation(modId, path), tab);
+        return new EntryBuilder(ResourceLocation.fromNamespaceAndPath(modId, path), tab);
     }
 
-    /** Shorthand for a new {@link AspectStack}. */
-    protected static AspectStack aspect(Aspect aspect, float amount) {
+    /** Shorthand for a new {@link AspectStack}: knowledge costs are whole research points. */
+    protected static AspectStack aspect(Aspect aspect, int amount) {
         return new AspectStack(aspect, amount);
     }
 
@@ -107,6 +109,11 @@ public abstract class ResearchProvider implements DataProvider {
     /** A text page with a title and an anchor other pages can link to. */
     protected static TextPage textPage(String anchor, String title, String text) {
         return new TextPage(anchor, new ArcanumText(title), false, true, new ArcanumText(text));
+    }
+
+    /** A bulleted summary page with a title. */
+    protected static SummaryPage summaryPage(String title, String... points) {
+        return new SummaryPage("", new ArcanumText(title), Arrays.stream(points).map(ArcanumText::new).toList());
     }
 
     /** A page showing a recipe, with text under it. */
@@ -158,6 +165,9 @@ public abstract class ResearchProvider implements DataProvider {
         private final List<ResourceLocation> prerequisites = new ArrayList<>();
         private AspectList aspects = AspectList.EMPTY;
         private int complexity = 1;
+        private Knowledge.UnlockMethod unlockMethod = Knowledge.UnlockMethod.RESEARCH;
+        private boolean milestone;
+        private boolean triggered;
 
         private KnowledgeBuilder(ResourceLocation id) {
             this.id = id;
@@ -169,7 +179,7 @@ public abstract class ResearchProvider implements DataProvider {
             return this;
         }
 
-        /** Sets the aspects it costs to unlock. */
+        /** Sets the research points it costs to unlock. */
         public KnowledgeBuilder aspects(AspectStack... aspects) {
             this.aspects = AspectList.of(aspects);
             return this;
@@ -178,6 +188,24 @@ public abstract class ResearchProvider implements DataProvider {
         /** Sets how hard it is to research. Defaults to 1. */
         public KnowledgeBuilder complexity(int complexity) {
             this.complexity = complexity;
+            return this;
+        }
+
+        /** Sets how it is unlocked. Defaults to {@link Knowledge.UnlockMethod#RESEARCH}. */
+        public KnowledgeBuilder unlock(Knowledge.UnlockMethod method) {
+            this.unlockMethod = method;
+            return this;
+        }
+
+        /** Marks it as a milestone. */
+        public KnowledgeBuilder milestone() {
+            this.milestone = true;
+            return this;
+        }
+
+        /** Marks it as needing an in-world trigger. */
+        public KnowledgeBuilder triggered() {
+            this.triggered = true;
             return this;
         }
 
@@ -191,6 +219,13 @@ public abstract class ResearchProvider implements DataProvider {
                 json.add("aspects", ResearchJson.encode(AspectList.CODEC, aspects));
             }
             json.addProperty("complexity", complexity);
+            json.addProperty("unlock", unlockMethod.serializedName());
+            if (milestone) {
+                json.addProperty("milestone", true);
+            }
+            if (triggered) {
+                json.addProperty("triggered", true);
+            }
             return add(knowledge, "knowledge", id, json, KnowledgeImpl.Unlinked::read);
         }
     }
@@ -232,7 +267,9 @@ public abstract class ResearchProvider implements DataProvider {
             return this;
         }
 
-        /** Sets the background texture. Required. */
+        /**
+         * Sets the background texture. Defaults to {@link io.pengudev.arcana.research.arcanum.Tab#DEFAULT_BACKGROUND}.
+         */
         public TabBuilder background(ResourceLocation texture) {
             this.background = texture;
             return this;

@@ -96,6 +96,11 @@ public final class KnowledgeApiImpl implements KnowledgeAPI {
     }
 
     @Override
+    public UnlockResult purchase(ServerPlayer player, Knowledge knowledge) {
+        return KnowledgeManager.purchase(player, knowledge);
+    }
+
+    @Override
     public List<Knowledge> forceUnlock(ServerPlayer player, Knowledge knowledge) {
         return KnowledgeManager.forceUnlock(player, knowledge);
     }

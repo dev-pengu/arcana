@@ -3,6 +3,7 @@ package io.pengudev.arcana.common;
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.common.aspect.item.ItemAspectLoader;
 import io.pengudev.arcana.common.aspect.item.ItemAspects;
+import io.pengudev.arcana.common.item.ArcanumItem;
 import io.pengudev.arcana.common.network.NetworkService;
 import io.pengudev.arcana.common.network.packet.SyncItemAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket;
@@ -10,6 +11,7 @@ import io.pengudev.arcana.common.registry.ArcanaCommands;
 import io.pengudev.arcana.common.research.ResearchData;
 import io.pengudev.arcana.common.research.ResearchDataLoader;
 import io.pengudev.arcana.server.research.KnowledgeManager;
+import io.pengudev.arcana.server.research.ResearchPointsManager;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.AddReloadListenerEvent;
@@ -50,11 +52,12 @@ public class ForgeCommonEventListener {
         send(player, SyncResearchDataPacket.split(ResearchData.server()));
     }
 
-    /** Sends a player the knowledge they have unlocked when they log in. */
+    /** Sends a player the knowledge they have unlocked and their research points when they log in. */
     @SubscribeEvent
     public static void playerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             KnowledgeManager.sync(player);
+            ResearchPointsManager.sync(player);
         }
     }
 
@@ -62,6 +65,7 @@ public class ForgeCommonEventListener {
     public static void playerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             KnowledgeManager.playerLoggedOut(player);
+            ArcanumItem.closeHeld(player);
         }
     }
 

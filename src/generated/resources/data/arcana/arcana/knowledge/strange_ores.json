@@ -1,0 +1,18 @@
+{
+  "aspects": [
+    {
+      "amount": 4.0,
+      "aspect": "arcana:earth"
+    },
+    {
+      "amount": 2.0,
+      "aspect": "arcana:crystal"
+    }
+  ],
+  "complexity": 1,
+  "prerequisites": [
+    "arcana:aspect_theory"
+  ],
+  "triggered": true,
+  "unlock": "research"
+}

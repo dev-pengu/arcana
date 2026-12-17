@@ -10,6 +10,7 @@ import com.google.gson.JsonObject;
  *
  * @see TextEntryPage
  * @see RecipeEntryPage
+ * @see SummaryEntryPage
  */
 public interface EntryPage {
 

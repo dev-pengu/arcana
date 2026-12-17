@@ -1,0 +1,30 @@
+{
+  "description": {
+    "text": "Some stones hum with power."
+  },
+  "icon": "minecraft:amethyst_cluster",
+  "knowledge": "arcana:strange_ores",
+  "name": {
+    "text": "Strange Ores"
+  },
+  "pages": [
+    {
+      "type": "arcana:text",
+      "show_title_separator": true,
+      "text": "Study an unusual crystal to learn more.",
+      "title": "Strange Ores",
+      "use_markdown_in_title": false
+    },
+    {
+      "type": "arcana:recipe",
+      "recipe_id": "minecraft:copper_ingot_from_smelting_raw_copper",
+      "text": "A smelting recipe, drawn in the furnace."
+    }
+  ],
+  "parents": [
+    "arcana:aspect_theory"
+  ],
+  "tab": "arcana:basics",
+  "x": 0,
+  "y": -2
+}

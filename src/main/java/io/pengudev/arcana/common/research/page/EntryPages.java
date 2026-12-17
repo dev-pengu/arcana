@@ -1,10 +1,13 @@
 package io.pengudev.arcana.common.research.page;
 
 import io.pengudev.arcana.common.registry.ArcanaRegistries;
+import io.pengudev.arcana.event.RegisterEntryPageTypesEvent;
 import io.pengudev.arcana.research.arcanum.EntryPage;
+import io.pengudev.arcana.research.arcanum.EntryPageType;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
+import net.minecraftforge.fml.ModLoader;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
@@ -18,8 +21,16 @@ public final class EntryPages {
     public static final EntryPageType TEXT = ArcanaRegistries.PAGE_TYPES.register(TextPage.TYPE, TextPage::read);
     public static final EntryPageType RECIPE = ArcanaRegistries.PAGE_TYPES.register(RecipePage.TYPE,
             RecipePage::read);
+    public static final EntryPageType SUMMARY = ArcanaRegistries.PAGE_TYPES.register(SummaryPage.TYPE,
+            SummaryPage::read);
 
     public static void init() {}
+
+    /** Lets other mods register their page types. Called once, during common setup. */
+    public static void postRegisterEvent() {
+        ModLoader.get().postEventWrapContainerInModOrder(
+                new RegisterEntryPageTypesEvent(ArcanaRegistries.PAGE_TYPES::register));
+    }
 
     /** Reads a page, picking its reader by its {@code "type"}. */
     public static EntryPage read(JsonObject json) {

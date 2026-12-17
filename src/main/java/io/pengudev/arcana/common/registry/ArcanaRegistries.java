@@ -3,7 +3,7 @@ package io.pengudev.arcana.common.registry;
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.common.registry.ArcanaRegistry.RLKeyed;
-import io.pengudev.arcana.common.research.page.EntryPageType;
+import io.pengudev.arcana.research.arcanum.EntryPageType;
 
 public class ArcanaRegistries {
 

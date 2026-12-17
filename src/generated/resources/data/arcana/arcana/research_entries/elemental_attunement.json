@@ -1,0 +1,30 @@
+{
+  "description": {
+    "text": "The four primal elements, in balance."
+  },
+  "icon": "minecraft:blaze_powder",
+  "knowledge": "arcana:elemental_attunement",
+  "name": {
+    "text": "Elemental Attunement"
+  },
+  "pages": [
+    {
+      "type": "arcana:text",
+      "show_title_separator": true,
+      "text": "Air, earth, fire and water underlie all else.",
+      "title": "Elemental Attunement",
+      "use_markdown_in_title": false
+    },
+    {
+      "type": "arcana:recipe",
+      "recipe_id": "minecraft:blaze_powder",
+      "text": "Fire, ground fine. A shapeless recipe, drawn in the crafting grid."
+    }
+  ],
+  "parents": [
+    "arcana:aspect_theory"
+  ],
+  "tab": "arcana:basics",
+  "x": 1,
+  "y": 2
+}

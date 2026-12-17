@@ -17,7 +17,7 @@ public final class BlockModels {
         return cube(prov, name, textures, false);
     }
 
-    /** A full cube with a texture per side; tinted cubes take their whole colour from the block colour handler. */
+    /** A full cube with a texture per side; tinted cubes take their whole color from the block color handler. */
     private static BlockModelBuilder cube(RegistrateBlockstateProvider prov, String name,
                                           Function<Direction, String> textures, boolean tinted) {
         BlockModelBuilder model = prov.models().withExistingParent(name, prov.mcLoc("block/block"))

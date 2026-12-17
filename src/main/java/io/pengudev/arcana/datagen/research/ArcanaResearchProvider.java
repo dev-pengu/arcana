@@ -1,6 +1,7 @@
 package io.pengudev.arcana.datagen.research;
 
 import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.research.Knowledge;
 
 import net.minecraft.data.PackOutput;
 import net.minecraft.network.chat.Component;
@@ -32,6 +33,22 @@ public class ArcanaResearchProvider extends ResearchProvider {
                 .prerequisites(aspectTheory)
                 .aspects(aspect(ORDER, 4), aspect(EARTH, 2), aspect(FIRE, 2))
                 .complexity(2)
+                .milestone()
+                .build();
+        ResourceLocation elementalAttunement = knowledge("elemental_attunement")
+                .prerequisites(aspectTheory)
+                .aspects(aspect(AIR, 2), aspect(EARTH, 2), aspect(FIRE, 2), aspect(WATER, 2))
+                .unlock(Knowledge.UnlockMethod.PURCHASE)
+                .build();
+        ResourceLocation strangeOres = knowledge("strange_ores")
+                .prerequisites(aspectTheory)
+                .aspects(aspect(EARTH, 4), aspect(CRYSTAL, 2))
+                .triggered()
+                .build();
+        ResourceLocation glowingDust = knowledge("glowing_dust")
+                .prerequisites(aspectTheory)
+                .unlock(Knowledge.UnlockMethod.AUTOMATIC)
+                .triggered()
                 .build();
 
         // Basics tab
@@ -39,17 +56,37 @@ public class ArcanaResearchProvider extends ResearchProvider {
                 .name("arcana.arcanum.tab.basics")
                 .icon(Items.BOOK)
                 .sort(0)
-                .background(Constants.resource("textures/gui/arcanum/basics.png"))
+                .background(Constants.resource("textures/research/basics_bg.png"))
                 .build();
 
+        ResourceLocation introduction = entry("introduction", basics)
+                .at(-2, 0)
+                .icon(Items.WRITABLE_BOOK)
+                .name(Component.literal("The Arcanum"))
+                .description(Component.literal("A book that grows with what you learn."))
+                .page(textPage("The Arcanum", "Everything you discover about the arcane is written here."))
+                .build();
         ResourceLocation aspectTheoryEntry = entry("aspect_theory", basics)
                 .knowledge(aspectTheory)
+                .parents(introduction)
                 .at(0, 0)
                 .icon(Items.AMETHYST_SHARD)
                 .name(Component.literal("Aspect Theory"))
                 .description(Component.literal("Everything is made of something."))
                 .page(textPage("intro", "Aspect Theory",
-                        "Every object in the world is made of aspects: fragments of primal essence bound together."))
+                        "Every object in the world is made of aspects: fragments of primal essence bound together. " +
+                                "Break a thing down far enough and what remains is not matter but meaning: fire, " +
+                                "order, life, the urge to grow.\n\nThe primal aspects are six: air, earth, fire, " +
+                                "water, order and chaos. Every other aspect is two of these, or two others, " +
+                                "joined together. Learning which pairs make which is the first step of any " +
+                                "thaumaturge.\n\nA keen eye can read the aspects in any object. With practice, " +
+                                "and the right tools, they can be drawn out, stored, and put to use. Most of " +
+                                "what follows in this book builds on that idea, so it is worth taking the time " +
+                                "to understand it well before moving on.\n\nThis page runs long on purpose, to " +
+                                "show how text carries on to the next page when it doesn't fit."),
+                        summaryPage("In short", "Everything is made of aspects.",
+                                "Six aspects are primal; the rest combine two others.",
+                                "Aspects can be read, drawn out and stored."))
                 .build();
         entry("arcane_crafting", basics)
                 .knowledge(arcaneCrafting)
@@ -62,7 +99,40 @@ public class ArcanaResearchProvider extends ResearchProvider {
                 .page(textPage("Arcane Crafting",
                         "With a grasp of aspects, ordinary crafting can be bent to arcane ends."),
                         recipePage(new ResourceLocation("crafting_table"),
-                                "A placeholder until the arcane workbench has a recipe."))
+                                "A placeholder until the arcane workbench has a recipe."),
+                        summaryPage("In short", "Arcane crafting needs an arcane workbench.",
+                                "Some recipes take aspects as well as items."))
+                .build();
+        entry("elemental_attunement", basics)
+                .knowledge(elementalAttunement)
+                .parents(aspectTheoryEntry)
+                .at(1, 2)
+                .icon(Items.BLAZE_POWDER)
+                .name(Component.literal("Elemental Attunement"))
+                .description(Component.literal("The four primal elements, in balance."))
+                .page(textPage("Elemental Attunement", "Air, earth, fire and water underlie all else."),
+                        recipePage(new ResourceLocation("blaze_powder"),
+                                "Fire, ground fine. A shapeless recipe, drawn in the crafting grid."))
+                .build();
+        entry("strange_ores", basics)
+                .knowledge(strangeOres)
+                .parents(aspectTheoryEntry)
+                .at(0, -2)
+                .icon(Items.AMETHYST_CLUSTER)
+                .name(Component.literal("Strange Ores"))
+                .description(Component.literal("Some stones hum with power."))
+                .page(textPage("Strange Ores", "Study an unusual crystal to learn more."),
+                        recipePage(new ResourceLocation("copper_ingot_from_smelting_raw_copper"),
+                                "A smelting recipe, drawn in the furnace."))
+                .build();
+        entry("glowing_dust", basics)
+                .knowledge(glowingDust)
+                .parents(aspectTheoryEntry)
+                .at(2, -2)
+                .icon(Items.GLOWSTONE_DUST)
+                .name(Component.literal("Glowing Dust"))
+                .description(Component.literal("Learned the moment you study it."))
+                .page(textPage("Glowing Dust", "Some things need only be looked at to be understood."))
                 .build();
     }
 }

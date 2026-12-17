@@ -78,6 +78,27 @@ public final class KnowledgeManager {
         return UnlockResult.UNLOCKED;
     }
 
+    public static UnlockResult purchase(ServerPlayer player, Knowledge knowledge) {
+        Knowledge loaded = loaded(knowledge);
+        if (loaded == null) {
+            return UnlockResult.NOT_LOADED;
+        }
+        if (knowledgeOf(player).has(loaded.id())) {
+            return UnlockResult.ALREADY_UNLOCKED;
+        }
+        if (loaded.unlockMethod() != Knowledge.UnlockMethod.PURCHASE) {
+            return UnlockResult.NOT_PURCHASABLE;
+        }
+        if (!ResearchPointsManager.canAfford(ResearchPointsManager.points(player), loaded.aspects())) {
+            return UnlockResult.CANNOT_AFFORD;
+        }
+        UnlockResult result = unlock(player, loaded);
+        if (result == UnlockResult.UNLOCKED) {
+            ResearchPointsManager.spend(player, loaded.aspects());
+        }
+        return result;
+    }
+
     public static List<Knowledge> forceUnlock(ServerPlayer player, Knowledge knowledge) {
         Knowledge loaded = loaded(knowledge);
         if (loaded == null) {

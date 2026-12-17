@@ -20,6 +20,14 @@
       "type": "arcana:recipe",
       "recipe_id": "minecraft:crafting_table",
       "text": "A placeholder until the arcane workbench has a recipe."
+    },
+    {
+      "type": "arcana:summary",
+      "points": [
+        "Arcane crafting needs an arcane workbench.",
+        "Some recipes take aspects as well as items."
+      ],
+      "title": "In short"
     }
   ],
   "parents": [

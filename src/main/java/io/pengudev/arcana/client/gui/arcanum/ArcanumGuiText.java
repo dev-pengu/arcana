@@ -1,0 +1,49 @@
+package io.pengudev.arcana.client.gui.arcanum;
+
+import io.pengudev.arcana.common.LocalizationText;
+
+import lombok.Getter;
+
+import java.util.Locale;
+
+/** The arcanum's interface text, with its English text for datagen. */
+public enum ArcanumGuiText implements LocalizationText {
+
+    /** Heads the prerequisites in a locked entry's tooltip. */
+    REQUIRES("Requires:"),
+    /** Stands in for a prerequisite whose entry the player can't see yet. */
+    UNKNOWN_RESEARCH("Unknown research"),
+    /** Shown when the player has no tabs to read. */
+    NOTHING_TO_READ("Nothing to read yet"),
+    /** Argument: the page type. Shown on a page no layout is registered for. */
+    UNKNOWN_PAGE("Unknown page type: %s"),
+    PAGE_LAYOUT_FAILED("This page couldn't be shown: %s"),
+    /** The bookmark to an entry's recipe page. */
+    BOOKMARK_RECIPE("Recipe"),
+    /** The bookmark to an entry's summary page. */
+    BOOKMARK_SUMMARY("Summary"),
+    /** The arrow back to the research tabs. */
+    BACK_TO_TABS("Back to research"),
+    /** Argument: the recipe id. Shown on a recipe page whose recipe isn't loaded. */
+    RECIPE_NOT_FOUND("Recipe not found: %s"),
+    /** Heads a locked entry's research point cost in its tooltip. */
+    COSTS("Costs:"),
+    /** Arguments: the aspect, its cost, how many points the player has. One line of a cost. */
+    COST("%s: %s (you have %s)"),
+    /** Under the cost of purchase knowledge the player can buy now. */
+    CLICK_TO_PURCHASE("Click to research"),
+    /** Under the cost of purchase knowledge the player can't afford. */
+    CANNOT_AFFORD("Not enough research points"),
+    ;
+
+    @Getter
+    private final String englishText;
+
+    ArcanumGuiText(String englishText) {
+        this.englishText = englishText;
+    }
+
+    public String getTranslationKey() {
+        return "arcana.arcanum.gui." + name().toLowerCase(Locale.ROOT);
+    }
+}

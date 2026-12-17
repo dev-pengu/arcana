@@ -34,6 +34,26 @@ public enum CommandText implements LocalizationText {
     KNOWLEDGE_LIST("%s has %s knowledge: %s"),
     /** Argument: player. */
     KNOWLEDGE_LIST_NONE("%s has no knowledge"),
+    /** Argument: the id that was given. */
+    POINTS_UNKNOWN_ASPECT("Unknown aspect: %s"),
+    /** Arguments: the amount, the aspect, the player, their new total. */
+    POINTS_ADDED("Gave %s %s research points to %s (now %s)"),
+    /** Arguments: the amount taken, the aspect, the player, their new total. */
+    POINTS_REMOVED("Took %s %s research points from %s (now %s)"),
+    /** Arguments: the player, the aspect, the amount. */
+    POINTS_SET("Set %s's %s research points to %s"),
+    /** Arguments: how many aspects had points, the player. */
+    POINTS_RESET("Removed research points in %s aspects from %s"),
+    /** Arguments: the player, the points, e.g. "Fire 4, Order 2". */
+    POINTS_LIST("%s has research points: %s"),
+    /** Argument: the player. */
+    POINTS_LIST_NONE("%s has no research points"),
+    /** Arguments: the player, the count, the combination, the first part, the second part. */
+    POINTS_COMBINED("%s combined %s %s from %s and %s"),
+    /** Arguments: the first aspect, the second aspect. */
+    POINTS_NO_COMBINATION("%s and %s don't combine into anything"),
+    /** Arguments: the player, the first part, the second part. */
+    POINTS_CANNOT_COMBINE("%s doesn't have enough %s and %s to combine"),
     ;
 
     @Getter

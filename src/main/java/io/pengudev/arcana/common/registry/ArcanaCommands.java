@@ -1,9 +1,12 @@
 package io.pengudev.arcana.common.registry;
 
+import io.pengudev.arcana.ArcanaAPI;
+import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.common.research.ResearchData;
 import io.pengudev.arcana.module.KnowledgeAPI.UnlockResult;
 import io.pengudev.arcana.research.Knowledge;
 import io.pengudev.arcana.server.research.KnowledgeManager;
+import io.pengudev.arcana.server.research.ResearchPointsManager;
 
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -11,17 +14,22 @@ import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -37,6 +45,12 @@ import java.util.stream.Collectors;
  * <li>{@code /arcana knowledge reset <targets>}: takes all knowledge away
  * <li>{@code /arcana knowledge list <target>}: lists a player's knowledge, including ids that
  * aren't loaded now
+ * <li>{@code /arcana points add|remove|set <targets> <aspect> <amount>}: changes players' research
+ * points in an aspect; remove stops at zero
+ * <li>{@code /arcana points combine <targets> <first> <second> [count]}: combines points of two
+ * aspects into the combination aspect made from them, as a player would
+ * <li>{@code /arcana points reset <targets>}: takes all research points away
+ * <li>{@code /arcana points list <target>}: lists a player's research points
  * </ul>
  */
 public class ArcanaCommands {
@@ -52,6 +66,23 @@ public class ArcanaCommands {
                                                                                                              .knowledge()
                                                                                                              .keySet(),
                                                                                                      builder);
+
+    private static final DynamicCommandExceptionType UNKNOWN_ASPECT = new DynamicCommandExceptionType(
+            id -> CommandText.POINTS_UNKNOWN_ASPECT.get(id));
+
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_ASPECTS = (context, builder) -> {
+        List<ResourceLocation> ids = new ArrayList<>();
+        ArcanaAPI.get().aspect().getWithoutEmpty().forEach(aspect -> ids.add(aspect.id()));
+        return SharedSuggestionProvider.suggestResource(ids, builder);
+    };
+
+    /** How research points in one aspect are changed by a command. */
+    @FunctionalInterface
+    private interface PointsChange {
+
+        /** Changes the points and returns the message to show. */
+        Component apply(ServerPlayer player, Aspect aspect, int amount);
+    }
 
     public static void init() {}
 
@@ -76,7 +107,129 @@ public class ArcanaCommands {
                                         .executes(ArcanaCommands::reset)))
                         .then(Commands.literal("list")
                                 .then(Commands.argument("target", EntityArgument.player())
-                                        .executes(ArcanaCommands::list)))));
+                                        .executes(ArcanaCommands::list))))
+                .then(Commands.literal("points")
+                        .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .then(pointsChange("add", 1, (player, aspect, amount) -> {
+                            int total = ResearchPointsManager.add(player, aspect, amount);
+                            return CommandText.POINTS_ADDED.get(amount, aspect.getDescription(),
+                                    player.getDisplayName(), total);
+                        }))
+                        .then(pointsChange("remove", 1, (player, aspect, amount) -> {
+                            int taken = ResearchPointsManager.remove(player, aspect, amount);
+                            return CommandText.POINTS_REMOVED.get(taken, aspect.getDescription(),
+                                    player.getDisplayName(), ResearchPointsManager.get(player, aspect));
+                        }))
+                        .then(pointsChange("set", 0, (player, aspect, amount) -> {
+                            ResearchPointsManager.set(player, aspect, amount);
+                            return CommandText.POINTS_SET.get(player.getDisplayName(), aspect.getDescription(),
+                                    amount);
+                        }))
+                        .then(Commands.literal("combine")
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .then(Commands.argument("first", ResourceLocationArgument.id())
+                                                .suggests(SUGGEST_ASPECTS)
+                                                .then(Commands.argument("second", ResourceLocationArgument.id())
+                                                        .suggests(SUGGEST_ASPECTS)
+                                                        .executes(context -> combine(context, 1))
+                                                        .then(Commands.argument("count",
+                                                                IntegerArgumentType.integer(1))
+                                                                .executes(context -> combine(context,
+                                                                        IntegerArgumentType.getInteger(context,
+                                                                                "count"))))))))
+                        .then(Commands.literal("reset")
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(ArcanaCommands::resetPoints)))
+                        .then(Commands.literal("list")
+                                .then(Commands.argument("target", EntityArgument.player())
+                                        .executes(ArcanaCommands::listPoints)))));
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> pointsChange(String name, int minimum,
+                                                                           PointsChange change) {
+        return Commands.literal(name)
+                .then(Commands.argument("targets", EntityArgument.players())
+                        .then(Commands.argument("aspect", ResourceLocationArgument.id())
+                                .suggests(SUGGEST_ASPECTS)
+                                .then(Commands.argument("amount", IntegerArgumentType.integer(minimum))
+                                        .executes(context -> {
+                                            Aspect aspect = aspect(context);
+                                            int amount = IntegerArgumentType.getInteger(context, "amount");
+                                            Collection<ServerPlayer> players = EntityArgument.getPlayers(context,
+                                                    "targets");
+                                            for (ServerPlayer player : players) {
+                                                Component message = change.apply(player, aspect, amount);
+                                                context.getSource().sendSuccess(() -> message, true);
+                                            }
+                                            return players.size();
+                                        }))));
+    }
+
+    private static Aspect aspect(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        return aspect(context, "aspect");
+    }
+
+    private static Aspect aspect(CommandContext<CommandSourceStack> context, String argument)
+                                                                                              throws CommandSyntaxException {
+        ResourceLocation id = ResourceLocationArgument.getId(context, argument);
+        Aspect aspect = ArcanaAPI.get().aspect().get(id);
+        if (aspect == null || aspect == Aspect.EMPTY) {
+            throw UNKNOWN_ASPECT.create(id.toString());
+        }
+        return aspect;
+    }
+
+    private static int combine(CommandContext<CommandSourceStack> context, int count) throws CommandSyntaxException {
+        CommandSourceStack source = context.getSource();
+        Aspect first = aspect(context, "first");
+        Aspect second = aspect(context, "second");
+        int succeeded = 0;
+        for (ServerPlayer player : EntityArgument.getPlayers(context, "targets")) {
+            switch (ResearchPointsManager.combine(player, first, second, count)) {
+                case COMBINED -> {
+                    Aspect combined = ArcanaAPI.get().aspect().getCompoundFromParts(first, second);
+                    source.sendSuccess(() -> CommandText.POINTS_COMBINED.get(player.getDisplayName(), count,
+                            combined.getDescription(), first.getDescription(), second.getDescription()), true);
+                    succeeded++;
+                }
+                case NO_COMBINATION -> {
+                    source.sendFailure(CommandText.POINTS_NO_COMBINATION.get(first.getDescription(),
+                            second.getDescription()));
+                    return 0;
+                }
+                case CANNOT_AFFORD, INVALID_COUNT -> source.sendFailure(CommandText.POINTS_CANNOT_COMBINE.get(
+                        player.getDisplayName(), first.getDescription(), second.getDescription()));
+            }
+        }
+        return succeeded;
+    }
+
+    private static int resetPoints(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "targets");
+        for (ServerPlayer player : players) {
+            int removed = ResearchPointsManager.reset(player);
+            context.getSource().sendSuccess(() -> CommandText.POINTS_RESET.get(removed, player.getDisplayName()),
+                    true);
+        }
+        return players.size();
+    }
+
+    private static int listPoints(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(context, "target");
+        Map<Aspect, Integer> points = ArcanaAPI.get().researchPoints().getAllPoints(player);
+        if (points.isEmpty()) {
+            context.getSource().sendSuccess(() -> CommandText.POINTS_LIST_NONE.get(player.getDisplayName()), false);
+        } else {
+            MutableComponent list = Component.empty();
+            points.forEach((aspect, amount) -> {
+                if (!list.getSiblings().isEmpty()) {
+                    list.append(", ");
+                }
+                list.append(Component.empty().append(aspect.getDescription()).append(" " + amount));
+            });
+            context.getSource().sendSuccess(() -> CommandText.POINTS_LIST.get(player.getDisplayName(), list), false);
+        }
+        return points.size();
     }
 
     private static Knowledge knowledge(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
@@ -131,6 +284,8 @@ public class ArcanaCommands {
                 case CANCELLED -> source.sendFailure(
                         CommandText.KNOWLEDGE_UNLOCK_CANCELLED.get(name(knowledge), playerName));
                 case NOT_LOADED -> throw UNKNOWN_KNOWLEDGE.create(knowledge.id().toString());
+                // unlock() doesn't give these; only purchase() does
+                case NOT_PURCHASABLE, CANNOT_AFFORD -> {}
             }
         }
         return succeeded;

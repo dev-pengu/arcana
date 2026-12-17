@@ -1,0 +1,25 @@
+{
+  "description": {
+    "text": "Learned the moment you study it."
+  },
+  "icon": "minecraft:glowstone_dust",
+  "knowledge": "arcana:glowing_dust",
+  "name": {
+    "text": "Glowing Dust"
+  },
+  "pages": [
+    {
+      "type": "arcana:text",
+      "show_title_separator": true,
+      "text": "Some things need only be looked at to be understood.",
+      "title": "Glowing Dust",
+      "use_markdown_in_title": false
+    }
+  ],
+  "parents": [
+    "arcana:aspect_theory"
+  ],
+  "tab": "arcana:basics",
+  "x": 2,
+  "y": -2
+}

@@ -5,11 +5,13 @@ import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.common.aspect.AspectApiImpl;
 import io.pengudev.arcana.common.research.KnowledgeApiImpl;
 import io.pengudev.arcana.common.research.ResearchApiImpl;
+import io.pengudev.arcana.common.research.ResearchPointsApiImpl;
 import io.pengudev.arcana.config.ConfigModules;
 import io.pengudev.arcana.internal.ArcanaAPIHolder;
 import io.pengudev.arcana.module.AspectAPI;
 import io.pengudev.arcana.module.KnowledgeAPI;
 import io.pengudev.arcana.module.ResearchAPI;
+import io.pengudev.arcana.module.ResearchPointsAPI;
 
 import net.minecraftforge.fml.ModList;
 
@@ -56,5 +58,10 @@ public final class ArcanaAPIImpl implements ArcanaAPI {
     @Override
     public ResearchAPI research() {
         return ResearchApiImpl.INSTANCE;
+    }
+
+    @Override
+    public ResearchPointsAPI researchPoints() {
+        return ResearchPointsApiImpl.INSTANCE;
     }
 }

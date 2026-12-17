@@ -46,7 +46,9 @@ public class CommonProxy {
     }
 
     @SubscribeEvent
-    public void commonSetup(FMLCommonSetupEvent e) {}
+    public void commonSetup(FMLCommonSetupEvent e) {
+        e.enqueueWork(EntryPages::postRegisterEvent);
+    }
 
     @SubscribeEvent
     public void enqueueIMC(InterModEnqueueEvent e) {
