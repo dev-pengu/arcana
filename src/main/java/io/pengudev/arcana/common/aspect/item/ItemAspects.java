@@ -52,35 +52,26 @@ public final class ItemAspects {
      */
     public record Source(AspectList aspects, @Nullable TagKey<Item> tag) {}
 
-    /** The current values; only items with at least one aspect. Replaced, never changed. */
     private static volatile Map<Item, Source> sources = Map.of();
 
-    /** Returns the aspects of an item, or {@link AspectList#EMPTY} if it has none. */
     public static AspectList get(ItemStack stack) {
         Source source = sources.get(stack.getItem());
         return source != null ? source.aspects() : AspectList.EMPTY;
     }
 
-    /** Returns every item with aspects, with its aspects and where they came from, in registry order. */
     public static Map<Item, Source> all() {
         return sources;
     }
 
-    /** Replaces all values, e.g. with the ones a client received from the server. */
     public static void set(Map<Item, Source> newSources) {
         sources = Collections.unmodifiableMap(new LinkedHashMap<>(newSources));
     }
 
-    /**
-     * Works out every item's aspects from the last loaded entries. Call on the server once tags are
-     * bound.
-     */
     public static void resolve(RegistryAccess registryAccess) {
         long start = System.nanoTime();
         ItemAspectLoader.Entries entries = ItemAspectLoader.latest();
         Map<Item, AspectList> resolved = new HashMap<>();
 
-        // Tag entries, added together when an item is in several tags
         Map<Item, TagKey<Item>> fromOneTag = new HashMap<>();
         Set<Item> fromSeveralTags = new HashSet<>();
         entries.tags().forEach((tag, aspects) -> {
@@ -96,7 +87,6 @@ public final class ItemAspects {
         });
         fromSeveralTags.forEach(fromOneTag::remove);
 
-        // Item entries override tag entries
         int missing = 0;
         for (var entry : entries.items().entrySet()) {
             var item = BuiltInRegistries.ITEM.getOptional(entry.getKey());
@@ -109,14 +99,12 @@ public final class ItemAspects {
             }
         }
 
-        // Recipes fill in the rest
         AspectConfig config = ConfigModules.get(AspectConfig.class);
         if (config.deriveAspectsFromRecipes && entries.recipes() != null) {
             resolved.putAll(RecipeAspectCalculator.calculate(resolved, entries.recipes(), registryAccess,
                     (float) config.recipeAspectRetention));
         }
 
-        // Empty lists only mattered as "known"; keep items in registry order for a stable sync
         Map<Item, Source> ordered = new LinkedHashMap<>();
         for (Item item : BuiltInRegistries.ITEM) {
             AspectList aspects = resolved.get(item);

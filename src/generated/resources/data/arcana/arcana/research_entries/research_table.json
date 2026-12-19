@@ -1,0 +1,22 @@
+{
+  "description": {
+    "text": "Somewhere to think."
+  },
+  "icon": "arcana:table",
+  "name": {
+    "text": "Research Table"
+  },
+  "pages": [
+    {
+      "type": "arcana:multiblock",
+      "multiblock": "arcana:research_table",
+      "text": "Set two tables side by side and work them with scribing tools."
+    }
+  ],
+  "parents": [
+    "arcana:introduction"
+  ],
+  "tab": "arcana:basics",
+  "x": -2,
+  "y": -2
+}

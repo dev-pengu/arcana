@@ -1,0 +1,76 @@
+{
+  "base": {
+    "parent": "minecraft:builtin/entity",
+    "display": {
+      "firstperson_righthand": {
+        "rotation": [
+          0,
+          -90,
+          25
+        ],
+        "scale": [
+          0.68,
+          0.68,
+          0.68
+        ],
+        "translation": [
+          -1,
+          4.5,
+          1.13
+        ]
+      },
+      "head": {
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "translation": [
+          0,
+          13,
+          7
+        ]
+      },
+      "thirdperson_righthand": {
+        "scale": [
+          0.55,
+          0.55,
+          0.55
+        ],
+        "translation": [
+          0,
+          3,
+          1
+        ]
+      }
+    },
+    "textures": {
+      "particle": "arcana:item/arcanum_open"
+    }
+  },
+  "gui_light": "front",
+  "loader": "forge:separate_transforms",
+  "perspectives": {
+    "fixed": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "arcana:item/arcanum_open"
+      }
+    },
+    "ground": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "arcana:item/arcanum_open"
+      }
+    },
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "arcana:item/arcanum_open"
+      }
+    }
+  },
+  "textures": {
+    "particle": "arcana:item/arcanum_open"
+  }
+}

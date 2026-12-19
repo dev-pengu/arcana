@@ -1,0 +1,35 @@
+{
+  "description": {
+    "text": "Everything is made of something."
+  },
+  "icon": "minecraft:amethyst_shard",
+  "knowledge": "arcana:aspect_theory",
+  "name": {
+    "text": "Aspect Theory"
+  },
+  "pages": [
+    {
+      "type": "arcana:text",
+      "anchor": "intro",
+      "show_title_separator": true,
+      "text": "Every object in the world is made of aspects: fragments of primal essence bound together. Break a thing down far enough and what remains is not matter but meaning: fire, order, life, the urge to grow.\n\nThe primal aspects are six: air, earth, fire, water, order and chaos. Every other aspect is two of these, or two others, joined together. Learning which pairs make which is the first step of any thaumaturge.\n\nA keen eye can read the aspects in any object. With practice, and the right tools, they can be drawn out, stored, and put to use. Most of what follows in this book builds on that idea, so it is worth taking the time to understand it well before moving on.\n\nThis page runs long on purpose, to show how text carries on to the next page when it doesn't fit.",
+      "title": "Aspect Theory",
+      "use_markdown_in_title": false
+    },
+    {
+      "type": "arcana:summary",
+      "points": [
+        "Everything is made of aspects.",
+        "Six aspects are primal; the rest combine two others.",
+        "Aspects can be read, drawn out and stored."
+      ],
+      "title": "In short"
+    }
+  ],
+  "parents": [
+    "arcana:introduction"
+  ],
+  "tab": "arcana:basics",
+  "x": 0,
+  "y": 0
+}

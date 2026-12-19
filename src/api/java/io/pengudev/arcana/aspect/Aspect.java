@@ -68,6 +68,15 @@ public interface Aspect {
     }
 
     /**
+     * Returns the textures the aspect is drawn with, as given when it was registered.
+     *
+     * @return its icon and paper icon, or {@code null} if it has not been registered
+     */
+    default @Nullable AspectTextures textures() {
+        return ArcanaAPI.get().aspect().getTextures(this);
+    }
+
+    /**
      * Returns the aspect's display name, translated from {@link #getDescriptionId()}.
      *
      * @return the name to show to players

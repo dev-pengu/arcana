@@ -23,7 +23,7 @@ public class AspectSourceCategory implements DisplayCategory<AspectSourceDisplay
 
     /** Space between the recipe's border and its contents. */
     private static final int PADDING = 4;
-    /** Amount colour in REI's dark mode. */
+    /** Amount color in REI's dark mode. */
     private static final int DARK_TEXT_COLOR = 0xFFBBBBBB;
 
     private final int rows;

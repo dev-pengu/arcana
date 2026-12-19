@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "arcana:item/scanner_scanning",
+      "predicate": {
+        "arcana:scanning": 1.0
+      }
+    }
+  ],
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "layer0": "arcana:item/scanner"
+  }
+}

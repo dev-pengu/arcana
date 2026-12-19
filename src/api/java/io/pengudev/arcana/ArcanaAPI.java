@@ -2,6 +2,12 @@ package io.pengudev.arcana;
 
 import io.pengudev.arcana.internal.ArcanaAPIHolder;
 import io.pengudev.arcana.module.AspectAPI;
+import io.pengudev.arcana.module.CorruptionAPI;
+import io.pengudev.arcana.module.KnowledgeAPI;
+import io.pengudev.arcana.module.MultiblockAPI;
+import io.pengudev.arcana.module.ResearchAPI;
+import io.pengudev.arcana.module.ResearchPointsAPI;
+import io.pengudev.arcana.module.ScanAPI;
 
 import org.jetbrains.annotations.ApiStatus;
 
@@ -52,4 +58,16 @@ public interface ArcanaAPI {
     // -----------------------------------------------------------------
 
     AspectAPI aspect();
+
+    KnowledgeAPI knowledge();
+
+    ResearchAPI research();
+
+    ResearchPointsAPI researchPoints();
+
+    ScanAPI scanning();
+
+    MultiblockAPI multiblocks();
+
+    CorruptionAPI corruption();
 }

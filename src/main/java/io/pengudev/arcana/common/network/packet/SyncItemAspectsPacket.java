@@ -24,7 +24,7 @@ import java.util.Map;
  * @param entries this packet's share of the items, their aspects and the tags they came from
  */
 public record SyncItemAspectsPacket(boolean first, boolean last, Map<Item, Source> entries)
-        implements NetPacket {
+        implements NetPacket, BufferedPacket<Map<Item, Source>> {
 
     /** Items per packet, keeping each packet well under Forge's size limit. */
     private static final int ITEMS_PER_PACKET = 1000;
@@ -78,5 +78,10 @@ public record SyncItemAspectsPacket(boolean first, boolean last, Map<Item, Sourc
                 buf.writeResourceLocation(source.tag().location());
             }
         });
+    }
+
+    @Override
+    public Map<Item, Source> data() {
+        return entries();
     }
 }

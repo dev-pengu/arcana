@@ -1,0 +1,30 @@
+{
+  "description": {
+    "text": "Learned by going there, or by studying what lives there."
+  },
+  "icon": "minecraft:blaze_rod",
+  "knowledge": "arcana:nether_heat",
+  "name": {
+    "text": "Nether Heat"
+  },
+  "pages": [
+    {
+      "type": "arcana:text",
+      "show_title_separator": true,
+      "text": "Fire runs deeper below than it ever does above.",
+      "title": "Nether Heat",
+      "use_markdown_in_title": false
+    },
+    {
+      "type": "arcana:entity",
+      "entity": "minecraft:blaze",
+      "text": "Its rods hold the heat long after it dies."
+    }
+  ],
+  "parents": [
+    "arcana:aspect_theory"
+  ],
+  "tab": "arcana:basics",
+  "x": 2,
+  "y": 2
+}

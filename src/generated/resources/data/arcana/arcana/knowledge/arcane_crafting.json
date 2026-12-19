@@ -1,0 +1,22 @@
+{
+  "aspects": [
+    {
+      "amount": 4.0,
+      "aspect": "arcana:order"
+    },
+    {
+      "amount": 2.0,
+      "aspect": "arcana:earth"
+    },
+    {
+      "amount": 2.0,
+      "aspect": "arcana:fire"
+    }
+  ],
+  "complexity": 2,
+  "milestone": true,
+  "prerequisites": [
+    "arcana:aspect_theory"
+  ],
+  "unlock": "research"
+}

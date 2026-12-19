@@ -1,0 +1,11 @@
+{
+  "complexity": 1,
+  "prerequisites": [
+    "arcana:aspect_theory"
+  ],
+  "trigger": {
+    "type": "arcana:scan",
+    "item": "minecraft:glowstone_dust"
+  },
+  "unlock": "automatic"
+}

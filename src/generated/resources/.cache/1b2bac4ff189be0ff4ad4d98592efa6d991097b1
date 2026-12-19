@@ -1,1 +1,7 @@
-// 1.20.1	2026-12-13T23:20:12.809308	Arcana crafting recipes
+// 1.20.1	2026-12-18T20:49:31.187309	Arcana crafting recipes
+1c99b819bbfef6ad164a120ab82331c1ddf32d78 data/arcana/advancements/recipes/misc/scribing_tools.json
+ffae8155b2d95c3021070cc9be9d5b8446cc7d0f data/arcana/advancements/recipes/misc/scribing_tools_refill.json
+6ddc8545ce826a58d3e06835280b2a9a66b616c1 data/arcana/advancements/recipes/misc/table.json
+88dd0ed5e29d2805dac01b047b8c73ddf39cc963 data/arcana/recipes/scribing_tools.json
+80ce81669335b78ebbc31e5b01f430e2bb640496 data/arcana/recipes/scribing_tools_refill.json
+5f1ad8471023cb5d5a8b414578a89cf2eedf86ec data/arcana/recipes/table.json

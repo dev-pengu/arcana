@@ -1,0 +1,25 @@
+{
+  "description": {
+    "text": "Learned by making something with your own hands."
+  },
+  "icon": "minecraft:oak_planks",
+  "knowledge": "arcana:worked_wood",
+  "name": {
+    "text": "Worked Wood"
+  },
+  "pages": [
+    {
+      "type": "arcana:text",
+      "show_title_separator": true,
+      "text": "A log split into planks is still a tree, but tamed.",
+      "title": "Worked Wood",
+      "use_markdown_in_title": false
+    }
+  ],
+  "parents": [
+    "arcana:aspect_theory"
+  ],
+  "tab": "arcana:basics",
+  "x": 4,
+  "y": 0
+}

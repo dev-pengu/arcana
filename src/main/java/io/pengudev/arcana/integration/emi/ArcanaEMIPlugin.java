@@ -6,12 +6,37 @@ import io.pengudev.arcana.integration.recipeviewer.RecipeViewerAspects;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
+import dev.emi.emi.api.stack.EmiStack;
+import dev.emi.emi.registry.EmiStackList;
+import dev.emi.emi.runtime.EmiReloadManager;
+import dev.emi.emi.search.EmiSearch;
 
+/**
+ * Arcana's EMI plugin. Undiscovered aspects are kept out of EMI's list by
+ * {@link io.pengudev.arcana.mixins.compat.emi.EmiStackListMixin}, which this refreshes when
+ * discoveries change.
+ */
 @EmiEntrypoint
 public class ArcanaEMIPlugin implements EmiPlugin {
 
+    private static boolean refresherAdded;
+
+    /** Whether EMI should list the stack: anything but an aspect the player hasn't discovered. */
+    public static boolean isListed(EmiStack stack) {
+        return !(stack instanceof AspectEmiStack aspect) || RecipeViewerAspects.isShown(aspect.getAspect());
+    }
+
     @Override
     public void register(EmiRegistry emiRegistry) {
+        if (!refresherAdded) {
+            refresherAdded = true;
+            RecipeViewerAspects.onDiscoveriesChanged(() -> {
+                if (EmiReloadManager.isLoaded()) {
+                    EmiStackList.bakeFiltered();
+                    EmiSearch.update();
+                }
+            });
+        }
         RecipeViewerAspects.stacks().forEach(stack -> emiRegistry.addEmiStack(new AspectEmiStack(stack)));
 
         emiRegistry.addCategory(AspectSourceEmiRecipe.CATEGORY);

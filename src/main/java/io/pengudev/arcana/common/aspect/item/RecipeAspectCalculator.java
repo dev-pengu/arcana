@@ -85,7 +85,6 @@ final class RecipeAspectCalculator {
         return derived;
     }
 
-    /** Collects the recipes that make an item with no value, sorted by id for a stable order. */
     private static List<Candidate> candidates(Map<Item, AspectList> known, RecipeManager recipes,
                                               RegistryAccess registryAccess) {
         List<Candidate> candidates = new ArrayList<>();
@@ -117,7 +116,6 @@ final class RecipeAspectCalculator {
         return candidates;
     }
 
-    /** Returns whichever list has the smaller total, preferring {@code first} on a tie. */
     private static AspectList cheaper(AspectList first, AspectList second) {
         return second.total() < first.total() ? second : first;
     }
@@ -129,7 +127,6 @@ final class RecipeAspectCalculator {
      */
     private record Candidate(ResourceLocation id, Item output, int count, List<ItemStack[]> ingredients) {
 
-        /** Prices the recipe from known values, or returns {@code null} if an ingredient has none. */
         AspectList price(Map<Item, AspectList> values, float retention) {
             AspectList total = AspectList.EMPTY;
             for (ItemStack[] options : ingredients) {

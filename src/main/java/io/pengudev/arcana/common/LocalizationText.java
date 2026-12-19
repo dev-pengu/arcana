@@ -1,9 +1,9 @@
-package io.pengudev.arcana.integration;
+package io.pengudev.arcana.common;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
-public interface IntegrationLocalization {
+public interface LocalizationText {
 
     String getEnglishText();
 

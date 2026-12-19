@@ -1,0 +1,25 @@
+{
+  "description": {
+    "text": "Some things should not be listened to."
+  },
+  "icon": "minecraft:echo_shard",
+  "knowledge": "arcana:whispers_beyond",
+  "name": {
+    "text": "Whispers Beyond"
+  },
+  "pages": [
+    {
+      "type": "arcana:text",
+      "show_title_separator": true,
+      "text": "There are voices in the dark between aspects. Listening to them teaches much, and costs more.",
+      "title": "Whispers Beyond",
+      "use_markdown_in_title": false
+    }
+  ],
+  "parents": [
+    "arcana:aspect_theory"
+  ],
+  "tab": "arcana:basics",
+  "x": -1,
+  "y": -2
+}

@@ -1,0 +1,7 @@
+{
+  "complexity": 1,
+  "prerequisites": [
+    "arcana:aspect_theory"
+  ],
+  "unlock": "automatic"
+}

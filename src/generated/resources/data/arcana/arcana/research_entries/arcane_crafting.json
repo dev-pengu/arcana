@@ -1,0 +1,39 @@
+{
+  "description": {
+    "text": "Crafting, with a little more magic."
+  },
+  "hidden": true,
+  "icon": "minecraft:crafting_table",
+  "knowledge": "arcana:arcane_crafting",
+  "name": {
+    "text": "Arcane Crafting"
+  },
+  "pages": [
+    {
+      "type": "arcana:text",
+      "show_title_separator": true,
+      "text": "With a grasp of aspects, ordinary crafting can be bent to arcane ends.",
+      "title": "Arcane Crafting",
+      "use_markdown_in_title": false
+    },
+    {
+      "type": "arcana:recipe",
+      "recipe_id": "minecraft:crafting_table",
+      "text": "A placeholder until the arcane workbench has a recipe."
+    },
+    {
+      "type": "arcana:summary",
+      "points": [
+        "Arcane crafting needs an arcane workbench.",
+        "Some recipes take aspects as well as items."
+      ],
+      "title": "In short"
+    }
+  ],
+  "parents": [
+    "arcana:aspect_theory"
+  ],
+  "tab": "arcana:basics",
+  "x": 2,
+  "y": 0
+}

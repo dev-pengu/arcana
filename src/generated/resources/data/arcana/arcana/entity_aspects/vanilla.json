@@ -1,0 +1,132 @@
+{
+  "entries": {
+    "#minecraft:skeletons": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:undead"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:death"
+      }
+    ],
+    "minecraft:chicken": [
+      {
+        "amount": 1.0,
+        "aspect": "arcana:beast"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:flight"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:life"
+      }
+    ],
+    "minecraft:cow": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:beast"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:flesh"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:life"
+      }
+    ],
+    "minecraft:creeper": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:energy"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:plant"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:fire"
+      }
+    ],
+    "minecraft:enderman": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:ender"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:eldritch"
+      }
+    ],
+    "minecraft:pig": [
+      {
+        "amount": 2.0,
+        "aspect": "arcana:beast"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:flesh"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:life"
+      }
+    ],
+    "minecraft:sheep": [
+      {
+        "amount": 2.0,
+        "aspect": "arcana:beast"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:fabric"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:life"
+      }
+    ],
+    "minecraft:spider": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:beast"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:venom"
+      }
+    ],
+    "minecraft:villager": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:human"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:mind"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:exchange"
+      }
+    ],
+    "minecraft:zombie": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:undead"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:flesh"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:human"
+      }
+    ]
+  }
+}

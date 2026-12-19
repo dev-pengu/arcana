@@ -1,0 +1,21 @@
+{
+  "description": {
+    "text": "A book that grows with what you learn."
+  },
+  "icon": "minecraft:writable_book",
+  "name": {
+    "text": "The Arcanum"
+  },
+  "pages": [
+    {
+      "type": "arcana:text",
+      "show_title_separator": true,
+      "text": "Everything you discover about the arcane is written here.",
+      "title": "The Arcanum",
+      "use_markdown_in_title": false
+    }
+  ],
+  "tab": "arcana:basics",
+  "x": -2,
+  "y": 0
+}

@@ -1,5 +1,7 @@
 package io.pengudev.arcana.mixins;
 
+import net.minecraftforge.fml.loading.LoadingModList;
+
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -8,6 +10,8 @@ import java.util.List;
 import java.util.Set;
 
 public class ArcanaMixinPlugin implements IMixinConfigPlugin {
+
+    private static final String COMPAT_PACKAGE = "io.pengudev.arcana.mixins.compat.";
 
     @Override
     public void onLoad(String mixinPackage) {}
@@ -19,6 +23,10 @@ public class ArcanaMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.startsWith(COMPAT_PACKAGE)) {
+            String modId = mixinClassName.substring(COMPAT_PACKAGE.length()).split("\\.")[0];
+            return LoadingModList.get().getModFileById(modId) != null;
+        }
         return true;
     }
 

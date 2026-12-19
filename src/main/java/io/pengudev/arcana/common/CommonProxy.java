@@ -7,11 +7,14 @@ import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaCreativeModeTabs;
 import io.pengudev.arcana.common.registry.ArcanaItems;
 import io.pengudev.arcana.common.registry.ArcanaMenus;
+import io.pengudev.arcana.common.registry.ArcanaMultiblocks;
 import io.pengudev.arcana.common.registry.ArcanaRecipes;
 import io.pengudev.arcana.common.registry.ArcanaRegistration;
 import io.pengudev.arcana.common.registry.ArcanaRegistries;
 import io.pengudev.arcana.common.registry.ArcanaRegistry;
 import io.pengudev.arcana.common.registry.ArcanaSounds;
+import io.pengudev.arcana.common.research.page.EntryPages;
+import io.pengudev.arcana.common.research.trigger.KnowledgeTriggers;
 import io.pengudev.arcana.datagen.ArcanaDatagen;
 import io.pengudev.arcana.integration.ModIntegration;
 import io.pengudev.arcana.integration.theoneprobe.TheOneProbePlugin;
@@ -32,6 +35,8 @@ public class CommonProxy {
         NetworkService.init();
         ArcanaCreativeModeTabs.init();
         ArcanaAspects.init();
+        EntryPages.init();
+        KnowledgeTriggers.init();
         ArcanaItems.init();
         ArcanaSounds.init();
         ArcanaRecipes.init();
@@ -44,7 +49,13 @@ public class CommonProxy {
     }
 
     @SubscribeEvent
-    public void commonSetup(FMLCommonSetupEvent e) {}
+    public void commonSetup(FMLCommonSetupEvent e) {
+        e.enqueueWork(() -> {
+            EntryPages.postRegisterEvent();
+            KnowledgeTriggers.postRegisterEvent();
+            ArcanaMultiblocks.postRegisterEvent();
+        });
+    }
 
     @SubscribeEvent
     public void enqueueIMC(InterModEnqueueEvent e) {

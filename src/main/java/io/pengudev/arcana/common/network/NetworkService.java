@@ -2,7 +2,24 @@ package io.pengudev.arcana.common.network;
 
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.client.ClientPacketHandler;
+import io.pengudev.arcana.common.network.packet.CloseArcanumPacket;
+import io.pengudev.arcana.common.network.packet.CorruptionPacket;
+import io.pengudev.arcana.common.network.packet.DiscoveredAspectsPacket;
+import io.pengudev.arcana.common.network.packet.KnowledgeDeltaPacket;
+import io.pengudev.arcana.common.network.packet.PurchaseKnowledgePacket;
+import io.pengudev.arcana.common.network.packet.RequestKnowledgeSyncPacket;
+import io.pengudev.arcana.common.network.packet.ResearchPointsPacket;
+import io.pengudev.arcana.common.network.packet.ResearchTableActionPacket;
+import io.pengudev.arcana.common.network.packet.ScanItemPacket;
+import io.pengudev.arcana.common.network.packet.ScanLackingPacket;
+import io.pengudev.arcana.common.network.packet.ScanToastPacket;
+import io.pengudev.arcana.common.network.packet.ScansPacket;
+import io.pengudev.arcana.common.network.packet.SyncEntityAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncItemAspectsPacket;
+import io.pengudev.arcana.common.network.packet.SyncKnowledgePacket;
+import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket;
+import io.pengudev.arcana.common.network.packet.TriggerProgressPacket;
+import io.pengudev.arcana.common.network.packet.WriteResearchNotePacket;
 
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceKey;
@@ -111,5 +128,24 @@ public class NetworkService {
 
     public static void init() {
         register(SyncItemAspectsPacket.class, SyncItemAspectsPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(SyncEntityAspectsPacket.class, SyncEntityAspectsPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(SyncResearchDataPacket.class, SyncResearchDataPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(SyncKnowledgePacket.class, SyncKnowledgePacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(KnowledgeDeltaPacket.class, KnowledgeDeltaPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(ResearchPointsPacket.class, ResearchPointsPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(DiscoveredAspectsPacket.class, DiscoveredAspectsPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(ScansPacket.class, ScansPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(ScanToastPacket.class, ScanToastPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(ScanLackingPacket.class, ScanLackingPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(TriggerProgressPacket.class, TriggerProgressPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(CorruptionPacket.class, CorruptionPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(RequestKnowledgeSyncPacket.class, RequestKnowledgeSyncPacket::decode,
+                NetworkDirection.PLAY_TO_SERVER);
+        register(CloseArcanumPacket.class, CloseArcanumPacket::decode, NetworkDirection.PLAY_TO_SERVER);
+        register(PurchaseKnowledgePacket.class, PurchaseKnowledgePacket::decode, NetworkDirection.PLAY_TO_SERVER);
+        register(WriteResearchNotePacket.class, WriteResearchNotePacket::decode, NetworkDirection.PLAY_TO_SERVER);
+        register(ResearchTableActionPacket.class, ResearchTableActionPacket::decode,
+                NetworkDirection.PLAY_TO_SERVER);
+        register(ScanItemPacket.class, ScanItemPacket::decode, NetworkDirection.PLAY_TO_SERVER);
     }
 }

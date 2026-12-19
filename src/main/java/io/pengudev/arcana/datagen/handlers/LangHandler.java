@@ -1,6 +1,14 @@
 package io.pengudev.arcana.datagen.handlers;
 
+import io.pengudev.arcana.aspect.Aspect;
+import io.pengudev.arcana.client.gui.arcanum.ArcanumGuiText;
+import io.pengudev.arcana.common.corruption.CorruptionText;
+import io.pengudev.arcana.common.item.ScannerText;
+import io.pengudev.arcana.common.item.ScribingText;
+import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaRegistries;
+import io.pengudev.arcana.common.registry.CommandText;
+import io.pengudev.arcana.common.research.trigger.TriggerText;
 import io.pengudev.arcana.integration.jade.JadeConfig;
 import io.pengudev.arcana.integration.recipeviewer.AspectSource;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerText;
@@ -27,15 +35,114 @@ public class LangHandler {
         for (String[] entry : JadeConfig.ENGLISH) {
             provider.add(entry[0], entry[1]);
         }
+        for (CommandText text : CommandText.values()) {
+            provider.add(text.getTranslationKey(), text.getEnglishText());
+        }
+        for (ScribingText text : ScribingText.values()) {
+            provider.add(text.getTranslationKey(), text.getEnglishText());
+        }
+        for (ScannerText text : ScannerText.values()) {
+            provider.add(text.getTranslationKey(), text.getEnglishText());
+        }
+        for (TriggerText text : TriggerText.values()) {
+            provider.add(text.getTranslationKey(), text.getEnglishText());
+        }
+        for (CorruptionText text : CorruptionText.values()) {
+            provider.add(text.getTranslationKey(), text.getEnglishText());
+        }
+        for (ArcanumGuiText text : ArcanumGuiText.values()) {
+            provider.add(text.getTranslationKey(), text.getEnglishText());
+        }
+        // TODO Placeholder research tab, remove when research is added.
+        provider.add("arcana.arcanum.tab.basics", "Basics");
         for (RecipeViewerText text : RecipeViewerText.values()) {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
         // EMI names categories from "emi.category.<namespace>.<path>"
         provider.add("emi.category.%s.%s".formatted(AspectSource.CATEGORY_ID.getNamespace(),
                 AspectSource.CATEGORY_ID.getPath()), RecipeViewerText.ASPECT_SOURCES.getEnglishText());
-        ArcanaRegistries.ASPECTS.entries().forEach(entry -> provider.add(
-                entry.getValue().getDescriptionId(),
-                RegistrateLangProvider.toEnglishName(entry.getKey().getPath())));
+        aspectTranslations(provider);
+    }
+
+    private static void aspectTranslations(RegistrateLangProvider provider) {
+      aspectTranslation(provider, ArcanaAspects.EMPTY, "empty");
+      aspectTranslation(provider, ArcanaAspects.DUMMY, "dummy");
+      aspectTranslation(provider, ArcanaAspects.AIR, "aer");
+      aspectTranslation(provider, ArcanaAspects.CHAOS, "perditio");
+      aspectTranslation(provider, ArcanaAspects.FIRE, "ignis");
+      aspectTranslation(provider, ArcanaAspects.WATER, "aqua");
+      aspectTranslation(provider, ArcanaAspects.EARTH, "terra");
+      aspectTranslation(provider, ArcanaAspects.ORDER, "ordo");
+      aspectTranslation(provider, ArcanaAspects.ICE, "gelum");
+      aspectTranslation(provider, ArcanaAspects.LIGHT, "lux");
+      aspectTranslation(provider, ArcanaAspects.MOVEMENT, "motus");
+      aspectTranslation(provider, ArcanaAspects.EXCHANGE, "permutatio");
+      aspectTranslation(provider, ArcanaAspects.ENERGY, "potentia");
+      aspectTranslation(provider, ArcanaAspects.VACUUM, "vacuos");
+      aspectTranslation(provider, ArcanaAspects.LIFE, "victus");
+      aspectTranslation(provider, ArcanaAspects.CRYSTAL, "vitreus");
+      aspectTranslation(provider, ArcanaAspects.BEAST, "bestia");
+      aspectTranslation(provider, ArcanaAspects.PLANT, "herba");
+      aspectTranslation(provider, ArcanaAspects.JOURNEY, "iter");
+      aspectTranslation(provider, ArcanaAspects.SLIME, "limus");
+      aspectTranslation(provider, ArcanaAspects.METAL, "metallum");
+      aspectTranslation(provider, ArcanaAspects.DEATH, "mortuus");
+      aspectTranslation(provider, ArcanaAspects.DARKNESS, "tenebrae");
+      aspectTranslation(provider, ArcanaAspects.IMPRISON, "vinculum");
+      aspectTranslation(provider, ArcanaAspects.FLIGHT, "volatus");
+      aspectTranslation(provider, ArcanaAspects.ENDER, "alienis");
+      aspectTranslation(provider, ArcanaAspects.TREE, "arbor");
+      aspectTranslation(provider, ArcanaAspects.FLESH, "corpus");
+      aspectTranslation(provider, ArcanaAspects.UNDEAD, "exanimis");
+      aspectTranslation(provider, ArcanaAspects.GLUTTONY, "gula");
+      aspectTranslation(provider, ArcanaAspects.NETHER, "infernus");
+      aspectTranslation(provider, ArcanaAspects.SPIRIT, "spiritus");
+      aspectTranslation(provider, ArcanaAspects.PRIDE, "superbia");
+      aspectTranslation(provider, ArcanaAspects.MANA, "praecantatio");
+      aspectTranslation(provider, ArcanaAspects.TAINT, "vitium");
+      aspectTranslation(provider, ArcanaAspects.MIND, "cognitio");
+      aspectTranslation(provider, ArcanaAspects.SLOTH, "desidia");
+      aspectTranslation(provider, ArcanaAspects.LUST, "luxuria");
+      aspectTranslation(provider, ArcanaAspects.SENSES, "sensus");
+      aspectTranslation(provider, ArcanaAspects.HUMAN, "humanus");
+      aspectTranslation(provider, ArcanaAspects.ENVY, "invidia");
+      aspectTranslation(provider, ArcanaAspects.TOOL, "instrumentum");
+      aspectTranslation(provider, ArcanaAspects.GREED, "lucrum");
+      aspectTranslation(provider, ArcanaAspects.MINING, "perfodio");
+      aspectTranslation(provider, ArcanaAspects.CRAFTING, "fabrico");
+      aspectTranslation(provider, ArcanaAspects.MACHINE, "machina");
+      aspectTranslation(provider, ArcanaAspects.HARVEST, "meto");
+      aspectTranslation(provider, ArcanaAspects.SEEDS, "messis");
+      aspectTranslation(provider, ArcanaAspects.FABRIC, "pannus");
+      aspectTranslation(provider, ArcanaAspects.WEAPON, "telum");
+      aspectTranslation(provider, ArcanaAspects.ARMOUR, "tutamen");
+      aspectTranslation(provider, ArcanaAspects.WRATH, "ira");
+      aspectTranslation(provider, ArcanaAspects.STRENGTH, "fortitudo");
+      aspectTranslation(provider, ArcanaAspects.WIND, "ventus");
+      aspectTranslation(provider, ArcanaAspects.VENOM, "venenum");
+      aspectTranslation(provider, ArcanaAspects.OVERWORLD, "mundus");
+      aspectTranslation(provider, ArcanaAspects.AURA, "auram");
+      aspectTranslation(provider, ArcanaAspects.ELDRITCH, "vesania");
+      aspectTranslation(provider, ArcanaAspects.CREATION, "creatio");
+      aspectTranslation(provider, ArcanaAspects.WEATHER, "tempestas");
+      aspectTranslation(provider, ArcanaAspects.HUNGER, "fames");
+      aspectTranslation(provider, ArcanaAspects.BEGINNING, "primordium");
+      aspectTranslation(provider, ArcanaAspects.RADIATION, "radio");
+      aspectTranslation(provider, ArcanaAspects.HEAL, "sano");
+      aspectTranslation(provider, ArcanaAspects.TIME, "tempus");
+      aspectTranslation(provider, ArcanaAspects.STAR, "astrum");
+      aspectTranslation(provider, ArcanaAspects.CELESTIAL, "caelum");
+      aspectTranslation(provider, ArcanaAspects.MAGNETISM, "magneta");
+      aspectTranslation(provider, ArcanaAspects.EQUALITY, "aequalitas");
+      aspectTranslation(provider, ArcanaAspects.GLORY, "gloria");
+      aspectTranslation(provider, ArcanaAspects.APOCALYPSE, "terminus");
+      aspectTranslation(provider, ArcanaAspects.ELECTRICITY, "electrum");
+      aspectTranslation(provider, ArcanaAspects.BOOTS, "tabernus");
+
+    }
+
+    private static void aspectTranslation(RegistrateLangProvider provider, Aspect aspect, String value) {
+      provider.add(aspect.getDescriptionId(), RegistrateLangProvider.toEnglishName(value));
     }
 
     /**

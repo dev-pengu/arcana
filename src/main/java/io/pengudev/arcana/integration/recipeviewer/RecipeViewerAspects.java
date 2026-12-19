@@ -1,8 +1,9 @@
 package io.pengudev.arcana.integration.recipeviewer;
 
-import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.ArcanaMod;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectStack;
+import io.pengudev.arcana.client.gui.AspectDisplay;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaRegistries;
 
@@ -16,17 +17,31 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CopyOnWriteArrayList;
 
-/** How aspects look in the recipe viewers, the same for JEI, REI and EMI. */
+/**
+ * How aspects look in the recipe viewers, the same for JEI, REI and EMI.
+ *
+ * <p>
+ * Aspects the player hasn't discovered are hidden: left out of each viewer's list, and drawn as
+ * nothing, without a tooltip or amount, in recipes. Each viewer's plugin registers how to refresh
+ * its list with {@link #onDiscoveriesChanged}, which runs when the player discovers or forgets
+ * aspects.
+ */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RecipeViewerAspects {
+
+    private static final List<Runnable> REFRESHERS = new CopyOnWriteArrayList<>();
 
     /** Width and height, in pixels, of an aspect icon. */
     public static final int SIZE = 16;
 
-    /** Returns the stack whose icon stands for the "Aspect Sources" category, until Arcana has a scanning item. */
+    /**
+     * Returns the stack whose icon stands for the "Aspect Sources" category. A primal, which every
+     * player knows, so the icon is never hidden as undiscovered.
+     */
     public static AspectStack categoryIcon() {
-        return new AspectStack(ArcanaAspects.SENSES, 1);
+        return new AspectStack(ArcanaAspects.ORDER, 1);
     }
 
     /** Formats an aspect amount: whole numbers without decimals, anything else to one decimal place. */
@@ -46,19 +61,49 @@ public final class RecipeViewerAspects {
                 .toList();
     }
 
+    /** Whether the player has discovered the aspect, so that the viewers show it. */
+    public static boolean isShown(Aspect aspect) {
+        return AspectDisplay.isKnown(aspect);
+    }
+
+    /** Returns the stacks of {@link #stacks()} whose aspects aren't discovered, to hide from a viewer's list. */
+    public static List<AspectStack> hiddenStacks() {
+        return stacks().stream().filter(stack -> !isShown(stack.getAspect())).toList();
+    }
+
+    /** Adds what to run, on the client's main thread, when the player discovers or forgets aspects. */
+    public static void onDiscoveriesChanged(Runnable refresher) {
+        REFRESHERS.add(refresher);
+    }
+
+    /** Refreshes every viewer's list, after the player discovered or forgot aspects. */
+    public static void refresh() {
+        for (Runnable refresher : REFRESHERS) {
+            try {
+                refresher.run();
+            } catch (RuntimeException e) {
+                ArcanaMod.log().warn("Failed to refresh a recipe viewer's aspects", e);
+            }
+        }
+    }
+
     /** Returns the icon of an aspect, e.g. {@code arcana:textures/aspect/fire.png}. */
     public static ResourceLocation texture(Aspect aspect) {
-        ResourceLocation id = aspect.id();
-        return Constants.resource("textures/aspect/" + (id == null ? "empty" : id.getPath()) + ".png");
+        return AspectDisplay.texture(aspect);
     }
 
-    /** Draws an aspect's icon with its top-left corner at {@code x}, {@code y}. */
+    /** Draws an aspect's icon with its top-left corner at {@code x}, {@code y}, unless it is hidden. */
     public static void render(GuiGraphics graphics, Aspect aspect, int x, int y) {
-        graphics.blit(texture(aspect), x, y, 0, 0, SIZE, SIZE, SIZE, SIZE);
+        if (isShown(aspect)) {
+            graphics.blit(texture(aspect), x, y, 0, 0, SIZE, SIZE, SIZE, SIZE);
+        }
     }
 
-    /** Returns an aspect's tooltip: its name, then a line marking it as an aspect. */
+    /** Returns an aspect's tooltip: its name, then a line marking it as an aspect; none if it is hidden. */
     public static List<Component> tooltip(Aspect aspect) {
+        if (!isShown(aspect)) {
+            return List.of();
+        }
         return List.of(
                 aspect.getDescription(),
                 RecipeViewerText.ASPECT.text().withStyle(ChatFormatting.GRAY));

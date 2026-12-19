@@ -1,0 +1,14 @@
+{
+  "aspects": [
+    {
+      "amount": 2.0,
+      "aspect": "arcana:order"
+    },
+    {
+      "amount": 2.0,
+      "aspect": "arcana:air"
+    }
+  ],
+  "complexity": 1,
+  "unlock": "research"
+}
