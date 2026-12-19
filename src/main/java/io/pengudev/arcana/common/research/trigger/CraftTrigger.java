@@ -7,7 +7,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.GsonHelper;
@@ -19,6 +18,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Set;
 
 /**
  * Met once the player has crafted a particular item, or any item in a tag:
@@ -63,8 +63,12 @@ public record CraftTrigger(ResourceLocation id, boolean tag) implements Knowledg
 
     @Override
     public boolean isMet(Player player) {
-        for (ResourceLocation item : CraftProgress.INSTANCE.crafted(player)) {
-            if (matches(item)) {
+        Set<ResourceLocation> crafted = CraftProgress.INSTANCE.crafted(player);
+        if (!tag) {
+            return crafted.contains(id);
+        }
+        for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(TagKey.create(Registries.ITEM, id))) {
+            if (crafted.contains(BuiltInRegistries.ITEM.getKey(holder.value()))) {
                 return true;
             }
         }
@@ -72,11 +76,12 @@ public record CraftTrigger(ResourceLocation id, boolean tag) implements Knowledg
     }
 
     public boolean matches(ResourceLocation item) {
-        if (!tag) {
-            return id.equals(item);
-        }
-        return BuiltInRegistries.ITEM.getHolder(ResourceKey.create(Registries.ITEM, item))
-                .map(holder -> holder.is(TagKey.create(Registries.ITEM, id))).orElse(false);
+        return tag ? inTag(item, TagKey.create(Registries.ITEM, id)) : id.equals(item);
+    }
+
+    private static boolean inTag(ResourceLocation item, TagKey<Item> tagKey) {
+        return BuiltInRegistries.ITEM.getOptional(item).map(found -> BuiltInRegistries.ITEM.wrapAsHolder(found).is(tagKey))
+                .orElse(false);
     }
 
     @Override

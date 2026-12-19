@@ -96,6 +96,10 @@ public class ArcanumScreen extends Screen implements ArcanumView {
     private int tabPage;
     private List<ResearchEntry> entries = List.of();
     private Set<ResearchEntry> shown = Set.of();
+    private Set<ResearchEntry> unlocked = Set.of();
+    private Set<ResearchEntry> researchable = Set.of();
+    private @Nullable ResearchEntry tooltipEntry;
+    private List<Either<FormattedText, TooltipComponent>> tooltipLines = List.of();
     private float panX;
     private float panY;
     private int frameX;
@@ -165,6 +169,16 @@ public class ArcanumScreen extends Screen implements ArcanumView {
     private void refreshEntries() {
         entries = tab == null ? List.of() : research().getVisibleEntries(player(), tab);
         shown = new HashSet<>(entries);
+        unlocked = new HashSet<>();
+        researchable = new HashSet<>();
+        for (ResearchEntry entry : entries) {
+            if (research().isUnlocked(player(), entry)) {
+                unlocked.add(entry);
+            } else if (ResearchNotes.check(player(), entry.knowledge()).wanted()) {
+                researchable.add(entry);
+            }
+        }
+        tooltipEntry = null;
     }
 
     private void rememberPan() {
@@ -388,7 +402,7 @@ public class ArcanumScreen extends Screen implements ArcanumView {
 
     private void renderLines(GuiGraphics graphics) {
         for (ResearchEntry entry : entries) {
-            int color = research().isUnlocked(player(), entry) ? LINE_UNLOCKED : LINE_LOCKED;
+            int color = unlocked.contains(entry) ? LINE_UNLOCKED : LINE_LOCKED;
             for (ResearchEntry parent : entry.parents()) {
                 if (shown.contains(parent)) {
                     ArcanumLines.drawCurve(graphics, entryX(parent), entryY(parent), entryX(entry), entryY(entry),
@@ -406,8 +420,8 @@ public class ArcanumScreen extends Screen implements ArcanumView {
                     y > contentBottom() + GRID) {
                 continue;
             }
-            boolean unlocked = research().isUnlocked(player(), entry);
-            boolean pulsing = !unlocked && ResearchNotes.check(player(), entry.knowledge()).wanted();
+            boolean unlocked = this.unlocked.contains(entry);
+            boolean pulsing = researchable.contains(entry);
             graphics.pose().pushPose();
             if (pulsing) {
                 float wave = (float) (0.5 +
@@ -456,8 +470,11 @@ public class ArcanumScreen extends Screen implements ArcanumView {
         }
         ResearchEntry hovered = entryAt(mouseX, mouseY);
         if (hovered != null) {
-            graphics.renderComponentTooltipFromElements(font, entryTooltip(hovered), mouseX, mouseY,
-                    ItemStack.EMPTY);
+            if (hovered != tooltipEntry) {
+                tooltipEntry = hovered;
+                tooltipLines = entryTooltip(hovered);
+            }
+            graphics.renderComponentTooltipFromElements(font, tooltipLines, mouseX, mouseY, ItemStack.EMPTY);
         }
     }
 

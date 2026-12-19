@@ -18,6 +18,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 
@@ -25,7 +26,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -98,51 +101,96 @@ public record ScanTrigger(ScanTarget.Type kind, ResourceLocation id, boolean tag
 
     @Override
     public boolean isMet(Player player) {
-        for (ScanTarget scanned : ArcanaAPI.get().scanning().getScans(player)) {
-            if (matches(scanned)) {
-                return true;
-            }
+        Set<ScanTarget> scans = ArcanaAPI.get().scanning().getScans(player);
+        if (scans.isEmpty()) {
+            return false;
         }
-        return false;
-    }
-
-    public boolean matches(ScanTarget target) {
         return switch (kind) {
-            case ITEM -> target.type() == ScanTarget.Type.ITEM && matchesItem(target.id());
-            case BLOCK -> target.type() == ScanTarget.Type.BLOCK ? matchesBlock(target.id()) :
-                    target.type() == ScanTarget.Type.ITEM && matchesBlock(blockOf(target.id()));
-            case ENTITY -> target.type() == ScanTarget.Type.ENTITY ? matchesEntity(target.id()) :
-                    target.type() == ScanTarget.Type.PLAYER && matchesEntity(PLAYER);
+            case ITEM -> {
+                for (Item item : members(BuiltInRegistries.ITEM, Registries.ITEM)) {
+                    if (scans.contains(ScanTarget.of(item))) {
+                        yield true;
+                    }
+                }
+                yield false;
+            }
+            case BLOCK -> {
+                for (Block block : members(BuiltInRegistries.BLOCK, Registries.BLOCK)) {
+                    if (scans.contains(new ScanTarget(ScanTarget.Type.BLOCK, BuiltInRegistries.BLOCK.getKey(block))) ||
+                            block.asItem() != Items.AIR && scans.contains(ScanTarget.of(block.asItem()))) {
+                        yield true;
+                    }
+                }
+                yield false;
+            }
+            case ENTITY -> {
+                for (EntityType<?> type : members(BuiltInRegistries.ENTITY_TYPE, Registries.ENTITY_TYPE)) {
+                    ResourceLocation key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+                    if (scans.contains(new ScanTarget(ScanTarget.Type.ENTITY, key)) ||
+                            type == EntityType.PLAYER && scans.stream().anyMatch(
+                                    scanned -> scanned.type() == ScanTarget.Type.PLAYER)) {
+                        yield true;
+                    }
+                }
+                yield false;
+            }
             case PLAYER -> false;
         };
     }
 
-    private boolean matchesItem(ResourceLocation item) {
+    /** The thing this trigger names, or everything in its tag. */
+    private <T> List<T> members(Registry<T> registry, ResourceKey<? extends Registry<T>> key) {
         if (!tag) {
-            return id.equals(item);
+            return registry.getOptional(id).map(List::of).orElse(List.of());
         }
-        return BuiltInRegistries.ITEM.getHolder(ResourceKey.create(Registries.ITEM, item))
-                .map(holder -> holder.is(TagKey.create(Registries.ITEM, id))).orElse(false);
+        List<T> members = new ArrayList<>();
+        for (Holder<T> holder : registry.getTagOrEmpty(TagKey.create(key, id))) {
+            members.add(holder.value());
+        }
+        return members;
     }
 
-    private boolean matchesBlock(@Nullable ResourceLocation block) {
-        if (block == null) {
+    public boolean matches(ScanTarget target) {
+        return matches(target, tagKey());
+    }
+
+    private @Nullable TagKey<?> tagKey() {
+        if (!tag) {
+            return null;
+        }
+        return switch (kind) {
+            case ITEM -> TagKey.create(Registries.ITEM, id);
+            case BLOCK -> TagKey.create(Registries.BLOCK, id);
+            case ENTITY -> TagKey.create(Registries.ENTITY_TYPE, id);
+            case PLAYER -> null;
+        };
+    }
+
+    @SuppressWarnings("unchecked")
+    private boolean matches(ScanTarget target, @Nullable TagKey<?> tagKey) {
+        return switch (kind) {
+            case ITEM -> target.type() == ScanTarget.Type.ITEM &&
+                    matches(BuiltInRegistries.ITEM, target.id(), (TagKey<Item>) tagKey);
+            case BLOCK -> target.type() == ScanTarget.Type.BLOCK ?
+                    matches(BuiltInRegistries.BLOCK, target.id(), (TagKey<Block>) tagKey) :
+                    target.type() == ScanTarget.Type.ITEM &&
+                            matches(BuiltInRegistries.BLOCK, blockOf(target.id()), (TagKey<Block>) tagKey);
+            case ENTITY -> target.type() == ScanTarget.Type.ENTITY ?
+                    matches(BuiltInRegistries.ENTITY_TYPE, target.id(), (TagKey<EntityType<?>>) tagKey) :
+                    target.type() == ScanTarget.Type.PLAYER &&
+                            matches(BuiltInRegistries.ENTITY_TYPE, PLAYER, (TagKey<EntityType<?>>) tagKey);
+            case PLAYER -> false;
+        };
+    }
+
+    private <T> boolean matches(Registry<T> registry, @Nullable ResourceLocation thing, @Nullable TagKey<T> tagKey) {
+        if (thing == null) {
             return false;
         }
-        if (!tag) {
-            return id.equals(block);
+        if (tagKey == null) {
+            return id.equals(thing);
         }
-        return BuiltInRegistries.BLOCK.getHolder(ResourceKey.create(Registries.BLOCK, block))
-                .map(holder -> holder.is(TagKey.create(Registries.BLOCK, id))).orElse(false);
-    }
-
-    private boolean matchesEntity(ResourceLocation entity) {
-        if (!tag) {
-            return id.equals(entity);
-        }
-        return BuiltInRegistries.ENTITY_TYPE
-                .getHolder(ResourceKey.create(Registries.ENTITY_TYPE, entity))
-                .map(holder -> holder.is(TagKey.create(Registries.ENTITY_TYPE, id))).orElse(false);
+        return registry.getOptional(thing).map(value -> registry.wrapAsHolder(value).is(tagKey)).orElse(false);
     }
 
     private static @Nullable ResourceLocation blockOf(ResourceLocation itemId) {
