@@ -89,7 +89,7 @@ public final class ScanManager {
         if (MinecraftForge.EVENT_BUS.post(new ScanEvent.Scan(player, target))) {
             return new ScanResult(Outcome.CANCELLED, AspectList.EMPTY);
         }
-        List<Knowledge> waiting = untriggered(player);
+        List<Knowledge> waiting = TriggerManager.waiting(player);
         scans.add(target);
         KnowledgeSavedData.get(player.server).setDirty();
         if (KnowledgeManager.canReceivePackets(player)) {
@@ -99,8 +99,7 @@ public final class ScanManager {
             ResearchPointsManager.add(player, points);
         }
         MinecraftForge.EVENT_BUS.post(new ScanEvent.Scanned(player, target, points));
-        KnowledgeManager.unlockAutomatic(player);
-        boolean study = waiting.stream().anyMatch(knowledge -> KnowledgeManager.isTriggerMet(player, knowledge));
+        boolean study = TriggerManager.unlockAfterChange(player, waiting);
         if ((study || !points.isEmpty()) && KnowledgeManager.canReceivePackets(player)) {
             Map<ResourceLocation, Integer> gained = new LinkedHashMap<>();
             for (AspectStack stack : points) {
@@ -109,18 +108,6 @@ public final class ScanManager {
             NetworkService.sendToPlayer(player, new ScanToastPacket(gained, study));
         }
         return new ScanResult(Outcome.SCANNED, points);
-    }
-
-    private static List<Knowledge> untriggered(ServerPlayer player) {
-        List<Knowledge> waiting = new ArrayList<>();
-        Set<ResourceLocation> unlocked = KnowledgeManager.unlockedIds(player);
-        for (Knowledge knowledge : ResearchData.server().knowledge().values()) {
-            if (knowledge.triggered() && !unlocked.contains(knowledge.id()) &&
-                    !KnowledgeManager.isTriggerMet(player, knowledge)) {
-                waiting.add(knowledge);
-            }
-        }
-        return waiting;
     }
 
     public static AspectList randomPlayerAspects(RandomSource random) {

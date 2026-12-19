@@ -1,8 +1,8 @@
-// 1.20.1	2026-12-19T11:37:58.979275	Registrate Provider for arcana [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
+// 1.20.1	2026-12-19T13:21:08.820065	Registrate Provider for arcana [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
 253a3a4cf1299d449d6f9fd48ae480d57ecab6fc assets/arcana/blockstates/research_table.json
 767b3cb5b3e30ccbebb8ffb27d53db87871382c8 assets/arcana/blockstates/table.json
-12c0e56a397ac072bec5486337137fe46152ee88 assets/arcana/lang/en_ud.json
-b48200e265648280d84955a49a28cf89e154e474 assets/arcana/lang/en_us.json
+83c1be62be75567628495fd8143483aa8a05d391 assets/arcana/lang/en_ud.json
+2e3dd38432e1a739a5725972fc5b0157d28915e9 assets/arcana/lang/en_us.json
 b677448164dc92e6eeb0cbabc7c92c0595b7702b assets/arcana/models/item/arcanum.json
 1bc7b443299c1e05819d1520fd4f25cf1a6b208b assets/arcana/models/item/arcanum_open.json
 34d56202f7f669ec583bbbf0b0e1e7e2780edc78 assets/arcana/models/item/completed_research_note.json

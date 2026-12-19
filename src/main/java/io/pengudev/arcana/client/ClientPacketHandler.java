@@ -1,7 +1,6 @@
 package io.pengudev.arcana.client;
 
 import io.pengudev.arcana.ArcanaMod;
-import io.pengudev.arcana.client.research.ClientAdvancementTriggers;
 import io.pengudev.arcana.client.research.ClientKnowledge;
 import io.pengudev.arcana.client.research.ClientResearchPoints;
 import io.pengudev.arcana.client.research.ClientScans;
@@ -13,7 +12,6 @@ import io.pengudev.arcana.common.aspect.item.ItemAspects;
 import io.pengudev.arcana.common.aspect.item.ItemAspects.Source;
 import io.pengudev.arcana.common.network.NetworkService;
 import io.pengudev.arcana.common.network.NetworkService.NetPacket;
-import io.pengudev.arcana.common.network.packet.AdvancementTriggersPacket;
 import io.pengudev.arcana.common.network.packet.DiscoveredAspectsPacket;
 import io.pengudev.arcana.common.network.packet.KnowledgeDeltaPacket;
 import io.pengudev.arcana.common.network.packet.RequestKnowledgeSyncPacket;
@@ -26,7 +24,10 @@ import io.pengudev.arcana.common.network.packet.SyncItemAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncKnowledgePacket;
 import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket;
 import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket.File;
+import io.pengudev.arcana.common.network.packet.TriggerProgressPacket;
 import io.pengudev.arcana.common.research.ResearchData;
+import io.pengudev.arcana.common.research.trigger.KnowledgeTriggers;
+import io.pengudev.arcana.common.research.trigger.TriggerProgress;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerAspects;
 
 import net.minecraft.resources.ResourceLocation;
@@ -83,7 +84,15 @@ public class ClientPacketHandler {
             }
         });
         on(ScansPacket.class, packet -> ClientScans.apply(packet.targets(), packet.replace()));
-        on(AdvancementTriggersPacket.class, packet -> ClientAdvancementTriggers.set(packet.done()));
+        on(TriggerProgressPacket.class, packet -> {
+            TriggerProgress<?> progress = KnowledgeTriggers.progress(packet.type());
+            if (progress != null) {
+                progress.read(packet.payloadBuf());
+            }
+            if (packet.study()) {
+                StudyToast.show();
+            }
+        });
         on(ScanLackingPacket.class, packet -> ClientScans.setLacking(packet.target()));
         on(ScanToastPacket.class, packet -> {
             KnowledgeGainedToast.show(packet.points());

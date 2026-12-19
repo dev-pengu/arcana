@@ -2,7 +2,6 @@ package io.pengudev.arcana.common.network;
 
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.client.ClientPacketHandler;
-import io.pengudev.arcana.common.network.packet.AdvancementTriggersPacket;
 import io.pengudev.arcana.common.network.packet.CloseArcanumPacket;
 import io.pengudev.arcana.common.network.packet.DiscoveredAspectsPacket;
 import io.pengudev.arcana.common.network.packet.KnowledgeDeltaPacket;
@@ -18,6 +17,7 @@ import io.pengudev.arcana.common.network.packet.SyncEntityAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncItemAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncKnowledgePacket;
 import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket;
+import io.pengudev.arcana.common.network.packet.TriggerProgressPacket;
 import io.pengudev.arcana.common.network.packet.WriteResearchNotePacket;
 
 import net.minecraft.network.FriendlyByteBuf;
@@ -136,8 +136,7 @@ public class NetworkService {
         register(ScansPacket.class, ScansPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(ScanToastPacket.class, ScanToastPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(ScanLackingPacket.class, ScanLackingPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
-        register(AdvancementTriggersPacket.class, AdvancementTriggersPacket::decode,
-                NetworkDirection.PLAY_TO_CLIENT);
+        register(TriggerProgressPacket.class, TriggerProgressPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(RequestKnowledgeSyncPacket.class, RequestKnowledgeSyncPacket::decode,
                 NetworkDirection.PLAY_TO_SERVER);
         register(CloseArcanumPacket.class, CloseArcanumPacket::decode, NetworkDirection.PLAY_TO_SERVER);

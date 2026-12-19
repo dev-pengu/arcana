@@ -2,7 +2,6 @@ package io.pengudev.arcana.common.research.trigger;
 
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.client.ClientAdvancementTitles;
-import io.pengudev.arcana.client.research.ClientAdvancementTriggers;
 import io.pengudev.arcana.research.KnowledgeTrigger;
 
 import net.minecraft.advancements.Advancement;
@@ -33,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>
  * The server tells the client which of these advancements the player has earned (see
- * {@link ClientAdvancementTriggers}), since vanilla doesn't send the client every advancement.
+ * {@link AdvancementProgress}), since vanilla doesn't send the client every advancement.
  *
  * @param advancement the advancement's id
  */
@@ -58,21 +57,16 @@ public record AdvancementTrigger(ResourceLocation advancement) implements Knowle
     @Override
     public boolean isMet(Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
-            return isDone(serverPlayer, advancement);
+            return AdvancementProgress.isDone(serverPlayer, advancement);
         }
-        return player.level().isClientSide && player.isLocalPlayer() && ClientAdvancementTriggers.isDone(advancement);
-    }
-
-    public static boolean isDone(ServerPlayer player, ResourceLocation id) {
-        Advancement found = player.server.getAdvancements().getAdvancement(id);
-        return found != null && player.getAdvancements().getOrStartProgress(found).isDone();
+        return player.level().isClientSide && player.isLocalPlayer() && AdvancementProgress.INSTANCE.isDoneOnClient(advancement);
     }
 
     @Override
     public @Nullable Component description() {
         Advancement found = find();
         DisplayInfo display = found != null ? found.getDisplay() : null;
-        if (display == null || (display.isHidden() && !ClientAdvancementTriggers.isDone(advancement))) {
+        if (display == null || (display.isHidden() && !AdvancementProgress.INSTANCE.isDoneOnClient(advancement))) {
             return null;
         }
         return TriggerText.ADVANCEMENT.get(display.getTitle());

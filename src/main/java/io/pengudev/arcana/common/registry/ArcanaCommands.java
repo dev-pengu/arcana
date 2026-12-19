@@ -227,7 +227,8 @@ public class ArcanaCommands {
                                         .executes(ArcanaCommands::resetScans)))
                         .then(Commands.literal("list")
                                 .then(Commands.argument("target", EntityArgument.player())
-                                        .executes(ArcanaCommands::listScans)))));
+                                        .executes(ArcanaCommands::listScans))))
+                .then(TriggerCommands.build(buildContext)));
     }
 
     /**

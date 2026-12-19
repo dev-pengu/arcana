@@ -1,0 +1,11 @@
+{
+  "complexity": 1,
+  "prerequisites": [
+    "arcana:aspect_theory"
+  ],
+  "trigger": {
+    "type": "arcana:craft",
+    "item": "#minecraft:planks"
+  },
+  "unlock": "automatic"
+}

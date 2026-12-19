@@ -6,18 +6,28 @@ import io.pengudev.arcana.common.research.ResearchData;
 import io.pengudev.arcana.common.research.trigger.AdvancementTrigger;
 import io.pengudev.arcana.common.research.trigger.AllOfTrigger;
 import io.pengudev.arcana.common.research.trigger.AnyOfTrigger;
+import io.pengudev.arcana.common.research.trigger.CraftProgress;
+import io.pengudev.arcana.common.research.trigger.CraftTrigger;
 import io.pengudev.arcana.common.research.trigger.KnowledgeTriggers;
+import io.pengudev.arcana.common.research.trigger.PlayerCrafts;
 import io.pengudev.arcana.common.research.trigger.ScanTrigger;
 import io.pengudev.arcana.module.KnowledgeAPI;
+import io.pengudev.arcana.server.research.KnowledgeSavedData;
 
 import net.minecraft.advancements.Advancement;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.util.FakePlayerFactory;
+import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -183,6 +193,68 @@ public class TriggerGameTests {
         check(helper, !knowledge().hasUnlocked(earnedFirst, heat), "waits for its prerequisite");
         knowledge().forceUnlock(earnedFirst, knowledge("aspect_theory"));
         check(helper, knowledge().hasUnlocked(earnedFirst, heat), "unlocked with its prerequisite");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void craftTriggersMatch(GameTestHelper helper) {
+        check(helper, CraftTrigger.item(Items.CRAFTING_TABLE).matches(new ResourceLocation("crafting_table")),
+                "the item itself");
+        check(helper, !CraftTrigger.item(Items.CRAFTING_TABLE).matches(new ResourceLocation("chest")),
+                "another item");
+        check(helper, CraftTrigger.tag(new ResourceLocation("planks")).matches(new ResourceLocation("oak_planks")),
+                "an item in the tag");
+        checkEquals(helper, CraftTrigger.tag(new ResourceLocation("planks")),
+                roundTrip(CraftTrigger.tag(new ResourceLocation("planks"))), "a tag craft trigger");
+
+        checkKey(helper, CraftTrigger.item(Items.CRAFTING_TABLE).description(), "arcana.trigger.craft", "an item");
+        checkKey(helper, CraftTrigger.tag(new ResourceLocation("planks")).description(), "arcana.trigger.craft_tag",
+                "a tag");
+        check(helper, CraftTrigger.tag(Constants.resource("empty_tag")).description() == null,
+                "no description for an empty tag");
+        helper.succeed();
+    }
+
+    /** {@code arcana:worked_wood} is automatic knowledge needing aspect theory and crafted planks of any kind. */
+    @GameTest(template = "empty")
+    public static void craftingRecordsAndUnlocks(GameTestHelper helper) {
+        Knowledge wood = knowledge("worked_wood");
+        ServerPlayer player = player(helper);
+        knowledge().forceUnlock(player, knowledge("aspect_theory"));
+        check(helper, !knowledge().hasUnlocked(player, wood), "waits for its trigger");
+
+        MinecraftForge.EVENT_BUS.post(new PlayerEvent.ItemCraftedEvent(player, new ItemStack(Items.BIRCH_PLANKS),
+                new SimpleContainer(9)));
+        check(helper, CraftProgress.INSTANCE.crafted(player).contains(new ResourceLocation("birch_planks")),
+                "the craft is recorded");
+        check(helper, knowledge().hasUnlocked(player, wood), "unlocked by crafting planks");
+        check(helper, !CraftProgress.INSTANCE.record(player, new ResourceLocation("birch_planks")), "recorded only once");
+
+        ServerPlayer machine = FakePlayerFactory.get(helper.getLevel(),
+                new GameProfile(UUID.randomUUID(), "arcana_machine"));
+        MinecraftForge.EVENT_BUS.post(new PlayerEvent.ItemCraftedEvent(machine, new ItemStack(Items.OAK_PLANKS),
+                new SimpleContainer(9)));
+        check(helper, CraftProgress.INSTANCE.crafted(machine).isEmpty(), "fake players' crafts don't count");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void craftsSaveAndLoad(GameTestHelper helper) {
+        PlayerCrafts crafts = new PlayerCrafts();
+        crafts.add(new ResourceLocation("crafting_table"));
+        crafts.add(new ResourceLocation("othermod", "gone"));
+        CompoundTag tag = new CompoundTag();
+        crafts.save(tag);
+        PlayerCrafts loaded = new PlayerCrafts();
+        loaded.load(tag);
+        checkEquals(helper, crafts.all(), loaded.all(), "crafts after saving and loading");
+
+        ServerPlayer player = player(helper);
+        CraftProgress.INSTANCE.record(player, new ResourceLocation("crafting_table"));
+        CompoundTag saved = KnowledgeSavedData.get(player.server).save(new CompoundTag());
+        CompoundTag triggers = saved.getCompound("players").getCompound(player.getUUID().toString())
+                .getCompound("triggers");
+        check(helper, triggers.contains(CraftTrigger.TYPE.toString()), "crafts are saved under the player's triggers");
         helper.succeed();
     }
 }

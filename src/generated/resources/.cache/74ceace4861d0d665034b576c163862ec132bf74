@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-19T11:37:58.980084	Research: arcana
+// 1.20.1	2026-12-19T13:11:44.611479	Research: arcana
 5f8058d5ed09ef5c94a972755c903525adce7edb data/arcana/arcana/knowledge/arcane_crafting.json
 a1b3f37e7d9d50a71e88af6c1ffbca1280144391 data/arcana/arcana/knowledge/aspect_theory.json
 2bb7906fdc16694dfa440307053dfc128ed63638 data/arcana/arcana/knowledge/elemental_attunement.json
@@ -6,6 +6,7 @@ a1b3f37e7d9d50a71e88af6c1ffbca1280144391 data/arcana/arcana/knowledge/aspect_the
 e975b64bfd0b76782257da7f5e9b421b2d9e325e data/arcana/arcana/knowledge/nether_heat.json
 925e7160351b3d54a86b60e3b20bbae4efbe2d17 data/arcana/arcana/knowledge/primal_aspects.json
 0023b955e320efe44cfdda843a76db38f2684ae3 data/arcana/arcana/knowledge/strange_ores.json
+156cb6f181b95b777b77c7ceacee5b9868fd842a data/arcana/arcana/knowledge/worked_wood.json
 0db4ea7025d404186aa2c2f4f623ebc414bd5170 data/arcana/arcana/research_entries/arcane_crafting.json
 f7ce4947800ce1cf26853ed16a8d50c7c6e0a3d5 data/arcana/arcana/research_entries/aspect_theory.json
 9f837ed5f52348c345fb9186b7693cffbd53af56 data/arcana/arcana/research_entries/elemental_attunement.json
@@ -14,4 +15,5 @@ eb397434cebb5f7634c85120bee1e974155d86f6 data/arcana/arcana/research_entries/int
 884c7610d4cd3a74f94ab87918db91fd11fb7179 data/arcana/arcana/research_entries/nether_heat.json
 d14eb1d352a42481c1ffb39ed39e0107888fccd2 data/arcana/arcana/research_entries/primal_aspects.json
 d7a859b5f1f2aa7c1afea5a8ace3d1bc274ff10e data/arcana/arcana/research_entries/strange_ores.json
+cf20e71aa32a6a81ac6392b0d398d40a8e894a69 data/arcana/arcana/research_entries/worked_wood.json
 16740292fdf8dfca7b9c68c7b16c05f0bd698f89 data/arcana/arcana/research_tabs/basics.json

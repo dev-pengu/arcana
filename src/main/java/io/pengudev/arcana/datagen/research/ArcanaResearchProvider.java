@@ -3,6 +3,7 @@ package io.pengudev.arcana.datagen.research;
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.common.research.trigger.AdvancementTrigger;
 import io.pengudev.arcana.common.research.trigger.AnyOfTrigger;
+import io.pengudev.arcana.common.research.trigger.CraftTrigger;
 import io.pengudev.arcana.common.research.trigger.ScanTrigger;
 import io.pengudev.arcana.research.Knowledge;
 
@@ -63,6 +64,11 @@ public class ArcanaResearchProvider extends ResearchProvider {
                 .trigger(AnyOfTrigger.of(
                         new AdvancementTrigger(new ResourceLocation("story/enter_the_nether")),
                         ScanTrigger.item(Items.BLAZE_ROD)))
+                .build();
+        ResourceLocation workedWood = knowledge("worked_wood")
+                .prerequisites(aspectTheory)
+                .unlock(Knowledge.UnlockMethod.AUTOMATIC)
+                .trigger(CraftTrigger.tag(new ResourceLocation("planks")))
                 .build();
 
         // Basics tab
@@ -156,6 +162,15 @@ public class ArcanaResearchProvider extends ResearchProvider {
                 .name(Component.literal("Glowing Dust"))
                 .description(Component.literal("Learned the moment you study it."))
                 .page(textPage("Glowing Dust", "Some things need only be looked at to be understood."))
+                .build();
+        entry("worked_wood", basics)
+                .knowledge(workedWood)
+                .parents(aspectTheoryEntry)
+                .at(4, 0)
+                .icon(Items.OAK_PLANKS)
+                .name(Component.literal("Worked Wood"))
+                .description(Component.literal("Learned by making something with your own hands."))
+                .page(textPage("Worked Wood", "A log split into planks is still a tree, but tamed."))
                 .build();
         entry("nether_heat", basics)
                 .knowledge(netherHeat)

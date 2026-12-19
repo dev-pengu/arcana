@@ -76,6 +76,20 @@ public enum CommandText implements LocalizationText {
     SCANS_LIST("%s has scanned %s things: %s"),
     /** Argument: the player. */
     SCANS_LIST_NONE("%s hasn't scanned anything"),
+    /** Arguments: the player, the item. */
+    CRAFTS_CRAFTED("%s crafted %s"),
+    /** Arguments: the player, the item. */
+    CRAFTS_ALREADY_CRAFTED("%s has already crafted %s"),
+    /** Arguments: the player, the item. */
+    CRAFTS_FORGOTTEN("%s forgot crafting %s"),
+    /** Arguments: the player, the item. */
+    CRAFTS_NOT_CRAFTED("%s hasn't crafted %s"),
+    /** Arguments: the number forgotten, the player. */
+    TRIGGERS_RESET("Forgot %s things %s had done toward knowledge triggers"),
+    /** Arguments: the player, the trigger type, what they have done. */
+    TRIGGERS_LIST("%s's %s progress: %s"),
+    /** Arguments: the player, the trigger type. */
+    TRIGGERS_LIST_NONE("%s has no %s progress"),
     /** Arguments: the player, the aspect. */
     ASPECTS_DISCOVERED("%s discovered %s"),
     /** Arguments: the player, the aspect. */

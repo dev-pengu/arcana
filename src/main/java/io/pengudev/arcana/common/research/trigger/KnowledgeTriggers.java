@@ -14,29 +14,52 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 
 /**
- * Arcana's knowledge trigger types: {@code arcana:scan}, {@code arcana:advancement}, and
- * {@code arcana:all_of} and {@code arcana:any_of} to combine others. Also reads a trigger of any
- * registered type.
+ * Arcana's knowledge trigger types: {@code arcana:scan}, {@code arcana:advancement},
+ * {@code arcana:craft}, and {@code arcana:all_of} and {@code arcana:any_of} to combine others. A type
+ * whose player progress Arcana keeps registers its {@link TriggerProgress} here too. Also reads a
+ * trigger of any registered type.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class KnowledgeTriggers {
 
+    private static final Map<ResourceLocation, TriggerProgress<?>> PROGRESS = new LinkedHashMap<>();
+
     public static final KnowledgeTrigger.Reader SCAN = ArcanaRegistries.TRIGGER_TYPES.register(ScanTrigger.TYPE,
             ScanTrigger::read);
-    public static final KnowledgeTrigger.Reader ADVANCEMENT = ArcanaRegistries.TRIGGER_TYPES
-            .register(AdvancementTrigger.TYPE, AdvancementTrigger::read);
+    public static final KnowledgeTrigger.Reader ADVANCEMENT = register(AdvancementTrigger::read,
+            AdvancementProgress.INSTANCE);
+    public static final KnowledgeTrigger.Reader CRAFT = register(CraftTrigger::read, CraftProgress.INSTANCE);
     public static final KnowledgeTrigger.Reader ALL_OF = ArcanaRegistries.TRIGGER_TYPES.register(AllOfTrigger.TYPE,
             AllOfTrigger::read);
     public static final KnowledgeTrigger.Reader ANY_OF = ArcanaRegistries.TRIGGER_TYPES.register(AnyOfTrigger.TYPE,
             AnyOfTrigger::read);
 
     public static void init() {}
+
+    private static KnowledgeTrigger.Reader register(KnowledgeTrigger.Reader reader, TriggerProgress<?> progress) {
+        PROGRESS.put(progress.type(), progress);
+        return ArcanaRegistries.TRIGGER_TYPES.register(progress.type(), reader);
+    }
+
+    /** The progress of every trigger type that has any, in the order registered. */
+    public static Collection<TriggerProgress<?>> progress() {
+        return Collections.unmodifiableCollection(PROGRESS.values());
+    }
+
+    /** The progress of a trigger type, or null if it has none. */
+    public static @Nullable TriggerProgress<?> progress(ResourceLocation type) {
+        return PROGRESS.get(type);
+    }
 
     /** The advancements named by the knowledge's {@link AdvancementTrigger}s, including inside other triggers. */
     public static Set<ResourceLocation> advancements(Collection<Knowledge> knowledge) {
