@@ -1,6 +1,10 @@
 package io.pengudev.arcana.client;
 
 import io.pengudev.arcana.ArcanaMod;
+import io.pengudev.arcana.client.research.ClientAdvancementTriggers;
+import io.pengudev.arcana.client.research.ClientKnowledge;
+import io.pengudev.arcana.client.research.ClientResearchPoints;
+import io.pengudev.arcana.client.research.ClientScans;
 import io.pengudev.arcana.client.toast.AspectDiscoveredToast;
 import io.pengudev.arcana.client.toast.KnowledgeGainedToast;
 import io.pengudev.arcana.client.toast.StudyToast;
@@ -9,6 +13,7 @@ import io.pengudev.arcana.common.aspect.item.ItemAspects;
 import io.pengudev.arcana.common.aspect.item.ItemAspects.Source;
 import io.pengudev.arcana.common.network.NetworkService;
 import io.pengudev.arcana.common.network.NetworkService.NetPacket;
+import io.pengudev.arcana.common.network.packet.AdvancementTriggersPacket;
 import io.pengudev.arcana.common.network.packet.DiscoveredAspectsPacket;
 import io.pengudev.arcana.common.network.packet.KnowledgeDeltaPacket;
 import io.pengudev.arcana.common.network.packet.RequestKnowledgeSyncPacket;
@@ -78,6 +83,7 @@ public class ClientPacketHandler {
             }
         });
         on(ScansPacket.class, packet -> ClientScans.apply(packet.targets(), packet.replace()));
+        on(AdvancementTriggersPacket.class, packet -> ClientAdvancementTriggers.set(packet.done()));
         on(ScanLackingPacket.class, packet -> ClientScans.setLacking(packet.target()));
         on(ScanToastPacket.class, packet -> {
             KnowledgeGainedToast.show(packet.points());

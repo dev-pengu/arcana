@@ -1,4 +1,4 @@
-package io.pengudev.arcana.client;
+package io.pengudev.arcana.client.research;
 
 import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.aspect.AspectList;

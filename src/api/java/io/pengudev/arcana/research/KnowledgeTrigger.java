@@ -7,6 +7,8 @@ import net.minecraft.world.entity.player.Player;
 import com.google.gson.JsonObject;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+
 /**
  * Something a player has to do in the world before they can unlock a piece of
  * {@link Knowledge}, such as scanning a particular item. Read from the {@code "trigger"} object of a
@@ -45,6 +47,15 @@ public interface KnowledgeTrigger {
      */
     default @Nullable Component description() {
         return null;
+    }
+
+    /**
+     * Returns the triggers the arcanum lists for this one, each on its own line with a tick once it
+     * is met: just this trigger, unless it is made of several that must all be met, such as
+     * {@code arcana:all_of}.
+     */
+    default List<KnowledgeTrigger> parts() {
+        return List.of(this);
     }
 
     /**

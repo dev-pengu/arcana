@@ -1,0 +1,20 @@
+{
+  "complexity": 1,
+  "prerequisites": [
+    "arcana:aspect_theory"
+  ],
+  "trigger": {
+    "type": "arcana:any_of",
+    "triggers": [
+      {
+        "type": "arcana:advancement",
+        "advancement": "minecraft:story/enter_the_nether"
+      },
+      {
+        "type": "arcana:scan",
+        "item": "minecraft:blaze_rod"
+      }
+    ]
+  },
+  "unlock": "automatic"
+}

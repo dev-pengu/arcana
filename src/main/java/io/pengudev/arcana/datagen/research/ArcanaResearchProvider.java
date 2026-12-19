@@ -1,6 +1,8 @@
 package io.pengudev.arcana.datagen.research;
 
 import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.common.research.trigger.AdvancementTrigger;
+import io.pengudev.arcana.common.research.trigger.AnyOfTrigger;
 import io.pengudev.arcana.common.research.trigger.ScanTrigger;
 import io.pengudev.arcana.research.Knowledge;
 
@@ -54,6 +56,13 @@ public class ArcanaResearchProvider extends ResearchProvider {
                 .prerequisites(aspectTheory)
                 .unlock(Knowledge.UnlockMethod.AUTOMATIC)
                 .trigger(ScanTrigger.item(Items.GLOWSTONE_DUST))
+                .build();
+        ResourceLocation netherHeat = knowledge("nether_heat")
+                .prerequisites(aspectTheory)
+                .unlock(Knowledge.UnlockMethod.AUTOMATIC)
+                .trigger(AnyOfTrigger.of(
+                        new AdvancementTrigger(new ResourceLocation("story/enter_the_nether")),
+                        ScanTrigger.item(Items.BLAZE_ROD)))
                 .build();
 
         // Basics tab
@@ -147,6 +156,15 @@ public class ArcanaResearchProvider extends ResearchProvider {
                 .name(Component.literal("Glowing Dust"))
                 .description(Component.literal("Learned the moment you study it."))
                 .page(textPage("Glowing Dust", "Some things need only be looked at to be understood."))
+                .build();
+        entry("nether_heat", basics)
+                .knowledge(netherHeat)
+                .parents(aspectTheoryEntry)
+                .at(2, 2)
+                .icon(Items.BLAZE_ROD)
+                .name(Component.literal("Nether Heat"))
+                .description(Component.literal("Learned by going there, or by studying what lives there."))
+                .page(textPage("Nether Heat", "Fire runs deeper below than it ever does above."))
                 .build();
     }
 }

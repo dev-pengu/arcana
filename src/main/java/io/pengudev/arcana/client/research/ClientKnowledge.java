@@ -1,4 +1,4 @@
-package io.pengudev.arcana.client;
+package io.pengudev.arcana.client.research;
 
 import io.pengudev.arcana.common.network.packet.KnowledgeDeltaPacket.Action;
 import io.pengudev.arcana.common.network.packet.KnowledgeDeltaPacket.Delta;

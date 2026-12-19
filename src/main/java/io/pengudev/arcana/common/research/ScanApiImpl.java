@@ -1,7 +1,7 @@
 package io.pengudev.arcana.common.research;
 
 import io.pengudev.arcana.aspect.AspectList;
-import io.pengudev.arcana.client.ClientScans;
+import io.pengudev.arcana.client.research.ClientScans;
 import io.pengudev.arcana.module.ScanAPI;
 import io.pengudev.arcana.research.ScanTarget;
 import io.pengudev.arcana.server.research.ScanManager;

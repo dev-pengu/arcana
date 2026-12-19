@@ -4,7 +4,7 @@ import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.PrimalAspect;
-import io.pengudev.arcana.client.ClientResearchPoints;
+import io.pengudev.arcana.client.research.ClientResearchPoints;
 import io.pengudev.arcana.module.ResearchPointsAPI;
 import io.pengudev.arcana.server.research.ResearchPointsManager;
 

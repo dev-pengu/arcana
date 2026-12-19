@@ -7,6 +7,7 @@ import io.pengudev.arcana.common.item.ScribingText;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaRegistries;
 import io.pengudev.arcana.common.registry.CommandText;
+import io.pengudev.arcana.common.research.trigger.TriggerText;
 import io.pengudev.arcana.integration.jade.JadeConfig;
 import io.pengudev.arcana.integration.recipeviewer.AspectSource;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerText;
@@ -40,6 +41,9 @@ public class LangHandler {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
         for (ScannerText text : ScannerText.values()) {
+            provider.add(text.getTranslationKey(), text.getEnglishText());
+        }
+        for (TriggerText text : TriggerText.values()) {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
         for (ArcanumGuiText text : ArcanumGuiText.values()) {

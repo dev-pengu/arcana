@@ -478,10 +478,11 @@ public class ArcanumScreen extends Screen implements ArcanumView {
         KnowledgeTrigger trigger = needed != null ? needed.trigger() : null;
         if (trigger != null && !research().isUnlocked(player(), entry)) {
             lines.add(Either.left(ArcanumGuiText.DISCOVER.text().withStyle(ChatFormatting.GRAY)));
-            Component hint = trigger.description();
-            lines.add(Either.right(new PrerequisiteTooltip(
-                    hint != null ? hint : ArcanumGuiText.DISCOVER_UNKNOWN.text(),
-                    knowledge().isTriggerMet(player(), needed))));
+            for (KnowledgeTrigger part : trigger.parts()) {
+                Component hint = part.description();
+                lines.add(Either.right(new PrerequisiteTooltip(
+                        hint != null ? hint : ArcanumGuiText.DISCOVER_UNKNOWN.text(), part.isMet(player()))));
+            }
         }
         if (needed != null && needed.unlockMethod() == Knowledge.UnlockMethod.PURCHASE &&
                 !research().isUnlocked(player(), entry) && !needed.aspects().isEmpty()) {

@@ -3,6 +3,7 @@ package io.pengudev.arcana.client;
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.client.animation.ArcanumAnimations;
 
+import io.pengudev.arcana.client.research.InventoryScanner;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraftforge.api.distmarker.Dist;

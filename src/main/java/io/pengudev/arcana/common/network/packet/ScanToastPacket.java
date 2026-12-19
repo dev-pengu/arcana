@@ -10,10 +10,11 @@ import java.util.Map;
 
 /**
  * Tells a player what a scan gave them, for the toasts: the research points they gained, and
- * whether it met a knowledge trigger, so there is something new to study in the arcanum.
+ * whether it met a knowledge trigger, so there is something new to study in the arcanum. Also sent,
+ * with no points, when earning an advancement meets a knowledge trigger.
  *
  * @param points the points gained, by aspect id
- * @param study  whether the scan met a knowledge trigger
+ * @param study  whether the scan or advancement met a knowledge trigger
  */
 public record ScanToastPacket(Map<ResourceLocation, Integer> points, boolean study) implements NetPacket {
 

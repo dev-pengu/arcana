@@ -3,7 +3,7 @@ package io.pengudev.arcana.client.gui;
 import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.AspectStack;
-import io.pengudev.arcana.client.ClientScans;
+import io.pengudev.arcana.client.research.ClientScans;
 import io.pengudev.arcana.common.item.ScanTargeting;
 import io.pengudev.arcana.common.item.ScannerItem;
 import io.pengudev.arcana.common.item.ScannerText;

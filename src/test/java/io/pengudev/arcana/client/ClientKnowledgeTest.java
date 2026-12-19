@@ -1,6 +1,7 @@
 package io.pengudev.arcana.client;
 
-import io.pengudev.arcana.client.ClientKnowledge.DeltaResult;
+import io.pengudev.arcana.client.research.ClientKnowledge;
+import io.pengudev.arcana.client.research.ClientKnowledge.DeltaResult;
 import io.pengudev.arcana.common.network.packet.KnowledgeDeltaPacket.Action;
 import io.pengudev.arcana.common.network.packet.KnowledgeDeltaPacket.Delta;
 import io.pengudev.arcana.common.research.KnowledgeChecksum;

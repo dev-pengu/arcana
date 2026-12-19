@@ -1,6 +1,6 @@
 package io.pengudev.arcana.common.research;
 
-import io.pengudev.arcana.client.ClientKnowledge;
+import io.pengudev.arcana.client.research.ClientKnowledge;
 import io.pengudev.arcana.module.KnowledgeAPI;
 import io.pengudev.arcana.research.Knowledge;
 import io.pengudev.arcana.research.KnowledgeTrigger;

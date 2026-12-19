@@ -4,7 +4,7 @@ import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectTextures;
 import io.pengudev.arcana.aspect.PrimalAspect;
-import io.pengudev.arcana.client.ClientResearchPoints;
+import io.pengudev.arcana.client.research.ClientResearchPoints;
 import io.pengudev.arcana.common.item.ScribingText;
 
 import net.minecraft.network.chat.Component;
