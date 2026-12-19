@@ -4,7 +4,6 @@ import io.pengudev.arcana.ArcanaMod;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.common.aspect.AspectFiles;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -22,6 +21,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 /**
  * The aspects of each kind of entity, read on the server from the {@code arcana/entity_aspects}

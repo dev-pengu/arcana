@@ -104,7 +104,8 @@ public record ScanTarget(Type type, ResourceLocation id) {
 
     /** The target for one particular player. */
     public static ScanTarget ofPlayer(UUID player) {
-        return new ScanTarget(Type.PLAYER, ResourceLocation.fromNamespaceAndPath(ResourceLocation.DEFAULT_NAMESPACE, player.toString()));
+        return new ScanTarget(Type.PLAYER,
+                ResourceLocation.fromNamespaceAndPath(ResourceLocation.DEFAULT_NAMESPACE, player.toString()));
     }
 
     /**

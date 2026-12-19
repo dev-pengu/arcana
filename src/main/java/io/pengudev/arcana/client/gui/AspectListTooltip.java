@@ -1,19 +1,16 @@
 package io.pengudev.arcana.client.gui;
 
-import io.pengudev.arcana.Constants;
-import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.AspectStack;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 
 /**
  * A tooltip part showing aspects: each one's icon with its count in the corner, as items show
- * theirs, in rows of {@link #PER_ROW}.
+ * theirs, in rows of {@link #PER_ROW}. Aspects the player hasn't discovered show as unknown.
  *
  * @param aspects the aspects to show
  */
@@ -47,7 +44,8 @@ public record AspectListTooltip(AspectList aspects) implements TooltipComponent 
             for (AspectStack stack : tooltip.aspects()) {
                 int iconX = x + i % PER_ROW * STEP;
                 int iconY = y + i / PER_ROW * STEP + 1;
-                graphics.blit(icon(stack.getAspect()), iconX, iconY, 0, 0, ICON_SIZE, ICON_SIZE, ICON_SIZE,
+                graphics.blit(AspectDisplay.icon(stack.getAspect()), iconX, iconY, 0, 0, ICON_SIZE, ICON_SIZE,
+                        ICON_SIZE,
                         ICON_SIZE);
                 String count = String.valueOf((int) stack.getAmount());
                 graphics.pose().pushPose();
@@ -57,12 +55,6 @@ public record AspectListTooltip(AspectList aspects) implements TooltipComponent 
                 graphics.pose().popPose();
                 i++;
             }
-        }
-
-        private static ResourceLocation icon(Aspect aspect) {
-            ResourceLocation id = aspect.id();
-            return Constants.resource(id == null ? "arcana" : id.getNamespace(),
-                    "textures/aspect/" + (id == null ? "empty" : id.getPath()) + ".png");
         }
     }
 }

@@ -1,7 +1,10 @@
 package io.pengudev.arcana.common.registry;
 
 import io.pengudev.arcana.common.item.ArcanumItem;
+import io.pengudev.arcana.common.item.CompletedResearchNoteItem;
+import io.pengudev.arcana.common.item.ResearchNoteItem;
 import io.pengudev.arcana.common.item.ScannerItem;
+import io.pengudev.arcana.common.item.ScribingToolsItem;
 
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraftforge.client.model.generators.ItemModelBuilder;
@@ -52,6 +55,23 @@ public class ArcanaItems {
                         .end();
             })
             .lang("Scanner")
+            .register();
+
+    public static final ItemEntry<ScribingToolsItem> SCRIBING_TOOLS = REGISTRATE
+            .item("scribing_tools", ScribingToolsItem::new)
+            .model((ctx, prov) -> prov.handheld(ctx, prov.modLoc("item/ink")))
+            .lang("Scribing Tools")
+            .register();
+
+    public static final ItemEntry<ResearchNoteItem> RESEARCH_NOTE = REGISTRATE
+            .item("research_note", ResearchNoteItem::new)
+            .lang("Research Note")
+            .register();
+
+    public static final ItemEntry<CompletedResearchNoteItem> COMPLETED_RESEARCH_NOTE = REGISTRATE
+            .item("completed_research_note", CompletedResearchNoteItem::new)
+            .model((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/research_note_complete")))
+            .lang("Completed Research Note")
             .register();
 
     public static void init() {}

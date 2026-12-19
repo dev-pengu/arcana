@@ -1,13 +1,13 @@
 package io.pengudev.arcana.client.gui.arcanum;
 
 import io.pengudev.arcana.aspect.Aspect;
+import io.pengudev.arcana.client.gui.AspectDisplay;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 
 import org.joml.Matrix4f;
@@ -15,7 +15,7 @@ import org.joml.Matrix4f;
 /**
  * A tooltip line for one aspect of a locked entry's research point cost: a tick if the player has
  * enough points or a cross if not, the aspect's icon, then how many it costs and how many the
- * player has.
+ * player has. An aspect the player hasn't discovered shows as unknown.
  */
 public record CostTooltip(Aspect aspect, int cost, int have) implements TooltipComponent {
 
@@ -29,13 +29,7 @@ public record CostTooltip(Aspect aspect, int cost, int have) implements TooltipC
     }
 
     private Component text() {
-        return ArcanumGuiText.COST.text(aspect.getDescription(), cost, have);
-    }
-
-    private static ResourceLocation texture(Aspect aspect) {
-        ResourceLocation id = aspect.id();
-        return new ResourceLocation(id == null ? "arcana" : id.getNamespace(),
-                "textures/aspect/" + (id == null ? "empty" : id.getPath()) + ".png");
+        return ArcanumGuiText.COST.text(AspectDisplay.name(aspect), cost, have);
     }
 
     /** Draws a {@link CostTooltip}; registered for it in the client setup. */
@@ -60,7 +54,8 @@ public record CostTooltip(Aspect aspect, int cost, int have) implements TooltipC
         @Override
         public void renderImage(Font font, int x, int y, GuiGraphics graphics) {
             graphics.blit(ArcanumTextures.BOOK, x, y, tooltip.met() ? 0 : ICON_WIDTH, 247, ICON_WIDTH, ICON_HEIGHT);
-            graphics.blit(texture(tooltip.aspect()), x + ICON_WIDTH + GAP, y, ASPECT_SIZE, ASPECT_SIZE, 0, 0, 16, 16,
+            graphics.blit(AspectDisplay.icon(tooltip.aspect()), x + ICON_WIDTH + GAP, y, ASPECT_SIZE, ASPECT_SIZE, 0, 0,
+                    16, 16,
                     16, 16);
         }
     }

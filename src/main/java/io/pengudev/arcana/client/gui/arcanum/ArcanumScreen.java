@@ -4,7 +4,9 @@ import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.common.network.NetworkService;
 import io.pengudev.arcana.common.network.packet.PurchaseKnowledgePacket;
+import io.pengudev.arcana.common.network.packet.WriteResearchNotePacket;
 import io.pengudev.arcana.common.registry.ArcanaItems;
+import io.pengudev.arcana.common.research.ResearchNotes;
 import io.pengudev.arcana.module.KnowledgeAPI;
 import io.pengudev.arcana.module.ResearchAPI;
 import io.pengudev.arcana.module.ResearchPointsAPI;
@@ -15,6 +17,7 @@ import io.pengudev.arcana.research.arcanum.Tab;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -82,6 +85,8 @@ public class ArcanumScreen extends Screen implements ArcanumView {
     private static final int LINE_UNLOCKED = 0xFFD8C08A;
     private static final int LINE_LOCKED = 0xFF5C4B3E;
     private static final float LOCKED_SHADE = 0.55F;
+    private static final double RESEARCHABLE_ENTRY_PULSE_HZ = 0.75;
+    private static final float RESEARCHABLE_ENTRY_PULSE_GROWTH = 0.08F;
 
     private static @Nullable ResourceLocation lastTab;
     private static final Map<ResourceLocation, float[]> PANS = new HashMap<>();
@@ -402,7 +407,18 @@ public class ArcanumScreen extends Screen implements ArcanumView {
                 continue;
             }
             boolean unlocked = research().isUnlocked(player(), entry);
-            if (!unlocked) {
+            boolean pulsing = !unlocked && ResearchNotes.check(player(), entry.knowledge()).wanted();
+            graphics.pose().pushPose();
+            if (pulsing) {
+                float wave = (float) (0.5 +
+                        0.5 * Math.sin(Util.getMillis() / 1000.0 * Math.PI * 2 * RESEARCHABLE_ENTRY_PULSE_HZ));
+                float shade = LOCKED_SHADE + (1.0F - LOCKED_SHADE) * wave;
+                float scale = 1.0F + RESEARCHABLE_ENTRY_PULSE_GROWTH * wave;
+                graphics.pose().translate(x, y, 0);
+                graphics.pose().scale(scale, scale, 1.0F);
+                graphics.pose().translate(-x, -y, 0);
+                graphics.setColor(shade, shade, shade, 1.0F);
+            } else if (!unlocked) {
                 graphics.setColor(LOCKED_SHADE, LOCKED_SHADE, LOCKED_SHADE, 1.0F);
             }
             EntryFrame.of(entry).draw(graphics, x, y);
@@ -414,6 +430,7 @@ public class ArcanumScreen extends Screen implements ArcanumView {
                 graphics.blit(ArcanumTextures.LOCKED_ENTRY, x - 8, y - 8, 0, 0, 16, 16, 16, 16);
                 graphics.pose().popPose();
             }
+            graphics.pose().popPose();
         }
     }
 
@@ -473,6 +490,19 @@ public class ArcanumScreen extends Screen implements ArcanumView {
                 lines.add(Either.right(new CostTooltip(stack.getAspect(), (int) stack.getAmount(),
                         points().getPoints(player(), stack.getAspect()))));
             }
+        }
+        ResearchNotes.Check note = ResearchNotes.check(player(), needed);
+        if (needed != null && note.wanted()) {
+            lines.add(Either.left(ArcanumGuiText.NOTE_NEEDS.text().withStyle(ChatFormatting.GRAY)));
+            lines.add(Either.right(new PrerequisiteTooltip(ArcanumGuiText.NOTE_PAPER.text(),
+                    note != ResearchNotes.Check.NO_PAPER)));
+            lines.add(Either.right(new PrerequisiteTooltip(
+                    ArcanumGuiText.NOTE_INK.text(ResearchNotes.inkCost(needed)), note == ResearchNotes.Check.OK)));
+            if (note == ResearchNotes.Check.OK) {
+                lines.add(Either.left(ArcanumGuiText.CLICK_TO_WRITE_NOTE.text().withStyle(ChatFormatting.GOLD)));
+            }
+        } else if (note == ResearchNotes.Check.HAS_NOTE) {
+            lines.add(Either.left(ArcanumGuiText.HAS_NOTE.text().withStyle(ChatFormatting.DARK_AQUA)));
         }
         if (needed != null && needed.unlockMethod() == Knowledge.UnlockMethod.PURCHASE &&
                 knowledge().canUnlock(player(), needed)) {
@@ -555,7 +585,11 @@ public class ArcanumScreen extends Screen implements ArcanumView {
                     openEntry(clicked);
                 } else if (clicked != null && canPurchase(clicked)) {
                     purchase(clicked);
-                }
+                } else if (clicked != null &&
+                        ResearchNotes.check(player(), clicked.knowledge()) == ResearchNotes.Check.OK) {
+                            NetworkService.sendToServer(
+                                    new WriteResearchNotePacket(Objects.requireNonNull(clicked.knowledge()).id()));
+                        }
             }
             return true;
         }

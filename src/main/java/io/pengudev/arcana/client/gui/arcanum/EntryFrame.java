@@ -1,64 +1,75 @@
 package io.pengudev.arcana.client.gui.arcanum;
 
+import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.research.Knowledge;
 import io.pengudev.arcana.research.arcanum.ResearchEntry;
 
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 
 /**
- * The frames drawn behind entries in a research tab, from the bottom of
- * {@link ArcanumTextures#MENU}. Which one an entry gets says how its knowledge is unlocked, see
- * {@link #of(ResearchEntry)}.
+ * The frame drawn behind an entry in a research tab, from {@link #TEXTURE}: a shape and a colour,
+ * which together say how its knowledge is unlocked. See {@link #of(ResearchEntry)}.
+ *
+ * @param shape  how the knowledge is unlocked
+ * @param colour whether it is automatic, waits for a trigger, or neither
  */
-public enum EntryFrame {
+public record EntryFrame(Shape shape, Colour colour) {
 
-    SQUARE(2, 232, 22, 22),
-    SPIKED(26, 230, 26, 26),
-    CIRCLE(54, 232, 22, 22),
-    BEIGE_SQUARE(80, 232, 22, 22),
-    HEX(107, 232, 20, 22),
-    BEIGE_HEX(133, 232, 20, 22),
-    BEIGE_CIRCLE(212, 232, 22, 22);
+    public static final ResourceLocation TEXTURE = Constants.resource("textures/gui/research/research_bases.png");
+    private static final int TEXTURE_SIZE = 256;
 
-    private final int u;
-    private final int v;
-    private final int width;
-    private final int height;
+    public enum Shape {
 
-    EntryFrame(int u, int v, int width, int height) {
-        this.u = u;
-        this.v = v;
-        this.width = width;
-        this.height = height;
+        MILESTONE(0, 0, 26, 26),
+        AUTOMATIC(28, 2, 22, 22),
+        RESEARCH_NOTE(54, 2, 22, 22),
+        BOUGHT_RESEARCH(81, 2, 20, 22);
+
+        private final int u;
+        private final int v;
+        private final int width;
+        private final int height;
+
+        Shape(int u, int v, int width, int height) {
+            this.u = u;
+            this.v = v;
+            this.width = width;
+            this.height = height;
+        }
     }
 
-    /**
-     * The frame for an entry:
-     * <ul>
-     * <li>spiked for a milestone
-     * <li>circle for knowledge unlocked automatically, or an entry needing no knowledge
-     * <li>square for standard research, hexagon for knowledge bought with research points
-     * <li>beige when an in-world trigger is needed first; a beige circle unlocks as soon as the
-     * trigger is met
-     * </ul>
-     */
+    public enum Colour {
+
+        REQUIRES_RESEARCH(0),
+        REQUIRES_TRIGGER(26),
+        AUTOMATIC(52);
+
+        private final int offset;
+
+        Colour(int offset) {
+            this.offset = offset;
+        }
+    }
+
     public static EntryFrame of(ResearchEntry entry) {
         Knowledge knowledge = entry.knowledge();
         if (knowledge == null) {
-            return CIRCLE;
+            return new EntryFrame(Shape.AUTOMATIC, Colour.AUTOMATIC);
         }
-        if (knowledge.milestone()) {
-            return SPIKED;
-        }
-        return switch (knowledge.unlockMethod()) {
-            case AUTOMATIC -> knowledge.triggered() ? BEIGE_CIRCLE : CIRCLE;
-            case RESEARCH -> knowledge.triggered() ? BEIGE_SQUARE : SQUARE;
-            case PURCHASE -> knowledge.triggered() ? BEIGE_HEX : HEX;
+        Shape shape = knowledge.milestone() ? Shape.MILESTONE : switch (knowledge.unlockMethod()) {
+            case AUTOMATIC -> Shape.AUTOMATIC;
+            case RESEARCH -> Shape.RESEARCH_NOTE;
+            case PURCHASE -> Shape.BOUGHT_RESEARCH;
         };
+        Colour colour = knowledge.triggered() ? Colour.REQUIRES_TRIGGER :
+                knowledge.unlockMethod() == Knowledge.UnlockMethod.AUTOMATIC ? Colour.AUTOMATIC :
+                        Colour.REQUIRES_RESEARCH;
+        return new EntryFrame(shape, colour);
     }
 
-    /** Draws the frame centred on a point. */
     public void draw(GuiGraphics graphics, int centreX, int centreY) {
-        graphics.blit(ArcanumTextures.MENU, centreX - width / 2, centreY - height / 2, u, v, width, height);
+        graphics.blit(TEXTURE, centreX - shape.width / 2, centreY - shape.height / 2, shape.u,
+                shape.v + colour.offset, shape.width, shape.height, TEXTURE_SIZE, TEXTURE_SIZE);
     }
 }

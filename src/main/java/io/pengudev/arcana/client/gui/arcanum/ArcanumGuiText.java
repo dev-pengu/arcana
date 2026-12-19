@@ -34,6 +34,16 @@ public enum ArcanumGuiText implements LocalizationText {
     COSTS("Costs:"),
     /** Arguments: the aspect, its cost, how many points the player has. One line of a cost. */
     COST("%s: %s (you have %s)"),
+    /** Heads what writing a research note for a research entry takes, in its tooltip. */
+    NOTE_NEEDS("Research note needs:"),
+    /** One of the things a research note takes. */
+    NOTE_PAPER("Paper"),
+    /** One of the things a research note takes. Argument: how much ink. */
+    NOTE_INK("Scribing tools with %s ink"),
+    /** Under what a research note takes, when the player has it all. */
+    CLICK_TO_WRITE_NOTE("Click to write a research note"),
+    /** On a research entry the player carries a note for. */
+    HAS_NOTE("Solve your research note at a research table"),
     /** Under the cost of purchase knowledge the player can buy now. */
     CLICK_TO_PURCHASE("Click to research"),
     /** Under the cost of purchase knowledge the player can't afford. */

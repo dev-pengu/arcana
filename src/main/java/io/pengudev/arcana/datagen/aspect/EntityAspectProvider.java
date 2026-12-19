@@ -7,13 +7,11 @@ import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.common.aspect.entity.EntityAspects;
 import io.pengudev.arcana.common.aspect.item.ItemAspectFile;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 
@@ -25,6 +23,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 /**
  * Generates {@code arcana/entity_aspects} datapack files. Subclasses add entries in
@@ -64,15 +64,14 @@ public abstract class EntityAspectProvider implements DataProvider {
         files.clear();
         addAspects();
         List<CompletableFuture<?>> writes = new ArrayList<>();
-    files.forEach(
-        (name, builder) -> {
-          JsonElement json =
-              ItemAspectFile.CODEC
-                  .encodeStart(JsonOps.INSTANCE, builder.build())
-                  .getOrThrow(false, error -> {});
-          writes.add(
-              DataProvider.saveStable(cache, json, paths.json(Constants.resource(modId, name))));
-        });
+        files.forEach(
+                (name, builder) -> {
+                    JsonElement json = ItemAspectFile.CODEC
+                            .encodeStart(JsonOps.INSTANCE, builder.build())
+                            .getOrThrow(false, error -> {});
+                    writes.add(
+                            DataProvider.saveStable(cache, json, paths.json(Constants.resource(modId, name))));
+                });
         return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
     }
 

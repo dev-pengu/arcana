@@ -2,6 +2,7 @@ package io.pengudev.arcana.module;
 
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectList;
+import io.pengudev.arcana.aspect.AspectTextures;
 import io.pengudev.arcana.aspect.CombinationAspect;
 
 import net.minecraft.resources.ResourceLocation;
@@ -39,17 +40,31 @@ public interface AspectAPI {
     ResourceLocation getKey(Aspect aspect);
 
     /**
-     * Registers an aspect. Aspects can only be registered while mods are loading, and are usually
-     * registered from a static field initializer, as Arcana's own are.
+     * Registers an aspect, with the textures it is drawn with. Aspects can only be registered while
+     * mods are loading, and are usually registered from a static field initializer, as Arcana's own
+     * are.
      *
-     * @param id     the id to register the aspect with, e.g. {@code mymod:frost}
-     * @param aspect the aspect
-     * @param <T>    the aspect's type, so the result can be stored in a field of that type
+     * @param id       the id to register the aspect with, e.g. {@code mymod:frost}
+     * @param aspect   the aspect
+     * @param textures its icon and paper icon, e.g. {@code AspectTextures.standard("mymod", "frost")};
+     *                 a primal also needs its vis meter bar, e.g.
+     *                 {@code AspectTextures.standardPrimal("mymod", "aether")}
+     * @param <T>      the aspect's type, so the result can be stored in a field of that type
      * @return the aspect that was passed in
      * @throws IllegalStateException if an aspect is already registered with this id, or if mod
      *                               loading has finished
      */
-    <T extends Aspect> T register(ResourceLocation id, T aspect);
+    <T extends Aspect> T register(ResourceLocation id, T aspect, AspectTextures textures);
+
+    /**
+     * Returns the textures an aspect was registered with. {@link Aspect#textures()} is a shorthand
+     * for this.
+     *
+     * @return the textures, or {@code null} if the aspect isn't registered, as with
+     *         {@link Aspect#EMPTY}
+     */
+    @Nullable
+    AspectTextures getTextures(Aspect aspect);
 
     /**
      * Returns every registered aspect except primal aspects and sinful

@@ -1,8 +1,8 @@
 package io.pengudev.arcana.aspect;
 
-import io.pengudev.arcana.ArcanaAPI;
-
 import net.minecraft.resources.ResourceLocation;
+
+import org.jetbrains.annotations.Nullable;
 
 /**
  * A basic aspect that is not made from any others: air, chaos, earth, fire, order and water.
@@ -11,15 +11,15 @@ import net.minecraft.resources.ResourceLocation;
 public interface PrimalAspect extends Aspect {
 
     /**
-     * Returns the texture of this aspect's bar in the wand's vis meter, e.g.
-     * {@code arcana:textures/gui/hud/wand/vis/fire.png} for fire. The file name comes from the path of
-     * the aspect's registry id.
+     * Returns the texture of this aspect's bar in the wand's vis meter, as given in its
+     * {@linkplain AspectTextures#visMeter() textures} when it was registered, e.g.
+     * {@code arcana:textures/gui/hud/wand/vis/fire.png} for fire.
      *
-     * @return the texture location
-     * @throws NullPointerException if the aspect is not registered
+     * @return the texture location, or {@code null} if the aspect is not registered or was
+     *         registered without one
      */
-    default ResourceLocation visMeterTexture() {
-        return ResourceLocation.fromNamespaceAndPath(
-                ArcanaAPI.MOD_ID, "textures/gui/hud/wand/vis/" + id().getPath() + ".png");
+    default @Nullable ResourceLocation visMeterTexture() {
+        AspectTextures textures = textures();
+        return textures == null ? null : textures.visMeter();
     }
 }

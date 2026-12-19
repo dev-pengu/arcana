@@ -3,6 +3,7 @@ package io.pengudev.arcana.common.research;
 import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectList;
+import io.pengudev.arcana.aspect.PrimalAspect;
 import io.pengudev.arcana.client.ClientResearchPoints;
 import io.pengudev.arcana.module.ResearchPointsAPI;
 import io.pengudev.arcana.server.research.ResearchPointsManager;
@@ -14,7 +15,9 @@ import net.minecraft.world.entity.player.Player;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Implementation of the research points API module. */
@@ -55,6 +58,52 @@ public final class ResearchPointsApiImpl implements ResearchPointsAPI {
     @Override
     public boolean canAfford(Player player, AspectList cost) {
         return ResearchPointsManager.canAfford(pointsOf(player), cost);
+    }
+
+    @Override
+    public boolean isDiscovered(Player player, Aspect aspect) {
+        if (aspect instanceof PrimalAspect) {
+            return true;
+        }
+        ResourceLocation id = aspect.id();
+        if (id == null) {
+            return false;
+        }
+        if (player instanceof ServerPlayer serverPlayer) {
+            return ResearchPointsManager.isDiscovered(serverPlayer, aspect);
+        }
+        return player.level().isClientSide && player.isLocalPlayer() && ClientResearchPoints.discovered().contains(id);
+    }
+
+    @Override
+    public boolean canDiscover(ServerPlayer player, Aspect aspect) {
+        return ResearchPointsManager.canDiscover(player, aspect);
+    }
+
+    @Override
+    public List<Aspect> getDiscovered(Player player) {
+        List<Aspect> all = new ArrayList<>();
+        for (Aspect aspect : ArcanaAPI.get().aspect().getWithoutEmpty()) {
+            if (isDiscovered(player, aspect)) {
+                all.add(aspect);
+            }
+        }
+        return all;
+    }
+
+    @Override
+    public boolean discover(ServerPlayer player, Aspect aspect) {
+        return ResearchPointsManager.discover(player, aspect);
+    }
+
+    @Override
+    public boolean forgetDiscovery(ServerPlayer player, Aspect aspect) {
+        return ResearchPointsManager.forget(player, aspect);
+    }
+
+    @Override
+    public int forgetAllDiscoveries(ServerPlayer player) {
+        return ResearchPointsManager.forgetAll(player);
     }
 
     @Override

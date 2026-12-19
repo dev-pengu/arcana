@@ -1,6 +1,7 @@
 package io.pengudev.arcana.integration.emi;
 
 import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerAspects;
 
@@ -23,6 +24,10 @@ public class AspectEmiStack extends EmiStack {
 
     public AspectEmiStack(AspectStack stack) {
         this.stack = stack;
+    }
+
+    public Aspect getAspect() {
+        return stack.getAspect();
     }
 
     @Override

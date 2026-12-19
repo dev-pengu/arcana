@@ -1,6 +1,7 @@
 package io.pengudev.arcana.client;
 
 import io.pengudev.arcana.ArcanaMod;
+import io.pengudev.arcana.client.toast.AspectDiscoveredToast;
 import io.pengudev.arcana.client.toast.KnowledgeGainedToast;
 import io.pengudev.arcana.client.toast.StudyToast;
 import io.pengudev.arcana.common.aspect.entity.EntityAspects;
@@ -8,9 +9,11 @@ import io.pengudev.arcana.common.aspect.item.ItemAspects;
 import io.pengudev.arcana.common.aspect.item.ItemAspects.Source;
 import io.pengudev.arcana.common.network.NetworkService;
 import io.pengudev.arcana.common.network.NetworkService.NetPacket;
+import io.pengudev.arcana.common.network.packet.DiscoveredAspectsPacket;
 import io.pengudev.arcana.common.network.packet.KnowledgeDeltaPacket;
 import io.pengudev.arcana.common.network.packet.RequestKnowledgeSyncPacket;
 import io.pengudev.arcana.common.network.packet.ResearchPointsPacket;
+import io.pengudev.arcana.common.network.packet.ScanLackingPacket;
 import io.pengudev.arcana.common.network.packet.ScanToastPacket;
 import io.pengudev.arcana.common.network.packet.ScansPacket;
 import io.pengudev.arcana.common.network.packet.SyncEntityAspectsPacket;
@@ -19,6 +22,7 @@ import io.pengudev.arcana.common.network.packet.SyncKnowledgePacket;
 import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket;
 import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket.File;
 import io.pengudev.arcana.common.research.ResearchData;
+import io.pengudev.arcana.integration.recipeviewer.RecipeViewerAspects;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -65,7 +69,16 @@ public class ClientPacketHandler {
         on(SyncResearchDataPacket.class, researchAccumulator::accumulate);
         on(SyncKnowledgePacket.class, packet -> ClientKnowledge.set(packet.unlocked()));
         on(ResearchPointsPacket.class, packet -> ClientResearchPoints.apply(packet.points(), packet.replace()));
+        on(DiscoveredAspectsPacket.class, packet -> {
+            ClientResearchPoints.applyDiscovered(packet.aspects(), packet.replace());
+            ClientScans.setLacking(null);
+            RecipeViewerAspects.refresh();
+            if (packet.announce()) {
+                AspectDiscoveredToast.show(packet.aspects());
+            }
+        });
         on(ScansPacket.class, packet -> ClientScans.apply(packet.targets(), packet.replace()));
+        on(ScanLackingPacket.class, packet -> ClientScans.setLacking(packet.target()));
         on(ScanToastPacket.class, packet -> {
             KnowledgeGainedToast.show(packet.points());
             if (packet.study()) {

@@ -59,6 +59,10 @@ import java.util.stream.Collectors;
  * aspects into the combination aspect made from them, as a player would
  * <li>{@code /arcana points reset <targets>}: takes all research points away
  * <li>{@code /arcana points list <target>}: lists a player's research points
+ * <li>{@code /arcana aspects discover|forget <targets> <aspect>}: discovers an aspect for players
+ * without giving points, or forgets it; primals are always known
+ * <li>{@code /arcana aspects reset <targets>}: forgets every aspect players discovered
+ * <li>{@code /arcana aspects list <target>}: lists the aspects a player knows, primals included
  * <li>{@code /arcana scans scan <targets> item|block|entity|player <what>}: scans something for
  * players, as the scanner would: the first time gives its research points and meets triggers
  * <li>{@code /arcana scans forget <targets> item|block|entity|player <what>}: forgets a scan, so it
@@ -174,6 +178,24 @@ public class ArcanaCommands {
                         .then(Commands.literal("list")
                                 .then(Commands.argument("target", EntityArgument.player())
                                         .executes(ArcanaCommands::listPoints))))
+                .then(Commands.literal("aspects")
+                        .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                        .then(Commands.literal("discover")
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .then(Commands.argument("aspect", ResourceLocationArgument.id())
+                                                .suggests(SUGGEST_ASPECTS)
+                                                .executes(context -> discovery(context, true)))))
+                        .then(Commands.literal("forget")
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .then(Commands.argument("aspect", ResourceLocationArgument.id())
+                                                .suggests(SUGGEST_ASPECTS)
+                                                .executes(context -> discovery(context, false)))))
+                        .then(Commands.literal("reset")
+                                .then(Commands.argument("targets", EntityArgument.players())
+                                        .executes(ArcanaCommands::resetDiscoveries)))
+                        .then(Commands.literal("list")
+                                .then(Commands.argument("target", EntityArgument.player())
+                                        .executes(ArcanaCommands::listDiscoveries))))
                 .then(Commands.literal("scans")
                         .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(scanAction("scan", buildContext, (player, target) -> {
@@ -188,6 +210,8 @@ public class ArcanaCommands {
                                         CommandText.SCANS_NOT_SCANNABLE.get(player.getDisplayName(), name), false);
                                 case CANCELLED -> new ScanCommandResult(
                                         CommandText.SCANS_CANCELLED.get(player.getDisplayName(), name), false);
+                                case LACKING_KNOWLEDGE -> new ScanCommandResult(
+                                        CommandText.SCANS_LACKING.get(player.getDisplayName(), name), false);
                             };
                         }))
                         .then(scanAction("forget", buildContext, (player, target) -> {
@@ -249,6 +273,54 @@ public class ArcanaCommands {
             }
         }
         return succeeded;
+    }
+
+    private static int discovery(CommandContext<CommandSourceStack> context, boolean discover)
+                                                                                               throws CommandSyntaxException {
+        Aspect aspect = aspect(context);
+        int succeeded = 0;
+        for (ServerPlayer player : EntityArgument.getPlayers(context, "targets")) {
+            boolean changed = discover ? ResearchPointsManager.discover(player, aspect) :
+                    ResearchPointsManager.forget(player, aspect);
+            Component name = aspect.getDescription();
+            if (changed) {
+                Component message = (discover ? CommandText.ASPECTS_DISCOVERED : CommandText.ASPECTS_FORGOTTEN)
+                        .get(player.getDisplayName(), name);
+                context.getSource().sendSuccess(() -> message, true);
+                succeeded++;
+            } else {
+                CommandText failure = !discover ? CommandText.ASPECTS_NOT_DISCOVERED :
+                        ResearchPointsManager.isDiscovered(player, aspect) ? CommandText.ASPECTS_ALREADY_DISCOVERED :
+                                CommandText.ASPECTS_MISSING_PARTS;
+                context.getSource().sendFailure(failure.get(player.getDisplayName(), name));
+            }
+        }
+        return succeeded;
+    }
+
+    private static int resetDiscoveries(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "targets");
+        for (ServerPlayer player : players) {
+            int forgotten = ResearchPointsManager.forgetAll(player);
+            context.getSource().sendSuccess(
+                    () -> CommandText.ASPECTS_RESET.get(forgotten, player.getDisplayName()), true);
+        }
+        return players.size();
+    }
+
+    private static int listDiscoveries(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = EntityArgument.getPlayer(context, "target");
+        List<Aspect> aspects = ResearchPointsManager.discovered(player);
+        MutableComponent list = Component.empty();
+        for (Aspect aspect : aspects) {
+            if (!list.getSiblings().isEmpty()) {
+                list.append(", ");
+            }
+            list.append(aspect.getDescription());
+        }
+        context.getSource().sendSuccess(
+                () -> CommandText.ASPECTS_LIST.get(player.getDisplayName(), aspects.size(), list), false);
+        return aspects.size();
     }
 
     private static int resetScans(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

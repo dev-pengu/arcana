@@ -92,6 +92,12 @@ public interface ScanAPI {
         /** It can't be scanned by this player: players can't scan themselves. */
         NOT_SCANNABLE,
         /** A {@link io.pengudev.arcana.event.ScanEvent.Scan} listener stopped it. */
-        CANCELLED
+        CANCELLED,
+        /**
+         * It has an aspect the player can't discover yet, a combination of aspects they haven't
+         * discovered, so they lack the knowledge to make sense of it. Nothing is recorded, so they
+         * can scan it again once they know more.
+         */
+        LACKING_KNOWLEDGE
     }
 }

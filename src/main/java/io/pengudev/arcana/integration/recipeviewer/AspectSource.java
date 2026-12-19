@@ -128,9 +128,13 @@ public record AspectSource(List<ItemStack> items, AspectList aspects, @Nullable 
         return ASPECTS_TOP + (index / COLUMNS) * CELL_HEIGHT;
     }
 
-    /** Returns the amount label of aspect {@code index}. */
+    /** Returns the amount label of aspect {@code index}, or nothing if the aspect is hidden. */
     public Component amountText(int index) {
-        return Component.literal(RecipeViewerAspects.formatAmount(stacks().get(index).getAmount()));
+        AspectStack stack = stacks().get(index);
+        if (!RecipeViewerAspects.isShown(stack.getAspect())) {
+            return Component.empty();
+        }
+        return Component.literal(RecipeViewerAspects.formatAmount(stack.getAmount()));
     }
 
     /** Returns the left edge of the amount label of aspect {@code index}, centred under its icon. */

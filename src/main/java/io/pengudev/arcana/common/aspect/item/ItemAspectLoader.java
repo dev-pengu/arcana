@@ -4,7 +4,6 @@ import io.pengudev.arcana.ArcanaMod;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.common.aspect.AspectFiles;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.FileToIdConverter;
@@ -21,6 +20,8 @@ import com.google.gson.JsonElement;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 /**
  * Reads the {@code arcana/item_aspects} datapack files when a world loads and on {@code /reload}.

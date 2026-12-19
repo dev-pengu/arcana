@@ -7,6 +7,7 @@ import io.pengudev.arcana.aspect.CombinationAspect;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -31,7 +32,8 @@ import java.util.Map;
  *
  * <p>
  * Players can turn points into points of a {@linkplain CombinationAspect combination aspect} by
- * {@linkplain #combine combining} its two parts. New players are given
+ * {@linkplain #combine combining} its two parts, which discovers it if it is new to them. New
+ * players are given
  * {@link #STARTING_PRIMAL_POINTS} of each primal aspect the first time they open the arcanum.
  */
 public interface ResearchPointsAPI {
@@ -55,6 +57,25 @@ public interface ResearchPointsAPI {
 
     /** Returns whether the player has enough points to pay the cost. */
     boolean canAfford(Player player, AspectList cost);
+
+    /**
+     * Returns whether the player has discovered the aspect. Everyone knows the primal aspects; any
+     * other is discovered the first time the player gains points in it, as scanning and combining
+     * give them, as long as they have discovered both its parts. Points in an aspect they can't
+     * discover yet are kept, and discover it once they discover its parts. Until it is discovered,
+     * it is shown as unknown.
+     */
+    boolean isDiscovered(Player player, Aspect aspect);
+
+    /**
+     * Returns whether the player knows the aspect or could discover it now: it is discovered, a
+     * primal, or a combination of two discovered aspects. Scanning something with an aspect the
+     * player can't discover fails.
+     */
+    boolean canDiscover(ServerPlayer player, Aspect aspect);
+
+    /** Returns the aspects the player has discovered, primals included, in the order they were registered. */
+    List<Aspect> getDiscovered(Player player);
 
     // -----------------------------------------------------------------
     // Server only
@@ -120,6 +141,29 @@ public interface ResearchPointsAPI {
      * @return how many aspects the player had points in
      */
     int resetPoints(ServerPlayer player);
+
+    /**
+     * Discovers the aspect for the player without giving them points, showing them a toast for it.
+     * Only if they have discovered both its parts: see {@link #canDiscover}.
+     *
+     * @return whether it was new to them and discovered
+     */
+    boolean discover(ServerPlayer player, Aspect aspect);
+
+    /**
+     * Forgets that the player discovered the aspect. Points they hold in it are kept, and gaining
+     * more discovers it again. Primals can't be forgotten.
+     *
+     * @return whether they had discovered it
+     */
+    boolean forgetDiscovery(ServerPlayer player, Aspect aspect);
+
+    /**
+     * Forgets every aspect the player discovered, leaving them only the primals.
+     *
+     * @return how many aspects were forgotten
+     */
+    int forgetAllDiscoveries(ServerPlayer player);
 
     /** The outcome of {@link #combine}. */
     enum CombineResult {

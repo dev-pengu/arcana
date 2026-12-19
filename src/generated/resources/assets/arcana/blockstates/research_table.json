@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "facing=east,ink=false,paper=false,part=main": {
+      "model": "arcana:block/research_table",
+      "y": 90
+    },
+    "facing=east,ink=false,paper=false,part=side": {
+      "model": "arcana:block/research_table_component",
+      "y": 90
+    },
+    "facing=east,ink=false,paper=true,part=main": {
+      "model": "arcana:block/research_table",
+      "y": 90
+    },
+    "facing=east,ink=false,paper=true,part=side": {
+      "model": "arcana:block/research_table_component_paper",
+      "y": 90
+    },
+    "facing=east,ink=true,paper=false,part=main": {
+      "model": "arcana:block/research_table_ink",
+      "y": 90
+    },
+    "facing=east,ink=true,paper=false,part=side": {
+      "model": "arcana:block/research_table_component",
+      "y": 90
+    },
+    "facing=east,ink=true,paper=true,part=main": {
+      "model": "arcana:block/research_table_ink",
+      "y": 90
+    },
+    "facing=east,ink=true,paper=true,part=side": {
+      "model": "arcana:block/research_table_component_paper",
+      "y": 90
+    },
+    "facing=north,ink=false,paper=false,part=main": {
+      "model": "arcana:block/research_table"
+    },
+    "facing=north,ink=false,paper=false,part=side": {
+      "model": "arcana:block/research_table_component"
+    },
+    "facing=north,ink=false,paper=true,part=main": {
+      "model": "arcana:block/research_table"
+    },
+    "facing=north,ink=false,paper=true,part=side": {
+      "model": "arcana:block/research_table_component_paper"
+    },
+    "facing=north,ink=true,paper=false,part=main": {
+      "model": "arcana:block/research_table_ink"
+    },
+    "facing=north,ink=true,paper=false,part=side": {
+      "model": "arcana:block/research_table_component"
+    },
+    "facing=north,ink=true,paper=true,part=main": {
+      "model": "arcana:block/research_table_ink"
+    },
+    "facing=north,ink=true,paper=true,part=side": {
+      "model": "arcana:block/research_table_component_paper"
+    },
+    "facing=south,ink=false,paper=false,part=main": {
+      "model": "arcana:block/research_table",
+      "y": 180
+    },
+    "facing=south,ink=false,paper=false,part=side": {
+      "model": "arcana:block/research_table_component",
+      "y": 180
+    },
+    "facing=south,ink=false,paper=true,part=main": {
+      "model": "arcana:block/research_table",
+      "y": 180
+    },
+    "facing=south,ink=false,paper=true,part=side": {
+      "model": "arcana:block/research_table_component_paper",
+      "y": 180
+    },
+    "facing=south,ink=true,paper=false,part=main": {
+      "model": "arcana:block/research_table_ink",
+      "y": 180
+    },
+    "facing=south,ink=true,paper=false,part=side": {
+      "model": "arcana:block/research_table_component",
+      "y": 180
+    },
+    "facing=south,ink=true,paper=true,part=main": {
+      "model": "arcana:block/research_table_ink",
+      "y": 180
+    },
+    "facing=south,ink=true,paper=true,part=side": {
+      "model": "arcana:block/research_table_component_paper",
+      "y": 180
+    },
+    "facing=west,ink=false,paper=false,part=main": {
+      "model": "arcana:block/research_table",
+      "y": 270
+    },
+    "facing=west,ink=false,paper=false,part=side": {
+      "model": "arcana:block/research_table_component",
+      "y": 270
+    },
+    "facing=west,ink=false,paper=true,part=main": {
+      "model": "arcana:block/research_table",
+      "y": 270
+    },
+    "facing=west,ink=false,paper=true,part=side": {
+      "model": "arcana:block/research_table_component_paper",
+      "y": 270
+    },
+    "facing=west,ink=true,paper=false,part=main": {
+      "model": "arcana:block/research_table_ink",
+      "y": 270
+    },
+    "facing=west,ink=true,paper=false,part=side": {
+      "model": "arcana:block/research_table_component",
+      "y": 270
+    },
+    "facing=west,ink=true,paper=true,part=main": {
+      "model": "arcana:block/research_table_ink",
+      "y": 270
+    },
+    "facing=west,ink=true,paper=true,part=side": {
+      "model": "arcana:block/research_table_component_paper",
+      "y": 270
+    }
+  }
+}

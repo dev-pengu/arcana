@@ -20,6 +20,12 @@ public enum ScannerText implements LocalizationText {
     TRIGGER_SCAN_TAG("Scan %s or similar"),
     /** The title of the toast listing the research points a scan gave. */
     KNOWLEDGE_GAINED("You have gained Knowledge"),
+    /** Under the crosshair, or in the tooltip, when a scan fails for lack of discovered aspects. */
+    LACKING_KNOWLEDGE("Hmmm... I seem to be lacking knowledge"),
+    /** The title of the toast for one newly discovered aspect. */
+    ASPECT_DISCOVERED("New aspect discovered"),
+    /** The title of the toast for several newly discovered aspects. */
+    ASPECTS_DISCOVERED("New aspects discovered"),
     /** The toast shown when a scan meets a knowledge trigger. */
     STUDY("You feel you should go study..."),
     ;

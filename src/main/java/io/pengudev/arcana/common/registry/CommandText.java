@@ -65,6 +65,8 @@ public enum CommandText implements LocalizationText {
     /** Arguments: the player, the target. */
     SCANS_CANCELLED("Scanning %2$s for %1$s was cancelled"),
     /** Arguments: the player, the target. */
+    SCANS_LACKING("%s hasn't discovered the aspects to make sense of %s"),
+    /** Arguments: the player, the target. */
     SCANS_FORGOTTEN("%s forgot scanning %s"),
     /** Arguments: the player, the target. */
     SCANS_NOT_SCANNED("%s hasn't scanned %s"),
@@ -74,6 +76,20 @@ public enum CommandText implements LocalizationText {
     SCANS_LIST("%s has scanned %s things: %s"),
     /** Argument: the player. */
     SCANS_LIST_NONE("%s hasn't scanned anything"),
+    /** Arguments: the player, the aspect. */
+    ASPECTS_DISCOVERED("%s discovered %s"),
+    /** Arguments: the player, the aspect. */
+    ASPECTS_ALREADY_DISCOVERED("%s already knows %s"),
+    /** Arguments: the player, the aspect. */
+    ASPECTS_MISSING_PARTS("%s must discover the aspects %s is made from first"),
+    /** Arguments: the player, the aspect. */
+    ASPECTS_FORGOTTEN("%s forgot %s"),
+    /** Arguments: the player, the aspect. */
+    ASPECTS_NOT_DISCOVERED("%s hasn't discovered %s, or it is a primal, which can't be forgotten"),
+    /** Arguments: the number forgotten, the player. */
+    ASPECTS_RESET("Forgot %s aspects %s had discovered"),
+    /** Arguments: the player, the count, the aspects. */
+    ASPECTS_LIST("%s knows %s aspects: %s"),
     ;
 
     @Getter

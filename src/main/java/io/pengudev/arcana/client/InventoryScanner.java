@@ -49,7 +49,8 @@ public final class InventoryScanner {
     private static int pendingTicks;
 
     public static void tick(Minecraft minecraft) {
-        if (pending != null && (ClientScans.scans().contains(pending) || ++pendingTicks > PENDING_TICKS)) {
+        if (pending != null && (ClientScans.scans().contains(pending) || pending.equals(ClientScans.lacking()) ||
+                ++pendingTicks > PENDING_TICKS)) {
             pending = null;
         }
         Slot hovered = hoveredScannableSlot(minecraft);
@@ -58,7 +59,8 @@ public final class InventoryScanner {
             return;
         }
         ScanTarget hoveredTarget = ScanTarget.of(hovered.getItem());
-        if (ClientScans.scans().contains(hoveredTarget) || hoveredTarget.equals(pending)) {
+        if (ClientScans.scans().contains(hoveredTarget) || hoveredTarget.equals(pending) ||
+                hoveredTarget.equals(ClientScans.lacking())) {
             reset();
             return;
         }
@@ -96,6 +98,11 @@ public final class InventoryScanner {
             return;
         }
         ScanTarget hoveredTarget = ScanTarget.of(hovered.getItem());
+        if (hoveredTarget.equals(ClientScans.lacking()) && !ClientScans.scans().contains(hoveredTarget)) {
+            graphics.renderComponentTooltip(minecraft.font, List.of(hovered.getItem().getHoverName(),
+                    ScannerText.LACKING_KNOWLEDGE.get().withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
+            return;
+        }
         if (!ClientScans.scans().contains(hoveredTarget)) {
             return;
         }

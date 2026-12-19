@@ -9,6 +9,7 @@ import io.pengudev.arcana.common.aspect.WholeAspects;
 import io.pengudev.arcana.common.aspect.entity.EntityAspects;
 import io.pengudev.arcana.common.aspect.item.ItemAspects;
 import io.pengudev.arcana.common.network.NetworkService;
+import io.pengudev.arcana.common.network.packet.ScanLackingPacket;
 import io.pengudev.arcana.common.network.packet.ScanToastPacket;
 import io.pengudev.arcana.common.network.packet.ScansPacket;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
@@ -37,6 +38,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * Records and reads what players have scanned, on the server. Every change is saved with the world
@@ -71,6 +73,19 @@ public final class ScanManager {
         if (scans.has(target)) {
             return new ScanResult(Outcome.ALREADY_SCANNED, AspectList.EMPTY);
         }
+        AspectList points = pointsFor(target);
+        if (target.type() == ScanTarget.Type.PLAYER) {
+            points = points.add(randomPlayerAspects(player.getRandom(),
+                    aspect -> ResearchPointsManager.canDiscover(player, aspect)));
+        }
+        for (AspectStack stack : points) {
+            if (!ResearchPointsManager.canDiscover(player, stack.getAspect())) {
+                if (KnowledgeManager.canReceivePackets(player)) {
+                    NetworkService.sendToPlayer(player, new ScanLackingPacket(target));
+                }
+                return new ScanResult(Outcome.LACKING_KNOWLEDGE, AspectList.EMPTY);
+            }
+        }
         if (MinecraftForge.EVENT_BUS.post(new ScanEvent.Scan(player, target))) {
             return new ScanResult(Outcome.CANCELLED, AspectList.EMPTY);
         }
@@ -79,10 +94,6 @@ public final class ScanManager {
         KnowledgeSavedData.get(player.server).setDirty();
         if (KnowledgeManager.canReceivePackets(player)) {
             NetworkService.sendToPlayer(player, new ScansPacket(Set.of(target), false));
-        }
-        AspectList points = pointsFor(target);
-        if (target.type() == ScanTarget.Type.PLAYER) {
-            points = points.add(randomPlayerAspects(player.getRandom()));
         }
         if (!points.isEmpty()) {
             ResearchPointsManager.add(player, points);
@@ -113,9 +124,13 @@ public final class ScanManager {
     }
 
     public static AspectList randomPlayerAspects(RandomSource random) {
+        return randomPlayerAspects(random, aspect -> true);
+    }
+
+    public static AspectList randomPlayerAspects(RandomSource random, Predicate<Aspect> allowed) {
         List<Aspect> candidates = new ArrayList<>();
         for (Aspect aspect : ArcanaAPI.get().aspect().getWithoutEmpty()) {
-            if (aspect != ArcanaAspects.HUMAN && !(aspect instanceof PrimalAspect)) {
+            if (aspect != ArcanaAspects.HUMAN && !(aspect instanceof PrimalAspect) && allowed.test(aspect)) {
                 candidates.add(aspect);
             }
         }

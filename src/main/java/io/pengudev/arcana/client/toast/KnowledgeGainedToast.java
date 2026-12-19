@@ -1,11 +1,10 @@
 package io.pengudev.arcana.client.toast;
 
 import io.pengudev.arcana.ArcanaAPI;
-import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.aspect.Aspect;
+import io.pengudev.arcana.client.gui.AspectDisplay;
 import io.pengudev.arcana.common.item.ScannerText;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -16,6 +15,8 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
@@ -73,7 +74,7 @@ public final class KnowledgeGainedToast implements Toast {
         graphics.drawString(font, ScannerText.KNOWLEDGE_GAINED.get(), PADDING, TITLE_Y, TITLE_COLOR, false);
         int x = PADDING;
         for (Map.Entry<Aspect, Integer> entry : points.entrySet()) {
-            graphics.blit(icon(entry.getKey()), x, ICON_Y, ICON_SIZE, ICON_SIZE, 0, 0, 16, 16, 16, 16);
+            graphics.blit(AspectDisplay.texture(entry.getKey()), x, ICON_Y, ICON_SIZE, ICON_SIZE, 0, 0, 16, 16, 16, 16);
             x += ICON_SIZE + COUNT_GAP;
             String count = String.valueOf(entry.getValue());
             graphics.drawString(font, count, x, ICON_Y + 2, COUNT_COLOR, true);
@@ -97,12 +98,5 @@ public final class KnowledgeGainedToast implements Toast {
     @Override
     public int height() {
         return HEIGHT;
-    }
-
-    private static ResourceLocation icon(Aspect aspect) {
-        ResourceLocation id = aspect.id();
-    return Constants.resource(
-        id == null ? "arcana" : id.getNamespace(),
-        "textures/aspect/" + (id == null ? "empty" : id.getPath()) + ".png");
     }
 }

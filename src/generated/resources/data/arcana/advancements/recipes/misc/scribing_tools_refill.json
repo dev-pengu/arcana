@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_scribing_tools": {
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "arcana:scribing_tools"
+            ]
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "arcana:scribing_tools_refill"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_scribing_tools",
+      "has_the_recipe"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "arcana:scribing_tools_refill"
+    ]
+  },
+  "sends_telemetry_event": false
+}

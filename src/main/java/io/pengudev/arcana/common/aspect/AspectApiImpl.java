@@ -2,6 +2,7 @@ package io.pengudev.arcana.common.aspect;
 
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectList;
+import io.pengudev.arcana.aspect.AspectTextures;
 import io.pengudev.arcana.aspect.CombinationAspect;
 import io.pengudev.arcana.aspect.PrimalAspect;
 import io.pengudev.arcana.common.aspect.item.ItemAspects;
@@ -15,6 +16,10 @@ import net.minecraft.world.item.ItemStack;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Implementation of the aspect API module. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -32,9 +37,20 @@ public final class AspectApiImpl implements AspectAPI {
         return ArcanaRegistries.ASPECTS.getKey(aspect);
     }
 
+    /** The textures of each registered aspect. Aspects are singletons, compared by identity. */
+    private static final Map<Aspect, AspectTextures> TEXTURES = new ConcurrentHashMap<>();
+
     @Override
-    public <T extends Aspect> T register(ResourceLocation id, T aspect) {
-        return ArcanaRegistries.ASPECTS.register(id, aspect);
+    public @Nullable AspectTextures getTextures(Aspect aspect) {
+        return TEXTURES.get(aspect);
+    }
+
+    @Override
+    public <T extends Aspect> T register(ResourceLocation id, T aspect, AspectTextures textures) {
+        Objects.requireNonNull(textures, "textures");
+        T registered = ArcanaRegistries.ASPECTS.register(id, aspect);
+        TEXTURES.put(registered, textures);
+        return registered;
     }
 
     @Override

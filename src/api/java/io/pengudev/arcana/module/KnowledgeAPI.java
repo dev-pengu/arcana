@@ -79,7 +79,9 @@ public interface KnowledgeAPI {
     /**
      * Unlocks knowledge for a player, if they have all of its prerequisites and have met its
      * {@linkplain Knowledge#trigger() trigger}. Doesn't take its
-     * {@linkplain Knowledge#aspects() aspects}: charge those first.
+     * {@linkplain Knowledge#aspects() aspects}: charge those first. Using a completed research note
+     * calls this; research knowledge's points are spent placing aspects on the note's puzzle, so
+     * nothing more is taken then.
      *
      * <p>
      * Posts {@link io.pengudev.arcana.event.KnowledgeEvent.Unlock}, which can stop it, and then
@@ -87,8 +89,6 @@ public interface KnowledgeAPI {
      *
      * @return what happened
      */
-    // TODO: once research notes and the research mini-game exist, charge Knowledge#aspects() for
-    // RESEARCH knowledge when it is researched, as purchase() does for PURCHASE knowledge.
     UnlockResult unlock(ServerPlayer player, Knowledge knowledge);
 
     /**

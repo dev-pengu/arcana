@@ -50,6 +50,13 @@ public class ScanGameTests {
         return FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "arcana_test"));
     }
 
+    /** A player who has discovered every aspect, so no scan lacks knowledge. */
+    private static ServerPlayer knowingPlayer(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        DiscoveryGameTests.discoverEverything(player);
+        return player;
+    }
+
     private static ScanAPI scanning() {
         return ArcanaAPI.get().scanning();
     }
@@ -74,7 +81,7 @@ public class ScanGameTests {
 
     @GameTest(template = "empty")
     public static void scanGivesPointsOnce(GameTestHelper helper) {
-        ServerPlayer player = player(helper);
+        ServerPlayer player = knowingPlayer(helper);
         ScanTarget diamond = ScanTarget.of(Items.DIAMOND);
         AspectList expected = scanning().getPoints(diamond);
         check(helper, !expected.isEmpty(), "diamonds have aspects");
@@ -207,7 +214,7 @@ public class ScanGameTests {
 
     @GameTest(template = "empty")
     public static void scanningPlayers(GameTestHelper helper) {
-        ServerPlayer scanner = player(helper);
+        ServerPlayer scanner = knowingPlayer(helper);
         ServerPlayer other = player(helper);
         ScanTarget target = ScanTarget.of(other);
         checkEquals(helper, ScanTarget.Type.PLAYER, target.type(), "a player is a player target");
