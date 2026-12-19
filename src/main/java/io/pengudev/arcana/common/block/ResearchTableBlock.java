@@ -2,6 +2,7 @@ package io.pengudev.arcana.common.block;
 
 import io.pengudev.arcana.common.blockentity.ResearchTableBlockEntity;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.multiblock.MultiblockMatch;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
@@ -88,25 +89,23 @@ public class ResearchTableBlock extends HorizontalDirectionalBlock implements En
         return state.getValue(PART) == TablePart.MAIN ? pos : otherHalf(pos, state);
     }
 
-    public static boolean formFromTables(Level level, BlockPos clicked, Player player, ItemStack tools) {
+    /**
+     * Research Table Multiblock Former
+     */
+    public static void formFromTables(Level level, MultiblockMatch match, BlockPos clicked, Player player,
+                                      ItemStack tools) {
+        BlockPos other = match.positions().stream().filter(pos -> !pos.equals(clicked)).findFirst().orElseThrow();
         Direction looking = player.getDirection();
         for (Direction facing : List.of(looking, looking.getClockWise(), looking.getCounterClockWise())) {
-            BlockPos right = clicked.relative(TablePart.MAIN.toOther(facing));
-            BlockPos left = clicked.relative(TablePart.SIDE.toOther(facing));
-            if (isTable(level, right)) {
-                form(level, clicked, right, facing, player, tools);
-                return true;
+            if (clicked.relative(TablePart.MAIN.toOther(facing)).equals(other)) {
+                form(level, clicked, other, facing, player, tools);
+                return;
             }
-            if (isTable(level, left)) {
-                form(level, left, clicked, facing, player, tools);
-                return true;
+            if (clicked.relative(TablePart.SIDE.toOther(facing)).equals(other)) {
+                form(level, other, clicked, facing, player, tools);
+                return;
             }
         }
-        return false;
-    }
-
-    private static boolean isTable(Level level, BlockPos pos) {
-        return level.getBlockState(pos).is(ArcanaBlocks.TABLE.get());
     }
 
     private static void form(Level level, BlockPos main, BlockPos side, Direction facing, Player player,

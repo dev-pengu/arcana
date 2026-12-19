@@ -23,6 +23,11 @@ public final class EntryPages {
             RecipePage::read);
     public static final EntryPageType SUMMARY = ArcanaRegistries.PAGE_TYPES.register(SummaryPage.TYPE,
             SummaryPage::read);
+    public static final EntryPageType IMAGE = ArcanaRegistries.PAGE_TYPES.register(ImagePage.TYPE, ImagePage::read);
+    public static final EntryPageType ENTITY = ArcanaRegistries.PAGE_TYPES.register(EntityPage.TYPE,
+            EntityPage::read);
+    public static final EntryPageType MULTIBLOCK = ArcanaRegistries.PAGE_TYPES.register(MultiblockPage.TYPE,
+            MultiblockPage::read);
 
     public static void init() {}
 

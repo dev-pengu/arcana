@@ -3,6 +3,7 @@ package io.pengudev.arcana;
 import io.pengudev.arcana.internal.ArcanaAPIHolder;
 import io.pengudev.arcana.module.AspectAPI;
 import io.pengudev.arcana.module.KnowledgeAPI;
+import io.pengudev.arcana.module.MultiblockAPI;
 import io.pengudev.arcana.module.ResearchAPI;
 import io.pengudev.arcana.module.ResearchPointsAPI;
 import io.pengudev.arcana.module.ScanAPI;
@@ -64,4 +65,6 @@ public interface ArcanaAPI {
     ResearchPointsAPI researchPoints();
 
     ScanAPI scanning();
+
+    MultiblockAPI multiblocks();
 }

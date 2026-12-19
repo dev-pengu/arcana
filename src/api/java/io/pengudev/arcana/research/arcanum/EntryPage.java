@@ -11,6 +11,9 @@ import com.google.gson.JsonObject;
  * @see TextEntryPage
  * @see RecipeEntryPage
  * @see SummaryEntryPage
+ * @see ImageEntryPage
+ * @see EntityEntryPage
+ * @see MultiblockEntryPage
  */
 public interface EntryPage {
 

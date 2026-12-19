@@ -283,14 +283,18 @@ public final class PageComposer {
 
         @Override
         public int height() {
-            return image.height();
+            return image.drawnHeight();
         }
 
         @Override
         public void render(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY,
                            float partialTick) {
-            graphics.blit(image.texture(), x + (BookPage.WIDTH - image.width()) / 2, y, image.u(), image.v(),
-                    image.width(), image.height(), image.textureWidth(), image.textureHeight());
+            graphics.pose().pushPose();
+            graphics.pose().translate(x + (BookPage.WIDTH - image.drawnWidth()) / 2.0F, y, 0);
+            graphics.pose().scale(image.scale(), image.scale(), 1);
+            graphics.blit(image.texture(), 0, 0, image.u(), image.v(), image.width(), image.height(),
+                    image.textureWidth(), image.textureHeight());
+            graphics.pose().popPose();
         }
     }
 

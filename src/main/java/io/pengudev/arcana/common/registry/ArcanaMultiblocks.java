@@ -1,0 +1,72 @@
+package io.pengudev.arcana.common.registry;
+
+import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.common.block.ResearchTableBlock;
+import io.pengudev.arcana.common.item.ScribingText;
+import io.pengudev.arcana.event.RegisterMultiblocksEvent;
+import io.pengudev.arcana.multiblock.Multiblock;
+import io.pengudev.arcana.multiblock.MultiblockKey;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModLoader;
+import net.minecraftforge.fml.common.Mod;
+
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Every mod's multiblocks, registered through {@link RegisterMultiblocksEvent}, Arcana's included.
+ * Nothing can be registered after the event.
+ */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@Mod.EventBusSubscriber(modid = Constants.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
+public final class ArcanaMultiblocks {
+
+    private static final Map<ResourceLocation, Multiblock> MULTIBLOCKS = new LinkedHashMap<>();
+    private static boolean frozen;
+
+    /** Two tables side by side, clicked with scribing tools. */
+    public static final Multiblock RESEARCH_TABLE = new Multiblock(Constants.resource("research_table"),
+            List.of(List.of("TT")),
+            Map.of('T', MultiblockKey.block(ArcanaBlocks.TABLE)),
+            ArcanaItems.SCRIBING_TOOLS,
+            () -> ArcanaBlocks.RESEARCH_TABLE.get().getName(),
+            ResearchTableBlock::formFromTables,
+            ScribingText.TABLE_NEEDS_PAIR::get);
+
+    @SubscribeEvent
+    public static void register(RegisterMultiblocksEvent event) {
+        event.register(RESEARCH_TABLE);
+    }
+
+    /** Lets every mod register its multiblocks, then allows no more. Called once, during common setup. */
+    public static void postRegisterEvent() {
+        ModLoader.get().postEventWrapContainerInModOrder(new RegisterMultiblocksEvent(ArcanaMultiblocks::add));
+        frozen = true;
+    }
+
+    private static void add(Multiblock multiblock) {
+        if (frozen) {
+            throw new IllegalStateException("Multiblocks can only be registered during RegisterMultiblocksEvent");
+        }
+        if (MULTIBLOCKS.putIfAbsent(multiblock.id(), multiblock) != null) {
+            throw new IllegalStateException("Multiblock " + multiblock.id() + " is already registered");
+        }
+    }
+
+    public static @Nullable Multiblock get(ResourceLocation id) {
+        return MULTIBLOCKS.get(id);
+    }
+
+    public static Collection<Multiblock> all() {
+        return Collections.unmodifiableCollection(MULTIBLOCKS.values());
+    }
+}

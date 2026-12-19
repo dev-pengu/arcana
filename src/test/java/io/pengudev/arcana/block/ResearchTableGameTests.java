@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -135,14 +136,17 @@ public class ResearchTableGameTests {
         helper.succeed();
     }
 
-    /** Uses scribing tools on a table as a player facing north would, and returns the player. */
+    /**
+     * Right-clicks a table with scribing tools as a player facing north would, through Forge's click
+     * event as the game does, and returns the player.
+     */
     private static ServerPlayer useTools(GameTestHelper helper, BlockPos table, ItemStack tools) {
         ServerPlayer player = FakePlayerFactory.get(helper.getLevel(),
                 new GameProfile(UUID.randomUUID(), "arcana_test"));
         player.setYRot(180);
         player.setItemInHand(InteractionHand.MAIN_HAND, tools);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(table), Direction.UP, table, false);
-        helper.getLevel().getBlockState(table).use(helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        ForgeHooks.onRightClickBlock(player, InteractionHand.MAIN_HAND, table, hit);
         return player;
     }
 

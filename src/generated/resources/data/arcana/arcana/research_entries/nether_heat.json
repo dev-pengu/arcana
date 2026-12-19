@@ -14,6 +14,11 @@
       "text": "Fire runs deeper below than it ever does above.",
       "title": "Nether Heat",
       "use_markdown_in_title": false
+    },
+    {
+      "type": "arcana:entity",
+      "entity": "minecraft:blaze",
+      "text": "Its rods hold the heat long after it dies."
     }
   ],
   "parents": [

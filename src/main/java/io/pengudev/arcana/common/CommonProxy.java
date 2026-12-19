@@ -7,6 +7,7 @@ import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaCreativeModeTabs;
 import io.pengudev.arcana.common.registry.ArcanaItems;
 import io.pengudev.arcana.common.registry.ArcanaMenus;
+import io.pengudev.arcana.common.registry.ArcanaMultiblocks;
 import io.pengudev.arcana.common.registry.ArcanaRecipes;
 import io.pengudev.arcana.common.registry.ArcanaRegistration;
 import io.pengudev.arcana.common.registry.ArcanaRegistries;
@@ -52,6 +53,7 @@ public class CommonProxy {
         e.enqueueWork(() -> {
             EntryPages.postRegisterEvent();
             KnowledgeTriggers.postRegisterEvent();
+            ArcanaMultiblocks.postRegisterEvent();
         });
     }
 

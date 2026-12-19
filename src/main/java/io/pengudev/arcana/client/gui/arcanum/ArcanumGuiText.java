@@ -26,6 +26,12 @@ public enum ArcanumGuiText implements LocalizationText {
     BACK_TO_TABS("Back to research"),
     /** Argument: the recipe id. Shown on a recipe page whose recipe isn't loaded. */
     RECIPE_NOT_FOUND("Recipe not found: %s"),
+    /** On an entity page whose entity isn't installed. Argument: the entity's id. */
+    UNKNOWN_ENTITY("Unknown entity: %s"),
+    /** On a multiblock page whose multiblock doesn't exist. Argument: the multiblock's id. */
+    UNKNOWN_MULTIBLOCK("Unknown multiblock: %s"),
+    /** A line of a multiblock's tooltip. Arguments: how many, and the block. */
+    MULTIBLOCK_NEEDS("%s × %s"),
     /** Heads a locked entry's knowledge trigger in its tooltip. */
     DISCOVER("Discover:"),
     /** Stands for a knowledge trigger that doesn't describe itself. */

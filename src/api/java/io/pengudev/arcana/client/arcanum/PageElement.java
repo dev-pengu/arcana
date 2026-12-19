@@ -68,7 +68,7 @@ public sealed interface PageElement {
     }
 
     /**
-     * A picture: a region of a texture, drawn at its own size.
+     * A picture: a region of a texture, drawn at its own size times {@code scale}.
      *
      * @param texture       the texture, e.g. {@code mymod:textures/gui/arcanum/ritual.png}
      * @param u             the region's left in the texture
@@ -77,14 +77,31 @@ public sealed interface PageElement {
      * @param height        the region's height
      * @param textureWidth  the texture's width
      * @param textureHeight the texture's height
+     * @param scale         how much bigger or smaller to draw it; 1 for its own size
      */
     record Image(ResourceLocation texture, int u, int v, int width, int height, int textureWidth,
-                 int textureHeight)
+                 int textureHeight, float scale)
             implements PageElement {
 
-        /** A region of a 256 by 256 texture. */
+        /** A region of a texture, drawn at its own size. */
+        public Image(ResourceLocation texture, int u, int v, int width, int height, int textureWidth,
+                     int textureHeight) {
+            this(texture, u, v, width, height, textureWidth, textureHeight, 1);
+        }
+
+        /** A region of a 256 by 256 texture, drawn at its own size. */
         public Image(ResourceLocation texture, int u, int v, int width, int height) {
             this(texture, u, v, width, height, 256, 256);
+        }
+
+        /** The width it is drawn at. */
+        public int drawnWidth() {
+            return Math.round(width * scale);
+        }
+
+        /** The height it is drawn at. */
+        public int drawnHeight() {
+            return Math.round(height * scale);
         }
     }
 

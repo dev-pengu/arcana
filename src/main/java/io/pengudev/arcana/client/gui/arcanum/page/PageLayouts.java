@@ -5,19 +5,29 @@ import io.pengudev.arcana.client.arcanum.PageElement;
 import io.pengudev.arcana.client.arcanum.PageLayout;
 import io.pengudev.arcana.client.event.RegisterPageLayoutsEvent;
 import io.pengudev.arcana.client.gui.arcanum.ArcanumGuiText;
+import io.pengudev.arcana.common.registry.ArcanaMultiblocks;
+import io.pengudev.arcana.common.research.page.EntityPage;
+import io.pengudev.arcana.common.research.page.ImagePage;
+import io.pengudev.arcana.common.research.page.MultiblockPage;
 import io.pengudev.arcana.common.research.page.RecipePage;
 import io.pengudev.arcana.common.research.page.SummaryPage;
 import io.pengudev.arcana.common.research.page.TextPage;
+import io.pengudev.arcana.multiblock.Multiblock;
 import io.pengudev.arcana.research.arcanum.ArcanumText;
+import io.pengudev.arcana.research.arcanum.EntityEntryPage;
 import io.pengudev.arcana.research.arcanum.EntryPage;
+import io.pengudev.arcana.research.arcanum.ImageEntryPage;
+import io.pengudev.arcana.research.arcanum.MultiblockEntryPage;
 import io.pengudev.arcana.research.arcanum.RecipeEntryPage;
 import io.pengudev.arcana.research.arcanum.SummaryEntryPage;
 import io.pengudev.arcana.research.arcanum.TextEntryPage;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraftforge.fml.ModLoader;
 
@@ -51,6 +61,9 @@ public final class PageLayouts {
         register(TextPage.TYPE, TextEntryPage.class, PageLayouts::text);
         register(SummaryPage.TYPE, SummaryEntryPage.class, PageLayouts::summary);
         register(RecipePage.TYPE, RecipeEntryPage.class, PageLayouts::recipe);
+        register(ImagePage.TYPE, ImageEntryPage.class, PageLayouts::image);
+        register(EntityPage.TYPE, EntityEntryPage.class, PageLayouts::entity);
+        register(MultiblockPage.TYPE, MultiblockEntryPage.class, PageLayouts::multiblock);
     }
 
     private static <T extends EntryPage> void register(ResourceLocation type, Class<T> pageClass,
@@ -126,6 +139,74 @@ public final class PageLayouts {
             elements.add(new PageElement.Recipe(id));
         } else {
             elements.add(PageElement.Text.of(ArcanumGuiText.RECIPE_NOT_FOUND.text(page.recipeId())
+                    .withStyle(style -> style.withColor(PageComposer.ERROR_COLOR))));
+        }
+        if (page.text() != null) {
+            elements.add(new PageElement.Text(page.text()));
+        }
+        return elements;
+    }
+
+    /** An image page: the title, the picture, then the text. */
+    private static List<PageElement> image(ImageEntryPage page) {
+        List<PageElement> elements = new ArrayList<>();
+        if (page.title() != null) {
+            elements.add(new PageElement.Title(page.title()));
+        }
+        elements.add(new PageElement.Image(page.image(), page.u(), page.v(), page.width(), page.height(),
+                page.textureWidth(), page.textureHeight(), page.scale()));
+        if (page.text() != null) {
+            elements.add(new PageElement.Text(page.text()));
+        }
+        return elements;
+    }
+
+    /**
+     * An entity page: the title, which defaults to the entity's name, the entity, then the text. An
+     * entity that isn't installed is shown as a line of red text instead.
+     */
+    private static List<PageElement> entity(EntityEntryPage page) {
+        List<PageElement> elements = new ArrayList<>();
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(page.entity()).orElse(null);
+        ArcanumText title = page.title();
+        if (title == null && type != null) {
+            title = new ArcanumText(type.getDescription());
+        }
+        if (title != null) {
+            elements.add(new PageElement.Title(title));
+        }
+        if (type != null) {
+            elements.add(new PageElement.Custom(page.height(), new EntityRenderer(page)));
+        } else {
+            elements.add(PageElement.Text.of(ArcanumGuiText.UNKNOWN_ENTITY.text(page.entity().toString())
+                    .withStyle(style -> style.withColor(PageComposer.ERROR_COLOR))));
+        }
+        if (page.text() != null) {
+            elements.add(new PageElement.Text(page.text()));
+        }
+        return elements;
+    }
+
+    /**
+     * A multiblock page: the title, which defaults to what the multiblock makes, the item to click it
+     * with above the structure, then the text. A multiblock that doesn't exist is shown as a line of
+     * red text instead.
+     */
+    private static List<PageElement> multiblock(MultiblockEntryPage page) {
+        List<PageElement> elements = new ArrayList<>();
+        Multiblock multiblock = ArcanaMultiblocks.get(page.multiblock());
+        ArcanumText title = page.title();
+        if (title == null && multiblock != null) {
+            title = new ArcanumText(multiblock.name());
+        }
+        if (title != null) {
+            elements.add(new PageElement.Title(title));
+        }
+        if (multiblock != null) {
+            MultiblockRenderer renderer = new MultiblockRenderer(multiblock);
+            elements.add(new PageElement.Custom(renderer.height(), renderer));
+        } else {
+            elements.add(PageElement.Text.of(ArcanumGuiText.UNKNOWN_MULTIBLOCK.text(page.multiblock().toString())
                     .withStyle(style -> style.withColor(PageComposer.ERROR_COLOR))));
         }
         if (page.text() != null) {

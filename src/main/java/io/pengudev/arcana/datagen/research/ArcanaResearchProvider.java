@@ -1,6 +1,8 @@
 package io.pengudev.arcana.datagen.research;
 
 import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.common.registry.ArcanaMultiblocks;
 import io.pengudev.arcana.common.research.trigger.AdvancementTrigger;
 import io.pengudev.arcana.common.research.trigger.AnyOfTrigger;
 import io.pengudev.arcana.common.research.trigger.CraftTrigger;
@@ -10,6 +12,7 @@ import io.pengudev.arcana.research.Knowledge;
 import net.minecraft.data.PackOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Items;
 
 import static io.pengudev.arcana.common.registry.ArcanaAspects.*;
@@ -86,6 +89,15 @@ public class ArcanaResearchProvider extends ResearchProvider {
                 .description(Component.literal("A book that grows with what you learn."))
                 .page(textPage("The Arcanum", "Everything you discover about the arcane is written here."))
                 .build();
+        entry("research_table", basics)
+                .parents(introduction)
+                .at(-2, -2)
+                .icon(ArcanaBlocks.TABLE.get())
+                .name(Component.literal("Research Table"))
+                .description(Component.literal("Somewhere to think."))
+                .page(multiblockPage(ArcanaMultiblocks.RESEARCH_TABLE,
+                        "Set two tables side by side and work them with scribing tools."))
+                .build();
         ResourceLocation aspectTheoryEntry = entry("aspect_theory", basics)
                 .knowledge(aspectTheory)
                 .parents(introduction)
@@ -153,6 +165,8 @@ public class ArcanaResearchProvider extends ResearchProvider {
                 .name(Component.literal("Primal Aspects"))
                 .description(Component.literal("Learned the moment aspect theory is."))
                 .page(textPage("Primal Aspects", "Air, earth, fire, water, order and chaos: the roots of all else."))
+                .page(imagePage("The Primal Sphere", Constants.resource("textures/research/elements_diagram.png"),
+                        0, 21, 104, 118, null))
                 .build();
         entry("glowing_dust", basics)
                 .knowledge(glowingDust)
@@ -180,6 +194,7 @@ public class ArcanaResearchProvider extends ResearchProvider {
                 .name(Component.literal("Nether Heat"))
                 .description(Component.literal("Learned by going there, or by studying what lives there."))
                 .page(textPage("Nether Heat", "Fire runs deeper below than it ever does above."))
+                .page(entityPage(EntityType.BLAZE, "Its rods hold the heat long after it dies."))
                 .build();
     }
 }

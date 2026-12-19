@@ -8,20 +8,26 @@ import io.pengudev.arcana.common.research.ResearchDataLoader;
 import io.pengudev.arcana.common.research.ResearchEntryImpl;
 import io.pengudev.arcana.common.research.ResearchJson;
 import io.pengudev.arcana.common.research.TabImpl;
+import io.pengudev.arcana.common.research.page.EntityPage;
+import io.pengudev.arcana.common.research.page.ImagePage;
+import io.pengudev.arcana.common.research.page.MultiblockPage;
 import io.pengudev.arcana.common.research.page.RecipePage;
 import io.pengudev.arcana.common.research.page.SummaryPage;
 import io.pengudev.arcana.common.research.page.TextPage;
+import io.pengudev.arcana.multiblock.Multiblock;
 import io.pengudev.arcana.research.Knowledge;
 import io.pengudev.arcana.research.KnowledgeTrigger;
 import io.pengudev.arcana.research.arcanum.ArcanumText;
 import io.pengudev.arcana.research.arcanum.EntryPage;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
@@ -120,6 +126,24 @@ public abstract class ResearchProvider implements DataProvider {
     /** A page showing a recipe, with text under it. */
     protected static RecipePage recipePage(ResourceLocation recipe, @Nullable String text) {
         return new RecipePage("", null, recipe.toString(), text == null ? null : new ArcanumText(text));
+    }
+
+    /** A page showing a region of a 256 by 256 texture, with a title and text under it. */
+    protected static ImagePage imagePage(String title, ResourceLocation texture, int u, int v, int width, int height,
+                                         @Nullable String text) {
+        return new ImagePage("", new ArcanumText(title), texture, u, v, width, height, 256, 256, 1,
+                text == null ? null : new ArcanumText(text));
+    }
+
+    /** A page showing an entity, named after it, turning, with text under it. */
+    protected static EntityPage entityPage(EntityType<?> entity, @Nullable String text) {
+        return new EntityPage("", null, BuiltInRegistries.ENTITY_TYPE.getKey(entity), "", 1, EntityPage.DEFAULT_HEIGHT,
+                true, text == null ? null : new ArcanumText(text));
+    }
+
+    /** A page showing how to assemble a multiblock, named after what it makes, with text under it. */
+    protected static MultiblockPage multiblockPage(Multiblock multiblock, @Nullable String text) {
+        return new MultiblockPage("", null, multiblock.id(), text == null ? null : new ArcanumText(text));
     }
 
     @Override
