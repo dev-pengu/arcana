@@ -2,6 +2,7 @@ package io.pengudev.arcana.research;
 
 import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.aspect.AspectList;
+import io.pengudev.arcana.corruption.CorruptionType;
 import io.pengudev.arcana.module.KnowledgeAPI;
 
 import net.minecraft.resources.ResourceLocation;
@@ -12,6 +13,7 @@ import com.mojang.serialization.DataResult;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * A piece of knowledge a player can unlock, such as how to build an arcane workbench. Research
@@ -88,6 +90,22 @@ public interface Knowledge {
     /** Returns whether this knowledge has a {@linkplain #trigger() trigger}. */
     default boolean triggered() {
         return trigger() != null;
+    }
+
+    /**
+     * Returns the corruption a player gains when they unlock this knowledge, by kind; empty if none.
+     * Knowledge that gives any is {@linkplain #forbidden() forbidden}.
+     */
+    default Map<CorruptionType, Integer> corruption() {
+        return Map.of();
+    }
+
+    /**
+     * Returns whether this is forbidden knowledge: unlocking it gives {@linkplain #corruption()
+     * corruption}. The arcanum marks it and warns before it is researched.
+     */
+    default boolean forbidden() {
+        return !corruption().isEmpty();
     }
 
     /** Writes this knowledge in its datapack file format, without its id. */

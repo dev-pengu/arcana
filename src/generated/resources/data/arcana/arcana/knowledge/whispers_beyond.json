@@ -1,0 +1,22 @@
+{
+  "aspects": [
+    {
+      "amount": 2.0,
+      "aspect": "arcana:vacuum"
+    },
+    {
+      "amount": 2.0,
+      "aspect": "arcana:darkness"
+    }
+  ],
+  "complexity": 2,
+  "corruption": {
+    "common": 2,
+    "permanent": 1,
+    "temporary": 5
+  },
+  "prerequisites": [
+    "arcana:aspect_theory"
+  ],
+  "unlock": "research"
+}

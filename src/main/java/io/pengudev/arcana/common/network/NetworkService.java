@@ -3,6 +3,7 @@ package io.pengudev.arcana.common.network;
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.client.ClientPacketHandler;
 import io.pengudev.arcana.common.network.packet.CloseArcanumPacket;
+import io.pengudev.arcana.common.network.packet.CorruptionPacket;
 import io.pengudev.arcana.common.network.packet.DiscoveredAspectsPacket;
 import io.pengudev.arcana.common.network.packet.KnowledgeDeltaPacket;
 import io.pengudev.arcana.common.network.packet.PurchaseKnowledgePacket;
@@ -137,6 +138,7 @@ public class NetworkService {
         register(ScanToastPacket.class, ScanToastPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(ScanLackingPacket.class, ScanLackingPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(TriggerProgressPacket.class, TriggerProgressPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(CorruptionPacket.class, CorruptionPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(RequestKnowledgeSyncPacket.class, RequestKnowledgeSyncPacket::decode,
                 NetworkDirection.PLAY_TO_SERVER);
         register(CloseArcanumPacket.class, CloseArcanumPacket::decode, NetworkDirection.PLAY_TO_SERVER);

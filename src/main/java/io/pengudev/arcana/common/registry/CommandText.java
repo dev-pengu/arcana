@@ -104,6 +104,16 @@ public enum CommandText implements LocalizationText {
     ASPECTS_RESET("Forgot %s aspects %s had discovered"),
     /** Arguments: the player, the count, the aspects. */
     ASPECTS_LIST("%s knows %s aspects: %s"),
+    /** Arguments: the player, the total, permanent, common, temporary. */
+    CORRUPTION_GET("%s has %s corruption: %s permanent, %s common, %s temporary"),
+    /** Arguments: the player, the kind, the new amount. */
+    CORRUPTION_SET("%s's %s corruption is now %s"),
+    /** Arguments: what was typed. */
+    CORRUPTION_UNKNOWN_KIND("Unknown corruption kind: %s"),
+    /** Arguments: the kind. */
+    CORRUPTION_NOT_REMOVABLE("%s corruption can't be removed; use set"),
+    /** Arguments: the amount removed, the player. */
+    CORRUPTION_RESET("Removed %s corruption from %s"),
     ;
 
     @Getter

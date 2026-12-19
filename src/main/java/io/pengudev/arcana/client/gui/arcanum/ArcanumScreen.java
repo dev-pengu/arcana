@@ -1,12 +1,15 @@
 package io.pengudev.arcana.client.gui.arcanum;
 
 import io.pengudev.arcana.ArcanaAPI;
+import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.aspect.AspectStack;
+import io.pengudev.arcana.common.corruption.CorruptionText;
 import io.pengudev.arcana.common.network.NetworkService;
 import io.pengudev.arcana.common.network.packet.PurchaseKnowledgePacket;
 import io.pengudev.arcana.common.network.packet.WriteResearchNotePacket;
 import io.pengudev.arcana.common.registry.ArcanaItems;
 import io.pengudev.arcana.common.research.ResearchNotes;
+import io.pengudev.arcana.corruption.CorruptionType;
 import io.pengudev.arcana.module.KnowledgeAPI;
 import io.pengudev.arcana.module.ResearchAPI;
 import io.pengudev.arcana.module.ResearchPointsAPI;
@@ -77,6 +80,15 @@ public class ArcanumScreen extends Screen implements ArcanumView {
     private static final int ARROW_WIDTH = 12;
     private static final int ARROW_HEIGHT = 6;
     private static final int FRAME_DEPTH = 250;
+    private static final int FRAME_SLICE_SIZE = 140;
+    private static final int FRAME_SLICE_CORNER = 69;
+    private static final ResourceLocation CORRUPTION_ICON = Constants.resource("textures/research/eldritch.png");
+    private static final int CORRUPTION_INSET = 4;
+    private static final ResourceLocation FORBIDDEN_CLOUD = Constants
+            .resource("textures/gui/research/forbidden_cloud.png");
+    private static final int CLOUD_SIZE = 40;
+    private static final int CLOUD_FRAMES = 16;
+    private static final int CLOUD_FRAME_MILLIS = 150;
     private static final int ENTRY_CLICKABLE_RADIUS = 11;
     private static final double CLICK_DRAG_TOLERANCE = 3;
     private static final float BACKGROUND_PARALLAX = 0.5F;
@@ -343,6 +355,7 @@ public class ArcanumScreen extends Screen implements ArcanumView {
         renderFrame(graphics);
         graphics.pose().popPose();
         renderPageArrows(graphics, mouseX, mouseY);
+        renderCorruption(graphics);
         if (tab == null) {
             graphics.drawCenteredString(font, ArcanumGuiText.NOTHING_TO_READ.text(), width / 2, height / 2 - 4,
                     0xFFFFFF);
@@ -422,6 +435,10 @@ public class ArcanumScreen extends Screen implements ArcanumView {
             }
             boolean unlocked = this.unlocked.contains(entry);
             boolean pulsing = researchable.contains(entry);
+            Knowledge knowledge = entry.knowledge();
+            if (knowledge != null && knowledge.forbidden()) {
+                renderCloud(graphics, x, y);
+            }
             graphics.pose().pushPose();
             if (pulsing) {
                 float wave = (float) (0.5 +
@@ -448,9 +465,77 @@ public class ArcanumScreen extends Screen implements ArcanumView {
         }
     }
 
+    private static void renderCloud(GuiGraphics graphics, int centreX, int centreY) {
+        int frame = (int) (Util.getMillis() / CLOUD_FRAME_MILLIS % CLOUD_FRAMES);
+        RenderSystem.enableBlend();
+        graphics.blit(FORBIDDEN_CLOUD, centreX - CLOUD_SIZE / 2, centreY - CLOUD_SIZE / 2, 0, frame * CLOUD_SIZE,
+                CLOUD_SIZE, CLOUD_SIZE, CLOUD_SIZE, CLOUD_SIZE * CLOUD_FRAMES);
+        RenderSystem.disableBlend();
+    }
+
+    private int corruptionX() {
+        return contentLeft() + CORRUPTION_INSET;
+    }
+
+    private int corruptionY() {
+        return contentBottom() - CORRUPTION_INSET - 16;
+    }
+
+    /** The player's corruption, in the content's bottom left corner, once they have any. */
+    private void renderCorruption(GuiGraphics graphics) {
+        int total = ArcanaAPI.get().corruption().total(player());
+        if (total <= 0) {
+            return;
+        }
+        graphics.pose().pushPose();
+        graphics.pose().translate(0, 0, FRAME_DEPTH);
+        graphics.blit(CORRUPTION_ICON, corruptionX(), corruptionY(), 0, 0, 16, 16, 16, 16);
+        graphics.drawString(font, String.valueOf(total), corruptionX() + 18, corruptionY() + 4, 0xC080FF);
+        graphics.pose().popPose();
+    }
+
+    private List<Component> corruptionTooltip() {
+        List<Component> lines = new ArrayList<>();
+        lines.add(ArcanumGuiText.CORRUPTION_TOTAL.text(ArcanaAPI.get().corruption().total(player()))
+                .withStyle(ChatFormatting.DARK_PURPLE));
+        for (CorruptionType type : CorruptionType.values()) {
+            lines.add(ArcanumGuiText.CORRUPTION_KIND.text(CorruptionText.name(type),
+                    ArcanaAPI.get().corruption().get(player(), type)).withStyle(ChatFormatting.GRAY));
+        }
+        return lines;
+    }
+
+    /**
+     * The frame's border, from the 140 by 140 nine-slice in {@link ArcanumTextures#MENU_RESIZABLE}. Its
+     * edges are the same along their length, so they are stretched rather than tiled, and its middle is
+     * empty, so it isn't drawn: 8 blits, where {@code blitNineSliced} tiles the 2 pixel middle and
+     * edges in thousands, which cost about 17 ms a frame.
+     */
+    private void renderFrameBorder(GuiGraphics graphics) {
+        ResourceLocation texture = ArcanumTextures.MENU_RESIZABLE;
+        int corner = FRAME_SLICE_CORNER;
+        int edge = FRAME_SLICE_SIZE - 2 * corner;
+        int right = frameX + frameWidth - corner;
+        int bottom = frameY + frameHeight - corner;
+        int innerWidth = frameWidth - 2 * corner;
+        int innerHeight = frameHeight - 2 * corner;
+        int far = FRAME_SLICE_SIZE - corner;
+        graphics.blit(texture, frameX, frameY, 0, 0, corner, corner);
+        graphics.blit(texture, right, frameY, far, 0, corner, corner);
+        graphics.blit(texture, frameX, bottom, 0, far, corner, corner);
+        graphics.blit(texture, right, bottom, far, far, corner, corner);
+        if (innerWidth > 0) {
+            graphics.blit(texture, frameX + corner, frameY, innerWidth, corner, corner, 0, edge, corner, 256, 256);
+            graphics.blit(texture, frameX + corner, bottom, innerWidth, corner, corner, far, edge, corner, 256, 256);
+        }
+        if (innerHeight > 0) {
+            graphics.blit(texture, frameX, frameY + corner, corner, innerHeight, 0, corner, corner, edge, 256, 256);
+            graphics.blit(texture, right, frameY + corner, corner, innerHeight, far, corner, corner, edge, 256, 256);
+        }
+    }
+
     private void renderFrame(GuiGraphics graphics) {
-        graphics.blitNineSliced(ArcanumTextures.MENU_RESIZABLE, frameX, frameY, frameWidth, frameHeight, 69, 69, 69,
-                69, 140, 140, 0, 0);
+        renderFrameBorder(graphics);
         int middleX = frameX + frameWidth / 2;
         int middleY = frameY + frameHeight / 2;
         graphics.blit(ArcanumTextures.MENU_RESIZABLE, middleX - 36, frameY, 140, 0, 72, 17);
@@ -466,6 +551,11 @@ public class ArcanumScreen extends Screen implements ArcanumView {
         Tab hoveredTab = tabAt(mouseX, mouseY);
         if (hoveredTab != null) {
             graphics.renderTooltip(font, Component.translatable(hoveredTab.name()), mouseX, mouseY);
+            return;
+        }
+        if (ArcanaAPI.get().corruption().total(player()) > 0 &&
+                within(mouseX, mouseY, corruptionX(), corruptionY(), 16, 16)) {
+            graphics.renderComponentTooltip(font, corruptionTooltip(), mouseX, mouseY);
             return;
         }
         ResearchEntry hovered = entryAt(mouseX, mouseY);
@@ -491,6 +581,12 @@ public class ArcanumScreen extends Screen implements ArcanumView {
                 lines.add(Either.right(new PrerequisiteTooltip(nameOf(prerequisite),
                         knowledge().hasUnlocked(player(), prerequisite))));
             }
+        }
+        if (needed != null && needed.forbidden() && !research().isUnlocked(player(), entry)) {
+            lines.add(Either.left(ArcanumGuiText.FORBIDDEN.text().withStyle(ChatFormatting.DARK_PURPLE)));
+            needed.corruption().forEach((type, amount) -> lines.add(Either.left(
+                    ArcanumGuiText.CORRUPTION_GAIN.text(amount, CorruptionText.name(type))
+                            .withStyle(ChatFormatting.DARK_PURPLE))));
         }
         KnowledgeTrigger trigger = needed != null ? needed.trigger() : null;
         if (trigger != null && !research().isUnlocked(player(), entry)) {

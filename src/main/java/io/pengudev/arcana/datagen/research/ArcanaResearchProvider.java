@@ -7,6 +7,7 @@ import io.pengudev.arcana.common.research.trigger.AdvancementTrigger;
 import io.pengudev.arcana.common.research.trigger.AnyOfTrigger;
 import io.pengudev.arcana.common.research.trigger.CraftTrigger;
 import io.pengudev.arcana.common.research.trigger.ScanTrigger;
+import io.pengudev.arcana.corruption.CorruptionType;
 import io.pengudev.arcana.research.Knowledge;
 
 import net.minecraft.data.PackOutput;
@@ -67,6 +68,14 @@ public class ArcanaResearchProvider extends ResearchProvider {
                 .trigger(AnyOfTrigger.of(
                         new AdvancementTrigger(new ResourceLocation("story/enter_the_nether")),
                         ScanTrigger.item(Items.BLAZE_ROD)))
+                .build();
+        ResourceLocation whispers = knowledge("whispers_beyond")
+                .prerequisites(aspectTheory)
+                .aspects(aspect(VACUUM, 2), aspect(DARKNESS, 2))
+                .complexity(2)
+                .corruption(CorruptionType.PERMANENT, 1)
+                .corruption(CorruptionType.COMMON, 2)
+                .corruption(CorruptionType.TEMPORARY, 5)
                 .build();
         ResourceLocation workedWood = knowledge("worked_wood")
                 .prerequisites(aspectTheory)
@@ -195,6 +204,17 @@ public class ArcanaResearchProvider extends ResearchProvider {
                 .description(Component.literal("Learned by going there, or by studying what lives there."))
                 .page(textPage("Nether Heat", "Fire runs deeper below than it ever does above."))
                 .page(entityPage(EntityType.BLAZE, "Its rods hold the heat long after it dies."))
+                .build();
+        entry("whispers_beyond", basics)
+                .knowledge(whispers)
+                .parents(aspectTheoryEntry)
+                .at(-1, -2)
+                .icon(Items.ECHO_SHARD)
+                .name(Component.literal("Whispers Beyond"))
+                .description(Component.literal("Some things should not be listened to."))
+                .page(textPage("Whispers Beyond",
+                        "There are voices in the dark between aspects. Listening to them teaches much, " +
+                                "and costs more."))
                 .build();
     }
 }

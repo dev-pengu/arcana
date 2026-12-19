@@ -43,7 +43,6 @@ public class ResearchTableBlockEntity extends BlockEntity implements MenuProvide
     public static final int NOTE_SLOT = 1;
     public static final int SLOTS = 2;
 
-    @Getter
     private final ItemStackHandler inventory = new ItemStackHandler(SLOTS) {
 
         @Override

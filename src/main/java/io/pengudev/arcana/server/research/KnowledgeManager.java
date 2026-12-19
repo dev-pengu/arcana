@@ -233,7 +233,7 @@ public final class KnowledgeManager {
      * Returns whether packets can be sent to the player. Players without a real connection, such as
      * other mods' fake players, can't be sent to: Forge fails trying.
      */
-    static boolean canReceivePackets(ServerPlayer player) {
+    public static boolean canReceivePackets(ServerPlayer player) {
         return !(player instanceof FakePlayer) && player.connection != null &&
                 player.connection.connection.channel() != null;
     }

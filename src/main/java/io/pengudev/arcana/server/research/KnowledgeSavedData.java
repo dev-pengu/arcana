@@ -1,6 +1,7 @@
 package io.pengudev.arcana.server.research;
 
 import io.pengudev.arcana.Persistable;
+import io.pengudev.arcana.common.corruption.PlayerCorruption;
 import io.pengudev.arcana.common.research.PlayerKnowledge;
 import io.pengudev.arcana.common.research.PlayerScans;
 import io.pengudev.arcana.common.research.ResearchPoints;
@@ -32,6 +33,7 @@ public class KnowledgeSavedData extends SavedData {
     private final Map<UUID, PlayerKnowledge> players = new HashMap<>();
     private final Map<UUID, ResearchPoints> points = new HashMap<>();
     private final Map<UUID, PlayerScans> scans = new HashMap<>();
+    private final Map<UUID, PlayerCorruption> corruption = new HashMap<>();
     /** Each player's trigger progress, by trigger type, for the types whose progress has been asked for. */
     private final Map<UUID, Map<ResourceLocation, Persistable>> triggers = new HashMap<>();
     /** Each player's saved trigger progress as loaded, kept so types not asked for, or gone, aren't lost. */
@@ -64,6 +66,14 @@ public class KnowledgeSavedData extends SavedData {
      */
     public PlayerScans scans(UUID player) {
         return scans.computeIfAbsent(player, uuid -> new PlayerScans());
+    }
+
+    /**
+     * Returns a player's corruption, creating it empty if they have none. Call {@link #setDirty()}
+     * after changing it.
+     */
+    public PlayerCorruption corruption(UUID player) {
+        return corruption.computeIfAbsent(player, uuid -> new PlayerCorruption());
     }
 
     /**
@@ -103,6 +113,9 @@ public class KnowledgeSavedData extends SavedData {
                 PlayerScans playerScans = new PlayerScans();
                 playerScans.load(tag);
                 data.scans.put(uuid, playerScans);
+                PlayerCorruption playerCorruption = new PlayerCorruption();
+                playerCorruption.load(tag);
+                data.corruption.put(uuid, playerCorruption);
                 if (tag.contains("triggers")) {
                     data.triggerTags.put(uuid, tag.getCompound("triggers"));
                 }
@@ -134,6 +147,13 @@ public class KnowledgeSavedData extends SavedData {
             if (!playerScans.isEmpty()) {
                 CompoundTag tag = playersTag.getCompound(uuid.toString());
                 playerScans.save(tag);
+                playersTag.put(uuid.toString(), tag);
+            }
+        });
+        corruption.forEach((uuid, playerCorruption) -> {
+            if (!playerCorruption.isEmpty()) {
+                CompoundTag tag = playersTag.getCompound(uuid.toString());
+                playerCorruption.save(tag);
                 playersTag.put(uuid.toString(), tag);
             }
         });

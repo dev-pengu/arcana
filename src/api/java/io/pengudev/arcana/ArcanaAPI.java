@@ -2,6 +2,7 @@ package io.pengudev.arcana;
 
 import io.pengudev.arcana.internal.ArcanaAPIHolder;
 import io.pengudev.arcana.module.AspectAPI;
+import io.pengudev.arcana.module.CorruptionAPI;
 import io.pengudev.arcana.module.KnowledgeAPI;
 import io.pengudev.arcana.module.MultiblockAPI;
 import io.pengudev.arcana.module.ResearchAPI;
@@ -67,4 +68,6 @@ public interface ArcanaAPI {
     ScanAPI scanning();
 
     MultiblockAPI multiblocks();
+
+    CorruptionAPI corruption();
 }

@@ -12,11 +12,12 @@ import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket;
 import io.pengudev.arcana.common.registry.ArcanaCommands;
 import io.pengudev.arcana.common.research.ResearchData;
 import io.pengudev.arcana.common.research.ResearchDataLoader;
+import io.pengudev.arcana.server.corruption.CorruptionManager;
 import io.pengudev.arcana.server.research.KnowledgeManager;
 import io.pengudev.arcana.server.research.ResearchPointsManager;
 import io.pengudev.arcana.server.research.ScanManager;
-import io.pengudev.arcana.server.research.TriggerManager;
 import io.pengudev.arcana.server.research.ScannerTracker;
+import io.pengudev.arcana.server.research.TriggerManager;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.AddReloadListenerEvent;
@@ -78,6 +79,7 @@ public class ForgeCommonEventListener {
             ResearchPointsManager.sync(player);
             ScanManager.sync(player);
             TriggerManager.sync(player);
+            CorruptionManager.sync(player);
             KnowledgeManager.unlockAutomatic(player);
         }
     }

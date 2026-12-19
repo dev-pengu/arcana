@@ -50,6 +50,14 @@ public enum ArcanumGuiText implements LocalizationText {
     CLICK_TO_WRITE_NOTE("Click to write a research note"),
     /** On a research entry the player carries a note for. */
     HAS_NOTE("Solve your research note at a research table"),
+    /** Heads the corruption forbidden knowledge brings, in its tooltip. */
+    FORBIDDEN("Forbidden knowledge. Learning it brings:"),
+    /** A line of what forbidden knowledge brings. Arguments: how much, the kind. */
+    CORRUPTION_GAIN("+%s %s corruption"),
+    /** Heads the player's corruption, in the arcanum. Argument: the total. */
+    CORRUPTION_TOTAL("Corruption: %s"),
+    /** A line of the player's corruption. Arguments: the kind, how much. */
+    CORRUPTION_KIND("%s: %s"),
     /** Under the cost of purchase knowledge the player can buy now. */
     CLICK_TO_PURCHASE("Click to research"),
     /** Under the cost of purchase knowledge the player can't afford. */

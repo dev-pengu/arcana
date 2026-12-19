@@ -3,17 +3,22 @@ package io.pengudev.arcana.common.research;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.common.aspect.WholeAspects;
 import io.pengudev.arcana.common.research.trigger.KnowledgeTriggers;
+import io.pengudev.arcana.corruption.CorruptionType;
 import io.pengudev.arcana.research.Knowledge;
 import io.pengudev.arcana.research.KnowledgeTrigger;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Knowledge loaded from a datapack file:
@@ -33,17 +38,25 @@ import java.util.List;
  */
 public record KnowledgeImpl(ResourceLocation id, List<Knowledge> preRequisite, AspectList aspects,
                             int complexity,
-                            UnlockMethod unlockMethod, boolean milestone, @Nullable KnowledgeTrigger trigger)
+                            UnlockMethod unlockMethod, boolean milestone, @Nullable KnowledgeTrigger trigger,
+                            Map<CorruptionType, Integer> corruption)
         implements Knowledge {
 
     public KnowledgeImpl {
         preRequisite = List.copyOf(preRequisite);
+        Map<CorruptionType, Integer> given = new EnumMap<>(CorruptionType.class);
+        corruption.forEach((type, amount) -> {
+            if (amount > 0) {
+                given.put(type, amount);
+            }
+        });
+        corruption = given.isEmpty() ? Map.of() : Collections.unmodifiableMap(given);
     }
 
     /** A file read but not yet linked: its prerequisites are still ids. */
     public record Unlinked(ResourceLocation id, List<ResourceLocation> prerequisites, AspectList aspects,
                            int complexity, UnlockMethod unlockMethod, boolean milestone,
-                           @Nullable KnowledgeTrigger trigger) {
+                           @Nullable KnowledgeTrigger trigger, Map<CorruptionType, Integer> corruption) {
 
         public static Unlinked read(ResourceLocation id, JsonObject json) {
             AspectList aspects = json.has("aspects") ?
@@ -63,11 +76,36 @@ public record KnowledgeImpl(ResourceLocation id, List<Knowledge> preRequisite, A
             return new Unlinked(id, ResearchJson.ids(json, "prerequisites"), aspects, complexity, method,
                     GsonHelper.getAsBoolean(json, "milestone", false),
                     json.has("trigger") ?
-                            KnowledgeTriggers.read(GsonHelper.getAsJsonObject(json, "trigger")) : null);
+                            KnowledgeTriggers.read(GsonHelper.getAsJsonObject(json, "trigger")) : null,
+                    readCorruption(json));
+        }
+
+        /** Reads {@code "corruption": {"permanent": 1, "common": 3}}; kinds left out are 0. */
+        private static Map<CorruptionType, Integer> readCorruption(JsonObject json) {
+            if (!json.has("corruption")) {
+                return Map.of();
+            }
+            Map<CorruptionType, Integer> corruption = new EnumMap<>(CorruptionType.class);
+            for (Map.Entry<String, JsonElement> entry : GsonHelper.getAsJsonObject(json, "corruption").entrySet()) {
+                CorruptionType type = CorruptionType.byName(entry.getKey());
+                if (type == null) {
+                    throw new com.google.gson.JsonParseException(
+                            "'corruption' kinds are permanent, common and temporary, not '%s'".formatted(entry.getKey()));
+                }
+                int amount = GsonHelper.convertToInt(entry.getValue(), "corruption." + entry.getKey());
+                if (amount < 0) {
+                    throw new com.google.gson.JsonParseException("'corruption' amounts can't be negative");
+                }
+                if (amount > 0) {
+                    corruption.put(type, amount);
+                }
+            }
+            return corruption;
         }
 
         public KnowledgeImpl link(List<Knowledge> prerequisites) {
-            return new KnowledgeImpl(id, prerequisites, aspects, complexity, unlockMethod, milestone, trigger);
+            return new KnowledgeImpl(id, prerequisites, aspects, complexity, unlockMethod, milestone, trigger,
+                    corruption);
         }
     }
 
@@ -87,6 +125,11 @@ public record KnowledgeImpl(ResourceLocation id, List<Knowledge> preRequisite, A
         }
         if (trigger != null) {
             json.add("trigger", trigger.serialize());
+        }
+        if (!corruption.isEmpty()) {
+            JsonObject kinds = new JsonObject();
+            corruption.forEach((type, amount) -> kinds.addProperty(type.serializedName(), amount));
+            json.add("corruption", kinds);
         }
         return json;
     }

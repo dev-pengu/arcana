@@ -14,6 +14,7 @@ import io.pengudev.arcana.common.research.page.MultiblockPage;
 import io.pengudev.arcana.common.research.page.RecipePage;
 import io.pengudev.arcana.common.research.page.SummaryPage;
 import io.pengudev.arcana.common.research.page.TextPage;
+import io.pengudev.arcana.corruption.CorruptionType;
 import io.pengudev.arcana.multiblock.Multiblock;
 import io.pengudev.arcana.research.Knowledge;
 import io.pengudev.arcana.research.KnowledgeTrigger;
@@ -37,6 +38,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -193,6 +195,7 @@ public abstract class ResearchProvider implements DataProvider {
         private Knowledge.UnlockMethod unlockMethod = Knowledge.UnlockMethod.RESEARCH;
         private boolean milestone;
         private @Nullable KnowledgeTrigger trigger;
+        private final Map<CorruptionType, Integer> corruption = new EnumMap<>(CorruptionType.class);
 
         private KnowledgeBuilder(ResourceLocation id) {
             this.id = id;
@@ -234,6 +237,12 @@ public abstract class ResearchProvider implements DataProvider {
             return this;
         }
 
+        /** Makes it forbidden: unlocking it gives this much of a kind of corruption. */
+        public KnowledgeBuilder corruption(CorruptionType type, int amount) {
+            corruption.put(type, amount);
+            return this;
+        }
+
         /** Adds the file and returns its id. */
         public ResourceLocation build() {
             JsonObject json = new JsonObject();
@@ -250,6 +259,11 @@ public abstract class ResearchProvider implements DataProvider {
             }
             if (trigger != null) {
                 json.add("trigger", trigger.serialize());
+            }
+            if (!corruption.isEmpty()) {
+                JsonObject kinds = new JsonObject();
+                corruption.forEach((type, amount) -> kinds.addProperty(type.serializedName(), amount));
+                json.add("corruption", kinds);
             }
             return add(knowledge, "knowledge", id, json, KnowledgeImpl.Unlinked::read);
         }
