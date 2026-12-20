@@ -1,0 +1,6 @@
+{
+  "sources": [
+    { "type": "directory", "source": "models/wands", "prefix": "models/wands/" },
+    { "type": "directory", "source": "models/gauntlet", "prefix": "models/gauntlet/" }
+  ]
+}

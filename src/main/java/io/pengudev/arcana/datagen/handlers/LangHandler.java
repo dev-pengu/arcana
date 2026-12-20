@@ -5,13 +5,18 @@ import io.pengudev.arcana.client.gui.arcanum.ArcanumGuiText;
 import io.pengudev.arcana.common.corruption.CorruptionText;
 import io.pengudev.arcana.common.item.ScannerText;
 import io.pengudev.arcana.common.item.ScribingText;
+import io.pengudev.arcana.common.item.WandText;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
-import io.pengudev.arcana.common.registry.ArcanaRegistries;
 import io.pengudev.arcana.common.registry.CommandText;
 import io.pengudev.arcana.common.research.trigger.TriggerText;
+import io.pengudev.arcana.common.wand.ArcanaParts;
 import io.pengudev.arcana.integration.jade.JadeConfig;
 import io.pengudev.arcana.integration.recipeviewer.AspectSource;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerText;
+import io.pengudev.arcana.wand.Cap;
+import io.pengudev.arcana.wand.Core;
+import io.pengudev.arcana.wand.DeviceType;
+import io.pengudev.arcana.wand.Focus;
 
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -50,6 +55,10 @@ public class LangHandler {
         for (CorruptionText text : CorruptionText.values()) {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
+        for (WandText text : WandText.values()) {
+            provider.add(text.getTranslationKey(), text.getEnglishText());
+        }
+        wandPartTranslations(provider);
         for (ArcanumGuiText text : ArcanumGuiText.values()) {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
@@ -64,85 +73,99 @@ public class LangHandler {
         aspectTranslations(provider);
     }
 
-    private static void aspectTranslations(RegistrateLangProvider provider) {
-      aspectTranslation(provider, ArcanaAspects.EMPTY, "empty");
-      aspectTranslation(provider, ArcanaAspects.DUMMY, "dummy");
-      aspectTranslation(provider, ArcanaAspects.AIR, "aer");
-      aspectTranslation(provider, ArcanaAspects.CHAOS, "perditio");
-      aspectTranslation(provider, ArcanaAspects.FIRE, "ignis");
-      aspectTranslation(provider, ArcanaAspects.WATER, "aqua");
-      aspectTranslation(provider, ArcanaAspects.EARTH, "terra");
-      aspectTranslation(provider, ArcanaAspects.ORDER, "ordo");
-      aspectTranslation(provider, ArcanaAspects.ICE, "gelum");
-      aspectTranslation(provider, ArcanaAspects.LIGHT, "lux");
-      aspectTranslation(provider, ArcanaAspects.MOVEMENT, "motus");
-      aspectTranslation(provider, ArcanaAspects.EXCHANGE, "permutatio");
-      aspectTranslation(provider, ArcanaAspects.ENERGY, "potentia");
-      aspectTranslation(provider, ArcanaAspects.VACUUM, "vacuos");
-      aspectTranslation(provider, ArcanaAspects.LIFE, "victus");
-      aspectTranslation(provider, ArcanaAspects.CRYSTAL, "vitreus");
-      aspectTranslation(provider, ArcanaAspects.BEAST, "bestia");
-      aspectTranslation(provider, ArcanaAspects.PLANT, "herba");
-      aspectTranslation(provider, ArcanaAspects.JOURNEY, "iter");
-      aspectTranslation(provider, ArcanaAspects.SLIME, "limus");
-      aspectTranslation(provider, ArcanaAspects.METAL, "metallum");
-      aspectTranslation(provider, ArcanaAspects.DEATH, "mortuus");
-      aspectTranslation(provider, ArcanaAspects.DARKNESS, "tenebrae");
-      aspectTranslation(provider, ArcanaAspects.IMPRISON, "vinculum");
-      aspectTranslation(provider, ArcanaAspects.FLIGHT, "volatus");
-      aspectTranslation(provider, ArcanaAspects.ENDER, "alienis");
-      aspectTranslation(provider, ArcanaAspects.TREE, "arbor");
-      aspectTranslation(provider, ArcanaAspects.FLESH, "corpus");
-      aspectTranslation(provider, ArcanaAspects.UNDEAD, "exanimis");
-      aspectTranslation(provider, ArcanaAspects.GLUTTONY, "gula");
-      aspectTranslation(provider, ArcanaAspects.NETHER, "infernus");
-      aspectTranslation(provider, ArcanaAspects.SPIRIT, "spiritus");
-      aspectTranslation(provider, ArcanaAspects.PRIDE, "superbia");
-      aspectTranslation(provider, ArcanaAspects.MANA, "praecantatio");
-      aspectTranslation(provider, ArcanaAspects.TAINT, "vitium");
-      aspectTranslation(provider, ArcanaAspects.MIND, "cognitio");
-      aspectTranslation(provider, ArcanaAspects.SLOTH, "desidia");
-      aspectTranslation(provider, ArcanaAspects.LUST, "luxuria");
-      aspectTranslation(provider, ArcanaAspects.SENSES, "sensus");
-      aspectTranslation(provider, ArcanaAspects.HUMAN, "humanus");
-      aspectTranslation(provider, ArcanaAspects.ENVY, "invidia");
-      aspectTranslation(provider, ArcanaAspects.TOOL, "instrumentum");
-      aspectTranslation(provider, ArcanaAspects.GREED, "lucrum");
-      aspectTranslation(provider, ArcanaAspects.MINING, "perfodio");
-      aspectTranslation(provider, ArcanaAspects.CRAFTING, "fabrico");
-      aspectTranslation(provider, ArcanaAspects.MACHINE, "machina");
-      aspectTranslation(provider, ArcanaAspects.HARVEST, "meto");
-      aspectTranslation(provider, ArcanaAspects.SEEDS, "messis");
-      aspectTranslation(provider, ArcanaAspects.FABRIC, "pannus");
-      aspectTranslation(provider, ArcanaAspects.WEAPON, "telum");
-      aspectTranslation(provider, ArcanaAspects.ARMOUR, "tutamen");
-      aspectTranslation(provider, ArcanaAspects.WRATH, "ira");
-      aspectTranslation(provider, ArcanaAspects.STRENGTH, "fortitudo");
-      aspectTranslation(provider, ArcanaAspects.WIND, "ventus");
-      aspectTranslation(provider, ArcanaAspects.VENOM, "venenum");
-      aspectTranslation(provider, ArcanaAspects.OVERWORLD, "mundus");
-      aspectTranslation(provider, ArcanaAspects.AURA, "auram");
-      aspectTranslation(provider, ArcanaAspects.ELDRITCH, "vesania");
-      aspectTranslation(provider, ArcanaAspects.CREATION, "creatio");
-      aspectTranslation(provider, ArcanaAspects.WEATHER, "tempestas");
-      aspectTranslation(provider, ArcanaAspects.HUNGER, "fames");
-      aspectTranslation(provider, ArcanaAspects.BEGINNING, "primordium");
-      aspectTranslation(provider, ArcanaAspects.RADIATION, "radio");
-      aspectTranslation(provider, ArcanaAspects.HEAL, "sano");
-      aspectTranslation(provider, ArcanaAspects.TIME, "tempus");
-      aspectTranslation(provider, ArcanaAspects.STAR, "astrum");
-      aspectTranslation(provider, ArcanaAspects.CELESTIAL, "caelum");
-      aspectTranslation(provider, ArcanaAspects.MAGNETISM, "magneta");
-      aspectTranslation(provider, ArcanaAspects.EQUALITY, "aequalitas");
-      aspectTranslation(provider, ArcanaAspects.GLORY, "gloria");
-      aspectTranslation(provider, ArcanaAspects.APOCALYPSE, "terminus");
-      aspectTranslation(provider, ArcanaAspects.ELECTRICITY, "electrum");
-      aspectTranslation(provider, ArcanaAspects.BOOTS, "tabernus");
+    private static void wandPartTranslations(RegistrateLangProvider provider) {
+        for (DeviceType type : List.of(DeviceType.WAND, DeviceType.STAFF, DeviceType.SCEPTER)) {
+            provider.add(type.translationKey(), RegistrateLangProvider.toEnglishName(type.name()));
+        }
+        for (Cap cap : ArcanaParts.CAPS) {
+            provider.add(cap.translationKey(), RegistrateLangProvider.toEnglishName(cap.id().getPath()));
+        }
+        for (Core core : ArcanaParts.CORES) {
+            provider.add(core.translationKey(), RegistrateLangProvider.toEnglishName(core.id().getPath()));
+        }
+        for (Focus focus : ArcanaParts.FOCI) {
+            provider.add(focus.translationKey(), RegistrateLangProvider.toEnglishName(focus.id().getPath()));
+        }
+    }
 
+    private static void aspectTranslations(RegistrateLangProvider provider) {
+        aspectTranslation(provider, ArcanaAspects.EMPTY, "empty");
+        aspectTranslation(provider, ArcanaAspects.DUMMY, "dummy");
+        aspectTranslation(provider, ArcanaAspects.AIR, "aer");
+        aspectTranslation(provider, ArcanaAspects.CHAOS, "perditio");
+        aspectTranslation(provider, ArcanaAspects.FIRE, "ignis");
+        aspectTranslation(provider, ArcanaAspects.WATER, "aqua");
+        aspectTranslation(provider, ArcanaAspects.EARTH, "terra");
+        aspectTranslation(provider, ArcanaAspects.ORDER, "ordo");
+        aspectTranslation(provider, ArcanaAspects.ICE, "gelum");
+        aspectTranslation(provider, ArcanaAspects.LIGHT, "lux");
+        aspectTranslation(provider, ArcanaAspects.MOVEMENT, "motus");
+        aspectTranslation(provider, ArcanaAspects.EXCHANGE, "permutatio");
+        aspectTranslation(provider, ArcanaAspects.ENERGY, "potentia");
+        aspectTranslation(provider, ArcanaAspects.VACUUM, "vacuos");
+        aspectTranslation(provider, ArcanaAspects.LIFE, "victus");
+        aspectTranslation(provider, ArcanaAspects.CRYSTAL, "vitreus");
+        aspectTranslation(provider, ArcanaAspects.BEAST, "bestia");
+        aspectTranslation(provider, ArcanaAspects.PLANT, "herba");
+        aspectTranslation(provider, ArcanaAspects.JOURNEY, "iter");
+        aspectTranslation(provider, ArcanaAspects.SLIME, "limus");
+        aspectTranslation(provider, ArcanaAspects.METAL, "metallum");
+        aspectTranslation(provider, ArcanaAspects.DEATH, "mortuus");
+        aspectTranslation(provider, ArcanaAspects.DARKNESS, "tenebrae");
+        aspectTranslation(provider, ArcanaAspects.IMPRISON, "vinculum");
+        aspectTranslation(provider, ArcanaAspects.FLIGHT, "volatus");
+        aspectTranslation(provider, ArcanaAspects.ENDER, "alienis");
+        aspectTranslation(provider, ArcanaAspects.TREE, "arbor");
+        aspectTranslation(provider, ArcanaAspects.FLESH, "corpus");
+        aspectTranslation(provider, ArcanaAspects.UNDEAD, "exanimis");
+        aspectTranslation(provider, ArcanaAspects.GLUTTONY, "gula");
+        aspectTranslation(provider, ArcanaAspects.NETHER, "infernus");
+        aspectTranslation(provider, ArcanaAspects.SPIRIT, "spiritus");
+        aspectTranslation(provider, ArcanaAspects.PRIDE, "superbia");
+        aspectTranslation(provider, ArcanaAspects.MANA, "praecantatio");
+        aspectTranslation(provider, ArcanaAspects.TAINT, "vitium");
+        aspectTranslation(provider, ArcanaAspects.MIND, "cognitio");
+        aspectTranslation(provider, ArcanaAspects.SLOTH, "desidia");
+        aspectTranslation(provider, ArcanaAspects.LUST, "luxuria");
+        aspectTranslation(provider, ArcanaAspects.SENSES, "sensus");
+        aspectTranslation(provider, ArcanaAspects.HUMAN, "humanus");
+        aspectTranslation(provider, ArcanaAspects.ENVY, "invidia");
+        aspectTranslation(provider, ArcanaAspects.TOOL, "instrumentum");
+        aspectTranslation(provider, ArcanaAspects.GREED, "lucrum");
+        aspectTranslation(provider, ArcanaAspects.MINING, "perfodio");
+        aspectTranslation(provider, ArcanaAspects.CRAFTING, "fabrico");
+        aspectTranslation(provider, ArcanaAspects.MACHINE, "machina");
+        aspectTranslation(provider, ArcanaAspects.HARVEST, "meto");
+        aspectTranslation(provider, ArcanaAspects.SEEDS, "messis");
+        aspectTranslation(provider, ArcanaAspects.FABRIC, "pannus");
+        aspectTranslation(provider, ArcanaAspects.WEAPON, "telum");
+        aspectTranslation(provider, ArcanaAspects.ARMOUR, "tutamen");
+        aspectTranslation(provider, ArcanaAspects.WRATH, "ira");
+        aspectTranslation(provider, ArcanaAspects.STRENGTH, "fortitudo");
+        aspectTranslation(provider, ArcanaAspects.WIND, "ventus");
+        aspectTranslation(provider, ArcanaAspects.VENOM, "venenum");
+        aspectTranslation(provider, ArcanaAspects.OVERWORLD, "mundus");
+        aspectTranslation(provider, ArcanaAspects.AURA, "auram");
+        aspectTranslation(provider, ArcanaAspects.ELDRITCH, "vesania");
+        aspectTranslation(provider, ArcanaAspects.CREATION, "creatio");
+        aspectTranslation(provider, ArcanaAspects.WEATHER, "tempestas");
+        aspectTranslation(provider, ArcanaAspects.HUNGER, "fames");
+        aspectTranslation(provider, ArcanaAspects.BEGINNING, "primordium");
+        aspectTranslation(provider, ArcanaAspects.RADIATION, "radio");
+        aspectTranslation(provider, ArcanaAspects.HEAL, "sano");
+        aspectTranslation(provider, ArcanaAspects.TIME, "tempus");
+        aspectTranslation(provider, ArcanaAspects.STAR, "astrum");
+        aspectTranslation(provider, ArcanaAspects.CELESTIAL, "caelum");
+        aspectTranslation(provider, ArcanaAspects.MAGNETISM, "magneta");
+        aspectTranslation(provider, ArcanaAspects.EQUALITY, "aequalitas");
+        aspectTranslation(provider, ArcanaAspects.GLORY, "gloria");
+        aspectTranslation(provider, ArcanaAspects.APOCALYPSE, "terminus");
+        aspectTranslation(provider, ArcanaAspects.ELECTRICITY, "electrum");
+        aspectTranslation(provider, ArcanaAspects.BOOTS, "tabernus");
     }
 
     private static void aspectTranslation(RegistrateLangProvider provider, Aspect aspect, String value) {
-      provider.add(aspect.getDescriptionId(), RegistrateLangProvider.toEnglishName(value));
+        provider.add(aspect.getDescriptionId(), RegistrateLangProvider.toEnglishName(value));
     }
 
     /**

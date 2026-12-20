@@ -9,6 +9,7 @@ import io.pengudev.arcana.common.research.KnowledgeApiImpl;
 import io.pengudev.arcana.common.research.ResearchApiImpl;
 import io.pengudev.arcana.common.research.ResearchPointsApiImpl;
 import io.pengudev.arcana.common.research.ScanApiImpl;
+import io.pengudev.arcana.common.wand.WandApiImpl;
 import io.pengudev.arcana.config.ConfigModules;
 import io.pengudev.arcana.internal.ArcanaAPIHolder;
 import io.pengudev.arcana.module.AspectAPI;
@@ -18,6 +19,7 @@ import io.pengudev.arcana.module.MultiblockAPI;
 import io.pengudev.arcana.module.ResearchAPI;
 import io.pengudev.arcana.module.ResearchPointsAPI;
 import io.pengudev.arcana.module.ScanAPI;
+import io.pengudev.arcana.module.WandAPI;
 
 import net.minecraftforge.fml.ModList;
 
@@ -84,5 +86,10 @@ public final class ArcanaAPIImpl implements ArcanaAPI {
     @Override
     public CorruptionAPI corruption() {
         return CorruptionApiImpl.INSTANCE;
+    }
+
+    @Override
+    public WandAPI wand() {
+        return WandApiImpl.INSTANCE;
     }
 }
