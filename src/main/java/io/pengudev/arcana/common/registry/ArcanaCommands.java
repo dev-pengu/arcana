@@ -234,7 +234,8 @@ public class ArcanaCommands {
 
     /**
      * A scans subcommand taking players and a target given as {@code item <item>},
-     * {@code block <block>}, {@code entity <entity type>} or {@code player <player>}.
+     * {@code block <block>}, {@code entity <entity type>}, {@code potion <potion>},
+     * {@code enchantment <enchantment>} or {@code player <player>}.
      */
     private static LiteralArgumentBuilder<CommandSourceStack> scanAction(String name, CommandBuildContext buildContext,
                                                                          ScanAction action) {
@@ -254,6 +255,18 @@ public class ArcanaCommands {
                                         ResourceArgument.resource(buildContext, Registries.ENTITY_TYPE))
                                         .executes(context -> runScanAction(context, action,
                                                 c -> ScanTarget.of(ResourceArgument.getEntityType(c, "entity")
+                                                        .value())))))
+                        .then(Commands.literal("potion")
+                                .then(Commands.argument("potion",
+                                        ResourceArgument.resource(buildContext, Registries.POTION))
+                                        .executes(context -> runScanAction(context, action,
+                                                c -> ScanTarget.of(ResourceArgument
+                                                        .getResource(c, "potion", Registries.POTION).value())))))
+                        .then(Commands.literal("enchantment")
+                                .then(Commands.argument("enchantment",
+                                        ResourceArgument.resource(buildContext, Registries.ENCHANTMENT))
+                                        .executes(context -> runScanAction(context, action,
+                                                c -> ScanTarget.of(ResourceArgument.getEnchantment(c, "enchantment")
                                                         .value())))))
                         .then(Commands.literal("player")
                                 .then(Commands.argument("player", EntityArgument.player())

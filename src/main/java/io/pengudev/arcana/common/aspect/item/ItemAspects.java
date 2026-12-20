@@ -4,8 +4,11 @@ import io.pengudev.arcana.ArcanaMod;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.common.aspect.AspectEntry;
 import io.pengudev.arcana.common.aspect.TagAspects;
+import io.pengudev.arcana.common.aspect.TargetAspects;
+import io.pengudev.arcana.common.research.ScanTargets;
 import io.pengudev.arcana.config.ConfigModules;
 import io.pengudev.arcana.config.module.AspectConfig;
+import io.pengudev.arcana.research.ScanTarget;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
@@ -56,9 +59,22 @@ public final class ItemAspects {
 
     private static volatile Map<Item, Source> sources = Map.of();
 
-    public static AspectList get(ItemStack stack) {
-        Source source = sources.get(stack.getItem());
+    /** An item's own aspects, without the parts of any stack. */
+    public static AspectList get(Item item) {
+        Source source = sources.get(item);
         return source != null ? source.aspects() : AspectList.EMPTY;
+    }
+
+    /**
+     * A stack's aspects: its item's, plus those of each of its parts, such as the potion or the
+     * enchantments it carries; see {@link ScanTargets}.
+     */
+    public static AspectList get(ItemStack stack) {
+        AspectList aspects = get(stack.getItem());
+        for (ScanTarget part : ScanTargets.parts(stack)) {
+            aspects = aspects.add(TargetAspects.of(part));
+        }
+        return aspects;
     }
 
     public static Map<Item, Source> all() {

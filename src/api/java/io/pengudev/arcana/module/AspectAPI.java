@@ -29,7 +29,15 @@ import org.jetbrains.annotations.Nullable;
  * block that has an item form scans its item, which gets its aspects from the item aspect files, so a
  * block entry for it would never be used: it is ignored, with a warning, and so are such blocks in a
  * tag entry.
+ * <li>{@code data/<namespace>/arcana/potion_aspects/*.json}, keyed by potion type id or tag, e.g.
+ * {@code minecraft:healing} or {@code minecraft:long_swiftness};
+ * <li>{@code data/<namespace>/arcana/enchantment_aspects/*.json}, keyed by enchantment id or tag.
+ * An enchantment gives the same aspects at every level.
  * </ul>
+ *
+ * <p>
+ * Potion and enchantment aspects belong to the parts of an item stack: a stack's aspects are its
+ * item's plus those of every potion and enchantment it carries; see {@link #getAspectsForStack}.
  *
  * <p>
  * For example, in {@code item_aspects}:
@@ -52,7 +60,7 @@ import org.jetbrains.annotations.Nullable;
  * numbers.
  *
  * <p>
- * Each item, entity type or block gets its value as follows:
+ * Each item, entity type, block, potion or enchantment gets its value as follows:
  * <ol>
  * <li><b>An entry for its own id replaces every tag entry.</b> It is used as written, whatever tags
  * the item is in and whatever their priorities, and nothing from those tags is added to it. To give
@@ -152,18 +160,23 @@ public interface AspectAPI {
     Aspect getCompoundFromParts(Aspect aspect1, Aspect aspect2);
 
     /**
-     * Returns the aspects an item is made of.
+     * Returns the aspects an item stack is made of: its item's aspects, plus those of each of its
+     * parts, the potion type and enchantments it carries and anything registered
+     * {@linkplain io.pengudev.arcana.research.ScanPartProvider scan part providers} add. A potion of
+     * healing is {@code minecraft:potion}'s aspects plus {@code minecraft:healing}'s, from the
+     * {@code arcana/potion_aspects} files; an enchanted sword is the sword's plus each enchantment's.
      *
      * <p>
-     * Values come from the {@code arcana/item_aspects} datapack files, as described under
+     * The item's own aspects
+     * come from the {@code arcana/item_aspects} datapack files, as described under
      * "Aspect data files" in {@linkplain AspectAPI this interface's documentation}: an entry for the item replaces
      * every tag
      * entry, and otherwise the highest-priority tag entries count, added together if they tie. Items
      * without any entry get aspects worked out from their recipes, if that is turned on in the
      * config. On a client, the values are the ones the server last sent.
      *
-     * @param stack the item to look up
-     * @return the item's aspects, or {@link AspectList#EMPTY} if it has none
+     * @param stack the stack to look up
+     * @return the stack's aspects, or {@link AspectList#EMPTY} if it has none
      */
     AspectList getAspectsForStack(ItemStack stack);
 }

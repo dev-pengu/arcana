@@ -7,8 +7,8 @@ import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.aspect.PrimalAspect;
 import io.pengudev.arcana.common.aspect.AspectEntry;
 import io.pengudev.arcana.common.aspect.AspectFiles;
+import io.pengudev.arcana.common.aspect.AspectTables;
 import io.pengudev.arcana.common.aspect.TagAspects;
-import io.pengudev.arcana.common.aspect.block.BlockAspects;
 import io.pengudev.arcana.common.research.PlayerScans;
 import io.pengudev.arcana.common.research.trigger.ScanTrigger;
 import io.pengudev.arcana.module.KnowledgeAPI;
@@ -25,7 +25,15 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.EnchantedBookItem;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -138,8 +146,96 @@ public class ScanGameTests {
                 "from the fire tag");
         checkEquals(helper, AspectList.of(new AspectStack(FIRE, 3), new AspectStack(SPIRIT, 2)),
                 scanning().getPoints(ScanTarget.of(Blocks.SOUL_FIRE)), "own entry replaces the fire tag");
-        check(helper, BlockAspects.hasItemForm(Blocks.STONE), "stone has an item form");
-        check(helper, BlockAspects.get(Blocks.STONE).isEmpty(), "blocks with items get no block aspects");
+        check(helper, AspectTables.hasItemForm(Blocks.STONE), "stone has an item form");
+        check(helper, AspectTables.BLOCKS.get(Blocks.STONE).isEmpty(), "blocks with items get no block aspects");
+        helper.succeed();
+    }
+
+    private static ItemStack potion(Potion potion) {
+        return PotionUtils.setPotion(new ItemStack(Items.POTION), potion);
+    }
+
+    private static ItemStack book(Enchantment... enchantments) {
+        ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+        for (Enchantment enchantment : enchantments) {
+            EnchantedBookItem.addEnchantment(book, new EnchantmentInstance(enchantment, enchantment.getMaxLevel()));
+        }
+        return book;
+    }
+
+    @GameTest(template = "empty")
+    public static void stacksScanTheirParts(GameTestHelper helper) {
+        checkEquals(helper, List.of(ScanTarget.of(Items.POTION), ScanTarget.of(Potions.HEALING)),
+                scanning().getTargets(potion(Potions.HEALING)), "a potion's targets");
+        checkEquals(helper, List.of(ScanTarget.of(Items.ENCHANTED_BOOK), ScanTarget.of(Enchantments.SHARPNESS),
+                ScanTarget.of(Enchantments.UNBREAKING)),
+                scanning().getTargets(book(Enchantments.SHARPNESS, Enchantments.UNBREAKING)), "a book's targets");
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.enchant(Enchantments.MENDING, 1);
+        checkEquals(helper, List.of(ScanTarget.of(Items.DIAMOND_SWORD), ScanTarget.of(Enchantments.MENDING)),
+                scanning().getTargets(sword), "enchanted gear's targets");
+        checkEquals(helper, List.of(ScanTarget.of(Items.DIAMOND)), scanning().getTargets(new ItemStack(Items.DIAMOND)),
+                "a plain stack is just its item");
+        checkEquals(helper, "enchantment:minecraft:sharpness", ScanTarget.of(Enchantments.SHARPNESS).toString(),
+                "string form");
+        checkEquals(helper, ScanTarget.of(Potions.HEALING), ScanTarget.parse("potion:minecraft:healing"), "parsed");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void stackAspectsIncludeParts(GameTestHelper helper) {
+        AspectList healing = AspectList.of(new AspectStack(HEAL, 3), new AspectStack(LIFE, 1));
+        checkEquals(helper, healing, scanning().getPoints(ScanTarget.of(Potions.HEALING)), "potion points");
+        checkEquals(helper, scanning().getPoints(ScanTarget.of(Items.POTION)).add(healing),
+                ArcanaAPI.get().aspect().getAspectsForStack(potion(Potions.HEALING)), "item plus potion");
+        checkEquals(helper, scanning().getPoints(ScanTarget.of(Potions.STRONG_HEALING)),
+                scanning().getPoints(ScanTarget.of(Potions.HEALING)), "stronger form, same aspects");
+        AspectList sharpness = scanning().getPoints(ScanTarget.of(Enchantments.SHARPNESS));
+        AspectList mending = scanning().getPoints(ScanTarget.of(Enchantments.MENDING));
+        checkEquals(helper, scanning().getPoints(ScanTarget.of(Items.ENCHANTED_BOOK)).add(sharpness).add(mending),
+                ArcanaAPI.get().aspect().getAspectsForStack(book(Enchantments.SHARPNESS, Enchantments.MENDING)),
+                "item plus enchantments");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void partsScanOnceAcrossStacks(GameTestHelper helper) {
+        ServerPlayer player = knowingPlayer(helper);
+        AspectList sharpness = scanning().getPoints(ScanTarget.of(Enchantments.SHARPNESS));
+        AspectList mending = scanning().getPoints(ScanTarget.of(Enchantments.MENDING));
+        AspectList bookItem = scanning().getPoints(ScanTarget.of(Items.ENCHANTED_BOOK));
+
+        ScanResult first = scanning().scan(player, scanning().getTargets(book(Enchantments.SHARPNESS)));
+        checkEquals(helper, Outcome.SCANNED, first.outcome(), "first book");
+        checkEquals(helper, bookItem.add(sharpness), first.points(), "item and enchantment points");
+        check(helper, scanning().hasScanned(player, ScanTarget.of(Enchantments.SHARPNESS)), "part recorded");
+
+        checkEquals(helper, Outcome.ALREADY_SCANNED,
+                scanning().scan(player, scanning().getTargets(book(Enchantments.SHARPNESS))).outcome(),
+                "the same book again");
+
+        ScanResult second = scanning().scan(player,
+                scanning().getTargets(book(Enchantments.SHARPNESS, Enchantments.MENDING)));
+        checkEquals(helper, Outcome.SCANNED, second.outcome(), "a book with something new");
+        checkEquals(helper, mending, second.points(), "only the new enchantment's points");
+
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.enchant(Enchantments.MENDING, 1);
+        ScanResult gear = scanning().scan(player, scanning().getTargets(sword));
+        checkEquals(helper, scanning().getPoints(ScanTarget.of(Items.DIAMOND_SWORD)), gear.points(),
+                "an enchantment already seen on a book gives nothing on gear");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void lockedPartRefusesTheWholeStack(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        check(helper, !ArcanaAPI.get().researchPoints().canDiscover(player, HEAL), "heal can't be discovered at first");
+        List<ScanTarget> targets = scanning().getTargets(potion(Potions.HEALING));
+        checkEquals(helper, Outcome.LACKING_KNOWLEDGE, scanning().scan(player, targets).outcome(), "refused");
+        for (ScanTarget target : targets) {
+            check(helper, !scanning().hasScanned(player, target), target + " not recorded");
+        }
         helper.succeed();
     }
 

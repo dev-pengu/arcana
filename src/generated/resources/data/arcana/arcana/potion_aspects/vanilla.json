@@ -1,0 +1,228 @@
+{
+  "entries": {
+    "minecraft:awkward": [
+      {
+        "amount": 1.0,
+        "aspect": "arcana:water"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:mana"
+      }
+    ],
+    "minecraft:fire_resistance": [
+      {
+        "amount": 2.0,
+        "aspect": "arcana:fire"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:armour"
+      }
+    ],
+    "minecraft:harming": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:death"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:venom"
+      }
+    ],
+    "minecraft:healing": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:heal"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:life"
+      }
+    ],
+    "minecraft:invisibility": [
+      {
+        "amount": 2.0,
+        "aspect": "arcana:senses"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:vacuum"
+      }
+    ],
+    "minecraft:long_fire_resistance": [
+      {
+        "amount": 2.0,
+        "aspect": "arcana:fire"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:armour"
+      }
+    ],
+    "minecraft:long_invisibility": [
+      {
+        "amount": 2.0,
+        "aspect": "arcana:senses"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:vacuum"
+      }
+    ],
+    "minecraft:long_night_vision": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:senses"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:light"
+      }
+    ],
+    "minecraft:long_poison": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:venom"
+      }
+    ],
+    "minecraft:long_regeneration": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:life"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:heal"
+      }
+    ],
+    "minecraft:long_strength": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:strength"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:wrath"
+      }
+    ],
+    "minecraft:long_swiftness": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:movement"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:air"
+      }
+    ],
+    "minecraft:night_vision": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:senses"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:light"
+      }
+    ],
+    "minecraft:poison": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:venom"
+      }
+    ],
+    "minecraft:regeneration": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:life"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:heal"
+      }
+    ],
+    "minecraft:strength": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:strength"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:wrath"
+      }
+    ],
+    "minecraft:strong_harming": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:death"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:venom"
+      }
+    ],
+    "minecraft:strong_healing": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:heal"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:life"
+      }
+    ],
+    "minecraft:strong_poison": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:venom"
+      }
+    ],
+    "minecraft:strong_regeneration": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:life"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:heal"
+      }
+    ],
+    "minecraft:strong_strength": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:strength"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:wrath"
+      }
+    ],
+    "minecraft:strong_swiftness": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:movement"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:air"
+      }
+    ],
+    "minecraft:swiftness": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:movement"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:air"
+      }
+    ],
+    "minecraft:water": [
+      {
+        "amount": 1.0,
+        "aspect": "arcana:water"
+      }
+    ]
+  }
+}

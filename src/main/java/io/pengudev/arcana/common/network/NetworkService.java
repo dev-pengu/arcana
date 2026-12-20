@@ -14,10 +14,10 @@ import io.pengudev.arcana.common.network.packet.ScanItemPacket;
 import io.pengudev.arcana.common.network.packet.ScanLackingPacket;
 import io.pengudev.arcana.common.network.packet.ScanToastPacket;
 import io.pengudev.arcana.common.network.packet.ScansPacket;
-import io.pengudev.arcana.common.network.packet.SyncBlockAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncEntityAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncItemAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncKnowledgePacket;
+import io.pengudev.arcana.common.network.packet.SyncRegistryAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket;
 import io.pengudev.arcana.common.network.packet.TriggerProgressPacket;
 import io.pengudev.arcana.common.network.packet.WriteResearchNotePacket;
@@ -130,7 +130,7 @@ public class NetworkService {
     public static void init() {
         register(SyncItemAspectsPacket.class, SyncItemAspectsPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(SyncEntityAspectsPacket.class, SyncEntityAspectsPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
-        register(SyncBlockAspectsPacket.class, SyncBlockAspectsPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(SyncRegistryAspectsPacket.class, SyncRegistryAspectsPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(SyncResearchDataPacket.class, SyncResearchDataPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(SyncKnowledgePacket.class, SyncKnowledgePacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(KnowledgeDeltaPacket.class, KnowledgeDeltaPacket::decode, NetworkDirection.PLAY_TO_CLIENT);

@@ -1,5 +1,6 @@
 package io.pengudev.arcana.common.item;
 
+import io.pengudev.arcana.common.research.ScanTargets;
 import io.pengudev.arcana.research.ScanTarget;
 
 import net.minecraft.network.chat.Component;
@@ -19,6 +20,8 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
+
 /**
  * Finds what a player is looking at through the scanner. The same on both sides: the server scans
  * it, and the client shows its aspects.
@@ -28,7 +31,13 @@ public final class ScanTargeting {
 
     public static final double RANGE = 8;
 
-    public record Looked(ScanTarget target, Component name) {}
+    /**
+     * What the player is looking at.
+     *
+     * @param targets what scanning it scans: one target, or a dropped item's item and parts
+     * @param name    what to call it
+     */
+    public record Looked(List<ScanTarget> targets, Component name) {}
 
     public static @Nullable Looked lookedAt(Player player) {
         Vec3 eye = player.getEyePosition();
@@ -42,12 +51,12 @@ public final class ScanTargeting {
         if (entity != null) {
             Entity hit = entity.getEntity();
             Component name = hit instanceof ItemEntity item ? item.getItem().getHoverName() : hit.getDisplayName();
-            return new Looked(ScanTarget.of(hit), name);
+            return new Looked(ScanTargets.of(hit), name);
         }
         if (block.getType() == HitResult.Type.BLOCK) {
             BlockState state = player.level().getBlockState(block.getBlockPos());
             if (!state.isAir()) {
-                return new Looked(ScanTarget.of(state), state.getBlock().getName());
+                return new Looked(List.of(ScanTarget.of(state)), state.getBlock().getName());
             }
         }
         return null;

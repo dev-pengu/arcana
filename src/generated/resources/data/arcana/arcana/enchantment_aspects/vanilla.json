@@ -1,0 +1,124 @@
+{
+  "entries": {
+    "minecraft:binding_curse": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:imprison"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:eldritch"
+      }
+    ],
+    "minecraft:efficiency": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:mining"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:mana"
+      }
+    ],
+    "minecraft:fire_aspect": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:fire"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:weapon"
+      }
+    ],
+    "minecraft:flame": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:fire"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:weapon"
+      }
+    ],
+    "minecraft:fortune": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:greed"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:mining"
+      }
+    ],
+    "minecraft:looting": [
+      {
+        "amount": 2.0,
+        "aspect": "arcana:greed"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:death"
+      }
+    ],
+    "minecraft:mending": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:heal"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:mana"
+      }
+    ],
+    "minecraft:protection": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:armour"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:mana"
+      }
+    ],
+    "minecraft:sharpness": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:weapon"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:mana"
+      }
+    ],
+    "minecraft:silk_touch": [
+      {
+        "amount": 2.0,
+        "aspect": "arcana:mining"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:fabric"
+      }
+    ],
+    "minecraft:unbreaking": [
+      {
+        "amount": 2.0,
+        "aspect": "arcana:order"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:tool"
+      }
+    ],
+    "minecraft:vanishing_curse": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:vacuum"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:eldritch"
+      }
+    ]
+  }
+}

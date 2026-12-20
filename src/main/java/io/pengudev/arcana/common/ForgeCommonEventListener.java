@@ -1,15 +1,16 @@
 package io.pengudev.arcana.common;
 
 import io.pengudev.arcana.Constants;
-import io.pengudev.arcana.common.aspect.block.BlockAspects;
+import io.pengudev.arcana.common.aspect.AspectTables;
+import io.pengudev.arcana.common.aspect.RegistryAspects;
 import io.pengudev.arcana.common.aspect.entity.EntityAspects;
 import io.pengudev.arcana.common.aspect.item.ItemAspectLoader;
 import io.pengudev.arcana.common.aspect.item.ItemAspects;
 import io.pengudev.arcana.common.item.ArcanumItem;
 import io.pengudev.arcana.common.network.NetworkService;
-import io.pengudev.arcana.common.network.packet.SyncBlockAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncEntityAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncItemAspectsPacket;
+import io.pengudev.arcana.common.network.packet.SyncRegistryAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket;
 import io.pengudev.arcana.common.registry.ArcanaCommands;
 import io.pengudev.arcana.common.research.ResearchData;
@@ -42,22 +43,26 @@ public class ForgeCommonEventListener {
     public static void addReloadListeners(AddReloadListenerEvent event) {
         event.addListener(new ItemAspectLoader(event.getServerResources().getRecipeManager()));
         event.addListener(new EntityAspects());
-        event.addListener(new BlockAspects());
+        AspectTables.ALL.forEach(event::addListener);
         event.addListener(new ResearchDataLoader());
     }
 
-    /** Works out item and block aspects once the server's tags are bound, which is after all data has loaded. */
+    /**
+     * Works out item, block, potion and enchantment aspects once the server's tags are bound, which is after all data
+     * has loaded.
+     */
     @SubscribeEvent
     public static void tagsUpdated(TagsUpdatedEvent event) {
         if (event.getUpdateCause() == TagsUpdatedEvent.UpdateCause.SERVER_DATA_LOAD) {
             ItemAspects.resolve(event.getRegistryAccess());
             EntityAspects.clearResolved();
-            BlockAspects.resolve();
+            AspectTables.ALL.forEach(RegistryAspects::resolve);
         }
     }
 
     /**
-     * Sends item, entity and block aspects and research data to a player joining, or to everyone after
+     * Sends item, entity, block, potion and enchantment aspects and research data to a player joining, or to everyone
+     * after
      * {@code /reload}.
      */
     @SubscribeEvent
@@ -65,7 +70,7 @@ public class ForgeCommonEventListener {
         ServerPlayer player = event.getPlayer();
         send(player, SyncItemAspectsPacket.split(ItemAspects.all()));
         send(player, List.of(new SyncEntityAspectsPacket(EntityAspects.all())));
-        send(player, List.of(new SyncBlockAspectsPacket(BlockAspects.all())));
+        send(player, AspectTables.ALL.stream().map(SyncRegistryAspectsPacket::of).toList());
         send(player, SyncResearchDataPacket.split(ResearchData.server()));
         if (player == null) {
             event.getPlayerList().getPlayers().forEach(TriggerManager::sync);

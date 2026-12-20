@@ -7,6 +7,7 @@ import io.pengudev.arcana.common.item.ScannerItem;
 import io.pengudev.arcana.common.item.ScannerText;
 import io.pengudev.arcana.common.network.NetworkService;
 import io.pengudev.arcana.common.network.packet.ScanItemPacket;
+import io.pengudev.arcana.common.research.ScanTargets;
 import io.pengudev.arcana.research.ScanTarget;
 import io.pengudev.arcana.server.research.ScannerTracker;
 
@@ -14,7 +15,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.Slot;
 
@@ -28,7 +28,8 @@ import java.util.Optional;
 
 /**
  * Scanning items in an open inventory: holding the scanner on the cursor over an item the player
- * hasn't scanned scans it after {@link ScannerTracker#SCAN_TICKS} ticks, with animated dots by the
+ * hasn't fully scanned, its item and all its parts, scans it after {@link ScannerTracker#SCAN_TICKS} ticks, with
+ * animated dots by the
  * cursor meanwhile. The server checks and makes the scan, and what was learned is shown in toasts.
  * Hovering an item already scanned shows its aspects in a tooltip.
  */
@@ -43,13 +44,13 @@ public final class InventoryScanner {
     private static final float Z = 400;
 
     private static @Nullable Slot slot;
-    private static @Nullable ScanTarget target;
+    private static @Nullable List<ScanTarget> targets;
     private static int ticks;
-    private static @Nullable ScanTarget pending;
+    private static @Nullable List<ScanTarget> pending;
     private static int pendingTicks;
 
     public static void tick(Minecraft minecraft) {
-        if (pending != null && (ClientScans.scans().contains(pending) || pending.equals(ClientScans.lacking()) ||
+        if (pending != null && (ClientScans.scannedAll(pending) || pending.equals(ClientScans.lacking()) ||
                 ++pendingTicks > PENDING_TICKS)) {
             pending = null;
         }
@@ -58,28 +59,28 @@ public final class InventoryScanner {
             reset();
             return;
         }
-        ScanTarget hoveredTarget = ScanTarget.of(hovered.getItem());
-        if (ClientScans.scans().contains(hoveredTarget) || hoveredTarget.equals(pending) ||
-                hoveredTarget.equals(ClientScans.lacking())) {
+        List<ScanTarget> hoveredTargets = ScanTargets.of(hovered.getItem());
+        if (ClientScans.scannedAll(hoveredTargets) || hoveredTargets.equals(pending) ||
+                hoveredTargets.equals(ClientScans.lacking())) {
             reset();
             return;
         }
-        if (hovered != slot || !hoveredTarget.equals(target)) {
+        if (hovered != slot || !hoveredTargets.equals(targets)) {
             slot = hovered;
-            target = hoveredTarget;
+            targets = hoveredTargets;
             ticks = 0;
         }
         if (++ticks >= ScannerTracker.SCAN_TICKS && minecraft.screen instanceof AbstractContainerScreen<?> screen) {
             NetworkService.sendToServer(new ScanItemPacket(screen.getMenu().containerId, hovered.index,
-                    BuiltInRegistries.ITEM.getKey(hovered.getItem().getItem())));
-            pending = hoveredTarget;
+                    hovered.getItem().copy()));
+            pending = hoveredTargets;
             pendingTicks = 0;
             reset();
         }
     }
 
     public static void render(AbstractContainerScreen<?> screen, GuiGraphics graphics, int mouseX, int mouseY) {
-        if (target == null) {
+        if (targets == null) {
             renderScannedTooltip(graphics, mouseX, mouseY);
             return;
         }
@@ -97,16 +98,19 @@ public final class InventoryScanner {
         if (hovered == null) {
             return;
         }
-        ScanTarget hoveredTarget = ScanTarget.of(hovered.getItem());
-        if (hoveredTarget.equals(ClientScans.lacking()) && !ClientScans.scans().contains(hoveredTarget)) {
+        List<ScanTarget> hoveredTargets = ScanTargets.of(hovered.getItem());
+        if (hoveredTargets.equals(ClientScans.lacking()) && !ClientScans.scannedAll(hoveredTargets)) {
             graphics.renderComponentTooltip(minecraft.font, List.of(hovered.getItem().getHoverName(),
                     ScannerText.LACKING_KNOWLEDGE.get().withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
             return;
         }
-        if (!ClientScans.scans().contains(hoveredTarget)) {
+        if (!ClientScans.scannedAll(hoveredTargets)) {
             return;
         }
-        AspectList aspects = ArcanaAPI.get().scanning().getPoints(hoveredTarget);
+        AspectList aspects = AspectList.EMPTY;
+        for (ScanTarget target : hoveredTargets) {
+            aspects = aspects.add(ArcanaAPI.get().scanning().getPoints(target));
+        }
         List<Component> lines = new ArrayList<>();
         lines.add(hovered.getItem().getHoverName());
         if (aspects.isEmpty()) {
@@ -127,7 +131,7 @@ public final class InventoryScanner {
 
     private static void reset() {
         slot = null;
-        target = null;
+        targets = null;
         ticks = 0;
     }
 }

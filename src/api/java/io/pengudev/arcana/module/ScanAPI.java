@@ -5,7 +5,9 @@ import io.pengudev.arcana.research.ScanTarget;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -14,6 +16,13 @@ import java.util.Set;
  * and learn their aspects as {@linkplain ResearchPointsAPI research points}. Scans also meet
  * {@linkplain io.pengudev.arcana.research.KnowledgeTrigger knowledge triggers}. Get it from
  * {@code ArcanaAPI.get().scanning()}.
+ *
+ * <p>
+ * An item stack is scanned as its item plus its parts, the potion and enchantments its NBT says it
+ * carries and anything {@linkplain io.pengudev.arcana.research.ScanPartProvider providers} add; see
+ * {@link #getTargets}. Each is a target of its own, recorded and giving points only the first time,
+ * so a second Sharpness book gives nothing, but an enchanted book of Sharpness and Mending still gives
+ * the Mending points.
  *
  * <p>
  * What each player has scanned is saved with the world. Methods that read it work on both sides;
@@ -28,6 +37,16 @@ public interface ScanAPI {
     /** Returns everything the player has scanned, in the order they scanned it, as a read-only view. */
     Set<ScanTarget> getScans(Player player);
 
+    /**
+     * Returns what scanning an item stack scans: its item first, then its parts, the potion type and
+     * enchantments it carries and whatever registered
+     * {@linkplain io.pengudev.arcana.research.ScanPartProvider providers} add, each once.
+     *
+     * @param stack the stack
+     * @return the targets, as a new list; empty for an empty stack
+     */
+    List<ScanTarget> getTargets(ItemStack stack);
+
     /** How many points of {@code arcana:human} scanning a player gives. */
     int PLAYER_HUMAN_POINTS = 2;
     /** How many other aspects, neither primal nor human, picked at random, scanning a player gives. */
@@ -39,9 +58,11 @@ public interface ScanAPI {
 
     /**
      * Returns the research points a first scan of the target always gives: its aspects, from the
-     * {@code arcana/item_aspects}, {@code arcana/entity_aspects} and {@code arcana/block_aspects}
-     * datapack files (see {@link AspectAPI}), as whole numbers. A block with an item form scans as its
-     * item, so only blocks with no item form use the block aspect files.
+     * {@code arcana/item_aspects}, {@code arcana/entity_aspects}, {@code arcana/block_aspects},
+     * {@code arcana/potion_aspects} or {@code arcana/enchantment_aspects} datapack files (see
+     * {@link AspectAPI}), as whole numbers. A block with an item form scans as its item, so only blocks
+     * with no item form use the block aspect files. An item target's points are its item's alone, not
+     * counting the parts of any stack: those are targets of their own.
      *
      * <p>
      * A player gives {@link #PLAYER_HUMAN_POINTS} human. Scanning one also gives
@@ -59,6 +80,24 @@ public interface ScanAPI {
      * @return what happened, and the points given
      */
     ScanResult scan(ServerPlayer player, ScanTarget target);
+
+    /**
+     * Scans several targets together for a player, as scanning an item stack scans its
+     * {@linkplain #getTargets targets}. Those the player hasn't scanned yet are recorded and give
+     * their points together, and the player sees one toast for them all.
+     *
+     * <p>
+     * If any target not yet scanned has an aspect the player can't discover yet, none is scanned:
+     * the result is {@link Outcome#LACKING_KNOWLEDGE}. A {@link io.pengudev.arcana.event.ScanEvent.Scan}
+     * is posted for each target not yet scanned, and a cancelled one is left out, while the others are
+     * still scanned.
+     *
+     * @param targets what to scan, e.g. from {@link #getTargets}
+     * @return {@link Outcome#SCANNED} if any target was scanned, with all the points given;
+     *         {@link Outcome#ALREADY_SCANNED} if the player had scanned them all; otherwise why none
+     *         was
+     */
+    ScanResult scan(ServerPlayer player, List<ScanTarget> targets);
 
     /**
      * Forgets that the player scanned the target, so they can scan it again. Doesn't take back the

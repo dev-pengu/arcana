@@ -14,6 +14,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -31,12 +32,12 @@ public final class ScannerTracker {
     /**
      * A scan in progress.
      *
-     * @param target what is being scanned
-     * @param ticks  how long it has been looked at
-     * @param done   whether it is finished, scanned now or before, so nothing more happens until the
-     *               player looks at something else
+     * @param targets what is being scanned, together
+     * @param ticks   how long it has been looked at
+     * @param done    whether it is finished, scanned now or before, so nothing more happens until the
+     *                player looks at something else
      */
-    private record Progress(ScanTarget target, int ticks, boolean done) {}
+    private record Progress(List<ScanTarget> targets, int ticks, boolean done) {}
 
     private static final Map<UUID, Progress> scanning = new HashMap<>();
 
@@ -47,9 +48,9 @@ public final class ScannerTracker {
             scanning.remove(player.getUUID());
             return;
         }
-        if (progress == null || !progress.target().equals(looked.target())) {
-            boolean scanned = ScanManager.scans(player).contains(looked.target());
-            scanning.put(player.getUUID(), new Progress(looked.target(), scanned ? 0 : 1, scanned));
+        if (progress == null || !progress.targets().equals(looked.targets())) {
+            boolean scanned = ScanManager.scans(player).containsAll(looked.targets());
+            scanning.put(player.getUUID(), new Progress(looked.targets(), scanned ? 0 : 1, scanned));
             return;
         }
         if (progress.done()) {
@@ -57,11 +58,11 @@ public final class ScannerTracker {
         }
         if (progress.ticks() + 1 < SCAN_TICKS) {
             scanning.put(player.getUUID(),
-                    new Progress(progress.target(), progress.ticks() + 1, false));
+                    new Progress(progress.targets(), progress.ticks() + 1, false));
             return;
         }
-        scanning.put(player.getUUID(), new Progress(progress.target(), SCAN_TICKS, true));
-        ScanResult result = ScanManager.scan(player, progress.target());
+        scanning.put(player.getUUID(), new Progress(progress.targets(), SCAN_TICKS, true));
+        ScanResult result = ScanManager.scan(player, progress.targets());
         if (result.outcome() == Outcome.SCANNED) {
             player.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.2F);
         }
