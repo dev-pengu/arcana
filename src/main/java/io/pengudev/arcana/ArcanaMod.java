@@ -5,7 +5,6 @@ import io.pengudev.arcana.common.ArcanaAPIImpl;
 import io.pengudev.arcana.common.CommonProxy;
 import io.pengudev.arcana.config.ConfigModules;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -28,10 +27,6 @@ public class ArcanaMod {
         if (FMLEnvironment.dist.isClient()) {
             new ClientProxy(bus);
         }
-    }
-
-    public static ResourceLocation rl(String id) {
-        return new ResourceLocation(Constants.MOD_ID, id);
     }
 
     public static Logger log() {
