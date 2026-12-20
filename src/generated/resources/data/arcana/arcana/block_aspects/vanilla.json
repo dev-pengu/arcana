@@ -1,0 +1,78 @@
+{
+  "entries": {
+    "#minecraft:fire": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:fire"
+      }
+    ],
+    "minecraft:end_gateway": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:ender"
+      },
+      {
+        "amount": 3.0,
+        "aspect": "arcana:journey"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:mana"
+      }
+    ],
+    "minecraft:end_portal": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:ender"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:journey"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:mana"
+      }
+    ],
+    "minecraft:lava": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:fire"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:earth"
+      }
+    ],
+    "minecraft:nether_portal": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:nether"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:journey"
+      },
+      {
+        "amount": 1.0,
+        "aspect": "arcana:mana"
+      }
+    ],
+    "minecraft:soul_fire": [
+      {
+        "amount": 3.0,
+        "aspect": "arcana:fire"
+      },
+      {
+        "amount": 2.0,
+        "aspect": "arcana:spirit"
+      }
+    ],
+    "minecraft:water": [
+      {
+        "amount": 4.0,
+        "aspect": "arcana:water"
+      }
+    ]
+  }
+}

@@ -8,6 +8,7 @@ import io.pengudev.arcana.aspect.PrimalAspect;
 import io.pengudev.arcana.common.aspect.AspectEntry;
 import io.pengudev.arcana.common.aspect.AspectFiles;
 import io.pengudev.arcana.common.aspect.TagAspects;
+import io.pengudev.arcana.common.aspect.block.BlockAspects;
 import io.pengudev.arcana.common.research.PlayerScans;
 import io.pengudev.arcana.common.research.trigger.ScanTrigger;
 import io.pengudev.arcana.module.KnowledgeAPI;
@@ -109,7 +110,8 @@ public class ScanGameTests {
         checkEquals(helper, ScanTarget.of(Items.STONE), ScanTarget.of(Blocks.STONE), "a block scans as its item");
         checkEquals(helper, new ScanTarget(ScanTarget.Type.BLOCK, new ResourceLocation("fire")),
                 ScanTarget.of(Blocks.FIRE), "a block with no item");
-        checkEquals(helper, AspectList.EMPTY, scanning().getPoints(ScanTarget.of(Blocks.FIRE)), "blocks have none");
+        checkEquals(helper, AspectList.EMPTY, scanning().getPoints(ScanTarget.of(Blocks.MOVING_PISTON)),
+                "a block with no item and no entry has none");
         ScanTarget zombie = ScanTarget.of(EntityType.ZOMBIE);
         checkEquals(helper, "entity:minecraft:zombie", zombie.toString(), "string form");
         checkEquals(helper, zombie, ScanTarget.parse(zombie.toString()), "parsed back");
@@ -123,6 +125,21 @@ public class ScanGameTests {
                 new AspectStack(HUMAN, 1)), scanning().getPoints(ScanTarget.of(EntityType.ZOMBIE)), "own entry");
         checkEquals(helper, AspectList.of(new AspectStack(UNDEAD, 3), new AspectStack(DEATH, 2)),
                 scanning().getPoints(ScanTarget.of(EntityType.SKELETON)), "from the skeletons tag");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void blockPointsFromDatapack(GameTestHelper helper) {
+        ScanTarget portal = ScanTarget.of(Blocks.NETHER_PORTAL);
+        checkEquals(helper, ScanTarget.Type.BLOCK, portal.type(), "a block with no item is a block target");
+        checkEquals(helper, AspectList.of(new AspectStack(NETHER, 4), new AspectStack(JOURNEY, 2),
+                new AspectStack(MANA, 1)), scanning().getPoints(portal), "own entry");
+        checkEquals(helper, AspectList.of(new AspectStack(FIRE, 4)), scanning().getPoints(ScanTarget.of(Blocks.FIRE)),
+                "from the fire tag");
+        checkEquals(helper, AspectList.of(new AspectStack(FIRE, 3), new AspectStack(SPIRIT, 2)),
+                scanning().getPoints(ScanTarget.of(Blocks.SOUL_FIRE)), "own entry replaces the fire tag");
+        check(helper, BlockAspects.hasItemForm(Blocks.STONE), "stone has an item form");
+        check(helper, BlockAspects.get(Blocks.STONE).isEmpty(), "blocks with items get no block aspects");
         helper.succeed();
     }
 

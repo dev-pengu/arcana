@@ -1,5 +1,6 @@
 package io.pengudev.arcana.datagen;
 
+import io.pengudev.arcana.datagen.aspect.ArcanaBlockAspectProvider;
 import io.pengudev.arcana.datagen.aspect.ArcanaEntityAspectProvider;
 import io.pengudev.arcana.datagen.aspect.ArcanaItemAspectProvider;
 import io.pengudev.arcana.datagen.recipe.CraftingRecipeProvider;
@@ -19,6 +20,7 @@ public final class DatapackData {
         e.getGenerator().addProvider(e.includeServer(), new CraftingRecipeProvider(output));
         e.getGenerator().addProvider(e.includeServer(), new ArcanaItemAspectProvider(output));
         e.getGenerator().addProvider(e.includeServer(), new ArcanaEntityAspectProvider(output));
+        e.getGenerator().addProvider(e.includeServer(), new ArcanaBlockAspectProvider(output));
         e.getGenerator().addProvider(e.includeServer(), new ArcanaResearchProvider(output));
     }
 }

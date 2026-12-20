@@ -9,7 +9,8 @@ import java.util.Map;
 
 /**
  * One {@code data/<namespace>/arcana/item_aspects/*.json} file. Entity aspect files, in
- * {@code arcana/entity_aspects}, use the same format with entity type ids and tags as keys.
+ * {@code arcana/entity_aspects}, and block aspect files, in {@code arcana/block_aspects}, use the
+ * same format with entity type or block ids and tags as keys.
  *
  * <pre>{@code
  * {

@@ -39,9 +39,9 @@ public interface ScanAPI {
 
     /**
      * Returns the research points a first scan of the target always gives: its aspects, from the
-     * {@code arcana/item_aspects} and {@code arcana/entity_aspects} datapack files (see
-     * {@link AspectAPI}), as whole numbers.
-     * Blocks with no item form have none.
+     * {@code arcana/item_aspects}, {@code arcana/entity_aspects} and {@code arcana/block_aspects}
+     * datapack files (see {@link AspectAPI}), as whole numbers. A block with an item form scans as its
+     * item, so only blocks with no item form use the block aspect files.
      *
      * <p>
      * A player gives {@link #PLAYER_HUMAN_POINTS} human. Scanning one also gives

@@ -20,9 +20,19 @@ import org.jetbrains.annotations.Nullable;
  *
  * <h2>Aspect data files</h2>
  *
- * What items and entities are made of comes from datapack files, in
- * {@code data/<namespace>/arcana/item_aspects/*.json} and
- * {@code data/<namespace>/arcana/entity_aspects/*.json}. Both have the same format:
+ * What things are made of comes from datapack files, which all have the same format:
+ * <ul>
+ * <li>{@code data/<namespace>/arcana/item_aspects/*.json}, keyed by item id or item tag;
+ * <li>{@code data/<namespace>/arcana/entity_aspects/*.json}, keyed by entity type id or tag;
+ * <li>{@code data/<namespace>/arcana/block_aspects/*.json}, keyed by block id or block tag. <b>These
+ * are only for blocks with no item form</b>, such as fire, water, lava or a nether portal. Scanning a
+ * block that has an item form scans its item, which gets its aspects from the item aspect files, so a
+ * block entry for it would never be used: it is ignored, with a warning, and so are such blocks in a
+ * tag entry.
+ * </ul>
+ *
+ * <p>
+ * For example, in {@code item_aspects}:
  *
  * <pre>{@code
  * {
@@ -42,7 +52,7 @@ import org.jetbrains.annotations.Nullable;
  * numbers.
  *
  * <p>
- * Each item or entity type gets its value as follows:
+ * Each item, entity type or block gets its value as follows:
  * <ol>
  * <li><b>An entry for its own id replaces every tag entry.</b> It is used as written, whatever tags
  * the item is in and whatever their priorities, and nothing from those tags is added to it. To give

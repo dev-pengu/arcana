@@ -22,8 +22,8 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Reading aspect datapack files: {@code arcana/item_aspects} and {@code arcana/entity_aspects},
- * which share the {@link ItemAspectFile} format.
+ * Reading aspect datapack files: {@code arcana/item_aspects}, {@code arcana/entity_aspects} and
+ * {@code arcana/block_aspects}, which share the {@link ItemAspectFile} format.
  *
  * <p>
  * The same file in several datapacks is merged from the lowest-priority pack up: a higher pack's

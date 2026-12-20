@@ -6,6 +6,7 @@ import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.aspect.PrimalAspect;
 import io.pengudev.arcana.common.aspect.WholeAspects;
+import io.pengudev.arcana.common.aspect.block.BlockAspects;
 import io.pengudev.arcana.common.aspect.entity.EntityAspects;
 import io.pengudev.arcana.common.aspect.item.ItemAspects;
 import io.pengudev.arcana.common.network.NetworkService;
@@ -14,7 +15,6 @@ import io.pengudev.arcana.common.network.packet.ScanToastPacket;
 import io.pengudev.arcana.common.network.packet.ScansPacket;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.research.PlayerScans;
-import io.pengudev.arcana.common.research.ResearchData;
 import io.pengudev.arcana.event.ScanEvent;
 import io.pengudev.arcana.module.ScanAPI;
 import io.pengudev.arcana.module.ScanAPI.Outcome;
@@ -60,7 +60,8 @@ public final class ScanManager {
             case ENTITY -> BuiltInRegistries.ENTITY_TYPE.getOptional(target.id())
                     .map(EntityAspects::get).orElse(AspectList.EMPTY);
             case PLAYER -> AspectList.of(new AspectStack(ArcanaAspects.HUMAN, ScanAPI.PLAYER_HUMAN_POINTS));
-            case BLOCK -> AspectList.EMPTY;
+            case BLOCK -> BuiltInRegistries.BLOCK.getOptional(target.id())
+                    .map(BlockAspects::get).orElse(AspectList.EMPTY);
         };
         return WholeAspects.ceil(aspects);
     }
