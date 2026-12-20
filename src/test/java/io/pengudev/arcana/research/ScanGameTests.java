@@ -5,7 +5,9 @@ import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.aspect.PrimalAspect;
+import io.pengudev.arcana.common.aspect.AspectEntry;
 import io.pengudev.arcana.common.aspect.AspectFiles;
+import io.pengudev.arcana.common.aspect.TagAspects;
 import io.pengudev.arcana.common.research.PlayerScans;
 import io.pengudev.arcana.common.research.trigger.ScanTrigger;
 import io.pengudev.arcana.module.KnowledgeAPI;
@@ -31,6 +33,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
+import com.mojang.serialization.JsonOps;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -127,10 +130,57 @@ public class ScanGameTests {
     public static void fractionalAspectFilesRoundUp(GameTestHelper helper) {
         JsonElement file = JsonParser.parseString("{\"entries\": {\"minecraft:zombie\": " +
                 "[{\"aspect\": \"arcana:undead\", \"amount\": 0.5}, {\"aspect\": \"arcana:flesh\", \"amount\": 2}]}}");
-        Map<String, AspectList> entries = AspectFiles.merge(Map.of(Constants.resource("test"), List.of(file)),
+        Map<String, AspectEntry> entries = AspectFiles.merge(Map.of(Constants.resource("test"), List.of(file)),
                 "test aspect");
         checkEquals(helper, AspectList.of(new AspectStack(UNDEAD, 1), new AspectStack(FLESH, 2)),
-                entries.get("minecraft:zombie"), "rounded entry");
+                entries.get("minecraft:zombie").aspects(), "rounded entry");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void aspectEntriesReadPriorities(GameTestHelper helper) {
+        JsonElement file = JsonParser.parseString("{\"entries\": {" +
+                "\"#minecraft:flowers\": [{\"aspect\": \"arcana:undead\", \"amount\": 2}]," +
+                "\"#minecraft:tall_flowers\": {\"priority\": 10, \"aspects\": [{\"aspect\": \"arcana:flesh\", \"amount\": 4}]}," +
+                "\"#minecraft:small_flowers\": {\"aspects\": [{\"aspect\": \"arcana:flesh\", \"amount\": 1}]}}}");
+        Map<String, AspectEntry> entries = AspectFiles.merge(Map.of(Constants.resource("test"), List.of(file)),
+                "test aspect");
+        checkEquals(helper, AspectEntry.DEFAULT_PRIORITY, entries.get("#minecraft:flowers").priority(), "plain list");
+        checkEquals(helper, 10, entries.get("#minecraft:tall_flowers").priority(), "object with priority");
+        checkEquals(helper, AspectList.of(new AspectStack(FLESH, 4)), entries.get("#minecraft:tall_flowers").aspects(),
+                "object's aspects");
+        checkEquals(helper, AspectEntry.DEFAULT_PRIORITY, entries.get("#minecraft:small_flowers").priority(),
+                "object without priority");
+        checkEquals(helper, true, AspectEntry.CODEC.encodeStart(JsonOps.INSTANCE, entries.get("#minecraft:flowers"))
+                .result().orElseThrow().isJsonArray(), "default priority written as a plain list");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void highestTagPriorityWinsAndTiesAdd(GameTestHelper helper) {
+        AspectEntry low = new AspectEntry(AspectList.of(new AspectStack(UNDEAD, 2)), 0);
+        AspectEntry high = new AspectEntry(AspectList.of(new AspectStack(FLESH, 4)), 10);
+        AspectEntry alsoHigh = new AspectEntry(AspectList.of(new AspectStack(DEATH, 1)), 10);
+
+        TagAspects<String> oneWinner = new TagAspects<>();
+        oneWinner.accept("flowers", low);
+        oneWinner.accept("tall_flowers", high);
+        checkEquals(helper, high.aspects(), oneWinner.aspects(), "higher priority wins");
+        checkEquals(helper, "tall_flowers", oneWinner.tag(), "winning tag");
+
+        TagAspects<String> highFirst = new TagAspects<>();
+        highFirst.accept("tall_flowers", high);
+        highFirst.accept("flowers", low);
+        checkEquals(helper, high.aspects(), highFirst.aspects(), "order doesn't matter");
+
+        TagAspects<String> tied = new TagAspects<>();
+        tied.accept("flowers", low);
+        tied.accept("tall_flowers", high);
+        tied.accept("other", alsoHigh);
+        checkEquals(helper, high.aspects().add(alsoHigh.aspects()), tied.aspects(), "ties add");
+        check(helper, tied.tag() == null, "no single tag when tied");
+
+        check(helper, !new TagAspects<String>().matched(), "nothing matched");
         helper.succeed();
     }
 

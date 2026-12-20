@@ -39,7 +39,8 @@ public interface ScanAPI {
 
     /**
      * Returns the research points a first scan of the target always gives: its aspects, from the
-     * {@code arcana/item_aspects} and {@code arcana/entity_aspects} datapack files, as whole numbers.
+     * {@code arcana/item_aspects} and {@code arcana/entity_aspects} datapack files (see
+     * {@link AspectAPI}), as whole numbers.
      * Blocks with no item form have none.
      *
      * <p>

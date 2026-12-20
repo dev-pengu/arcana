@@ -4,6 +4,7 @@ import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.AspectStack;
+import io.pengudev.arcana.common.aspect.AspectEntry;
 import io.pengudev.arcana.common.aspect.entity.EntityAspects;
 import io.pengudev.arcana.common.aspect.item.ItemAspectFile;
 
@@ -83,7 +84,7 @@ public abstract class EntityAspectProvider implements DataProvider {
     /** The entries of one file. Adding the same key twice keeps the last value. */
     public static final class FileBuilder {
 
-        private final Map<String, AspectList> entries = new LinkedHashMap<>();
+        private final Map<String, AspectEntry> entries = new LinkedHashMap<>();
         private boolean replace = false;
 
         /** Makes the file replace the same file from lower-priority datapacks. */
@@ -92,15 +93,27 @@ public abstract class EntityAspectProvider implements DataProvider {
             return this;
         }
 
-        /** Sets a kind of entity's aspects. */
+        /** Sets a kind of entity's aspects. This replaces every tag entry for it, whatever their priority. */
         public FileBuilder entity(EntityType<?> type, AspectStack... aspects) {
-            entries.put(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString(), AspectList.of(aspects));
+            entries.put(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString(), AspectEntry.of(AspectList.of(aspects)));
             return this;
         }
 
-        /** Gives every kind of entity in a tag these aspects, unless it has its own entry. */
+        /**
+         * Gives every kind of entity in a tag these aspects, unless it has its own entry, at the default
+         * priority of 0. See {@link #tag(TagKey, int, AspectStack...)}.
+         */
         public FileBuilder tag(TagKey<EntityType<?>> tag, AspectStack... aspects) {
-            entries.put("#" + tag.location(), AspectList.of(aspects));
+            entries.put("#" + tag.location(), AspectEntry.of(AspectList.of(aspects)));
+            return this;
+        }
+
+        /**
+         * Gives every kind of entity in a tag these aspects, unless it has its own entry. Where a kind of entity is in
+         * several tags with entries, only the highest-priority ones count, added together if they tie.
+         */
+        public FileBuilder tag(TagKey<EntityType<?>> tag, int priority, AspectStack... aspects) {
+            entries.put("#" + tag.location(), new AspectEntry(AspectList.of(aspects), priority));
             return this;
         }
 

@@ -2,6 +2,7 @@ package io.pengudev.arcana.common.aspect.item;
 
 import io.pengudev.arcana.ArcanaMod;
 import io.pengudev.arcana.aspect.AspectList;
+import io.pengudev.arcana.common.aspect.AspectEntry;
 import io.pengudev.arcana.common.aspect.AspectFiles;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -62,16 +63,16 @@ public class ItemAspectLoader
     protected void apply(Map<ResourceLocation, List<JsonElement>> files, ResourceManager manager,
                          ProfilerFiller profiler) {
         Map<ResourceLocation, AspectList> items = new LinkedHashMap<>();
-        Map<TagKey<Item>, AspectList> tags = new LinkedHashMap<>();
-        AspectFiles.merge(files, KIND).forEach((key, aspects) -> {
+        Map<TagKey<Item>, AspectEntry> tags = new LinkedHashMap<>();
+        AspectFiles.merge(files, KIND).forEach((key, entry) -> {
             boolean isTag = key.startsWith("#");
             ResourceLocation location = ResourceLocation.tryParse(isTag ? key.substring(1) : key);
             if (location == null) {
                 ArcanaMod.log().error("Invalid key '{}' in the item aspect files", key);
             } else if (isTag) {
-                tags.put(TagKey.create(Registries.ITEM, location), aspects);
+                tags.put(TagKey.create(Registries.ITEM, location), entry);
             } else {
-                items.put(location, aspects);
+                items.put(location, entry.aspects());
             }
         });
 
@@ -80,7 +81,7 @@ public class ItemAspectLoader
                 items.size(), tags.size(), files.size());
     }
 
-    public record Entries(Map<ResourceLocation, AspectList> items, Map<TagKey<Item>, AspectList> tags,
+    public record Entries(Map<ResourceLocation, AspectList> items, Map<TagKey<Item>, AspectEntry> tags,
                           RecipeManager recipes) {
 
         static final Entries NONE = new Entries(Map.of(), Map.of(), null);
