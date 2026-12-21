@@ -64,6 +64,19 @@ public final class ResearchPointsManager {
         return total;
     }
 
+    public static int addToDiscovered(ServerPlayer player, int amount) {
+        if (amount <= 0) {
+            return 0;
+        }
+        ResearchPoints current = pointsOf(player);
+        Map<ResourceLocation, Integer> changed = new LinkedHashMap<>();
+        for (Aspect aspect : discovered(player)) {
+            changed.put(aspect.id(), (int) Math.min(Integer.MAX_VALUE, (long) current.get(aspect.id()) + amount));
+        }
+        setAndSend(player, changed);
+        return changed.size();
+    }
+
     public static void add(ServerPlayer player, AspectList points) {
         ResearchPoints current = pointsOf(player);
         Map<ResourceLocation, Integer> changed = new LinkedHashMap<>();
@@ -237,14 +250,36 @@ public final class ResearchPointsManager {
                 }
             }
         }
-        if (!found.isEmpty()) {
-            KnowledgeSavedData.get(player.server).setDirty();
-            Set<ResourceLocation> ids = new LinkedHashSet<>();
-            found.forEach(aspect -> ids.add(aspect.id()));
-            sendDiscovered(player, ids, false, true);
-            found.forEach(aspect -> MinecraftForge.EVENT_BUS.post(new AspectDiscoveredEvent(player, aspect)));
-        }
+        finishDiscovering(player, found, true);
         return found;
+    }
+
+    public static List<Aspect> discoverEverything(ServerPlayer player) {
+        ResearchPoints current = pointsOf(player);
+        List<Aspect> found = new ArrayList<>();
+        boolean more = true;
+        while (more) {
+            more = false;
+            for (Aspect aspect : ArcanaAPI.get().aspect().getWithoutEmpty()) {
+                if (discoverOne(current, aspect)) {
+                    found.add(aspect);
+                    more = true;
+                }
+            }
+        }
+        finishDiscovering(player, found, false);
+        return found;
+    }
+
+    private static void finishDiscovering(ServerPlayer player, List<Aspect> found, boolean announce) {
+        if (found.isEmpty()) {
+            return;
+        }
+        KnowledgeSavedData.get(player.server).setDirty();
+        Set<ResourceLocation> ids = new LinkedHashSet<>();
+        found.forEach(aspect -> ids.add(aspect.id()));
+        sendDiscovered(player, ids, false, announce);
+        found.forEach(aspect -> MinecraftForge.EVENT_BUS.post(new AspectDiscoveredEvent(player, aspect)));
     }
 
     private static boolean discoverOne(ResearchPoints current, Aspect aspect) {

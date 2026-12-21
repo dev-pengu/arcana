@@ -55,12 +55,15 @@ import java.util.stream.Collectors;
  * aren't loaded now
  * <li>{@code /arcana points add|remove|set <targets> <aspect> <amount>}: changes players' research
  * points in an aspect; remove stops at zero
+ * <li>{@code /arcana points add <targets> all <amount>}: gives players research points in every aspect
+ * they have discovered
  * <li>{@code /arcana points combine <targets> <first> <second> [count]}: combines points of two
  * aspects into the combination aspect made from them, as a player would
  * <li>{@code /arcana points reset <targets>}: takes all research points away
  * <li>{@code /arcana points list <target>}: lists a player's research points
  * <li>{@code /arcana aspects discover|forget <targets> <aspect>}: discovers an aspect for players
  * without giving points, or forgets it; primals are always known
+ * <li>{@code /arcana aspects discover <targets> all}: discovers every aspect for players
  * <li>{@code /arcana aspects reset <targets>}: forgets every aspect players discovered
  * <li>{@code /arcana aspects list <target>}: lists the aspects a player knows, primals included
  * <li>{@code /arcana scans scan <targets> item|block|entity|player <what>}: scans something for
@@ -151,7 +154,10 @@ public class ArcanaCommands {
                             int total = ResearchPointsManager.add(player, aspect, amount);
                             return CommandText.POINTS_ADDED.get(amount, aspect.getDescription(),
                                     player.getDisplayName(), total);
-                        }))
+                        }).then(Commands.argument("targets", EntityArgument.players())
+                                .then(Commands.literal("all")
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1))
+                                                .executes(ArcanaCommands::addToDiscovered)))))
                         .then(pointsChange("remove", 1, (player, aspect, amount) -> {
                             int taken = ResearchPointsManager.remove(player, aspect, amount);
                             return CommandText.POINTS_REMOVED.get(taken, aspect.getDescription(),
@@ -184,6 +190,8 @@ public class ArcanaCommands {
                         .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("discover")
                                 .then(Commands.argument("targets", EntityArgument.players())
+                                        .then(Commands.literal("all")
+                                                .executes(ArcanaCommands::discoverEverything))
                                         .then(Commands.argument("aspect", ResourceLocationArgument.id())
                                                 .suggests(SUGGEST_ASPECTS)
                                                 .executes(context -> discovery(context, true)))))
@@ -314,6 +322,27 @@ public class ArcanaCommands {
             }
         }
         return succeeded;
+    }
+
+    private static int addToDiscovered(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        int amount = IntegerArgumentType.getInteger(context, "amount");
+        Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "targets");
+        for (ServerPlayer player : players) {
+            int aspects = ResearchPointsManager.addToDiscovered(player, amount);
+            context.getSource().sendSuccess(
+                    () -> CommandText.POINTS_ADDED_ALL.get(amount, aspects, player.getDisplayName()), true);
+        }
+        return players.size();
+    }
+
+    private static int discoverEverything(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "targets");
+        for (ServerPlayer player : players) {
+            int found = ResearchPointsManager.discoverEverything(player).size();
+            context.getSource().sendSuccess(
+                    () -> CommandText.ASPECTS_DISCOVERED_ALL.get(player.getDisplayName(), found), true);
+        }
+        return players.size();
     }
 
     private static int resetDiscoveries(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {

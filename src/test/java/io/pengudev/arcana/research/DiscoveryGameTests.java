@@ -11,6 +11,7 @@ import io.pengudev.arcana.common.research.ResearchPoints;
 import io.pengudev.arcana.event.AspectDiscoveredEvent;
 import io.pengudev.arcana.module.ResearchPointsAPI;
 import io.pengudev.arcana.module.ScanAPI.Outcome;
+import io.pengudev.arcana.server.research.ResearchPointsManager;
 
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -209,6 +210,33 @@ public class DiscoveryGameTests {
         points().discover(player, LIGHT);
         checkEquals(helper, 2, points().forgetAllDiscoveries(player), "forgot both");
         checkEquals(helper, 6, points().getDiscovered(player).size(), "the primals stay");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void discoverEverything(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        points().discover(player, ICE);
+        int total = 0;
+        for (Aspect ignored : ArcanaAPI.get().aspect().getWithoutEmpty()) {
+            total++;
+        }
+        List<Aspect> found = ResearchPointsManager.discoverEverything(player);
+        checkEquals(helper, total - 7, found.size(), "all but the primals and ice");
+        checkEquals(helper, total, points().getDiscovered(player).size(), "every aspect known");
+        check(helper, ResearchPointsManager.discoverEverything(player).isEmpty(), "nothing left the second time");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void addPointsToDiscovered(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        points().discover(player, ICE);
+        ResearchPointsManager.add(player, FIRE, 3);
+        checkEquals(helper, 7, ResearchPointsManager.addToDiscovered(player, 5), "the primals and ice");
+        checkEquals(helper, 8, points().getPoints(player, FIRE), "added to what was there");
+        checkEquals(helper, 5, points().getPoints(player, ICE), "ice too");
+        checkEquals(helper, 0, points().getPoints(player, LIGHT), "not undiscovered aspects");
         helper.succeed();
     }
 
