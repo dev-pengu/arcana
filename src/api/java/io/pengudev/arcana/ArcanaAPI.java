@@ -8,6 +8,7 @@ import io.pengudev.arcana.module.MultiblockAPI;
 import io.pengudev.arcana.module.ResearchAPI;
 import io.pengudev.arcana.module.ResearchPointsAPI;
 import io.pengudev.arcana.module.ScanAPI;
+import io.pengudev.arcana.module.WandAPI;
 
 import org.jetbrains.annotations.ApiStatus;
 
@@ -70,4 +71,6 @@ public interface ArcanaAPI {
     MultiblockAPI multiblocks();
 
     CorruptionAPI corruption();
+
+    WandAPI wand();
 }

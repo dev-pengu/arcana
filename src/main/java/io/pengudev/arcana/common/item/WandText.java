@@ -1,0 +1,53 @@
+package io.pengudev.arcana.common.item;
+
+import io.pengudev.arcana.common.LocalizationText;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+
+import lombok.Getter;
+
+import java.util.Locale;
+
+/** Text for casting devices and their parts, with English text for datagen. */
+public enum WandText implements LocalizationText {
+
+    /** A device's name. Arguments: its cap, its core, the kind of device. E.g. "Gold Capped Greatwood Wand". */
+    DEVICE_NAME("%1$s Capped %2$s %3$s"),
+    /** Argument: vis of each primal the device holds. */
+    VIS_CAPACITY("Vis capacity: %s"),
+    /** Argument: the device's or cap's complexity. */
+    COMPLEXITY("Complexity: %s"),
+    /** Argument: the device's or core's difficulty. */
+    DIFFICULTY("Difficulty: %s"),
+    /** Argument: vis a part adds to a device. */
+    VIS_STORAGE("Vis storage: %s"),
+    /** Argument: the part's tier. */
+    TIER("Tier %s"),
+    /** Argument: the focus's name. */
+    FOCUS("Focus: %s"),
+    /** A line of the vis meter while sneaking. Arguments: the aspect, how much the device holds, its capacity. */
+    VIS_AMOUNT("%s: %s / %s"),
+    /** On a device that can't be used in the arcane workbench. */
+    CANT_CRAFT("Can't be used for arcane crafting"),
+    /** On a device that can't cast spells. */
+    CANT_CAST("Can't cast spells"),
+    /** On a device whose core or cap is missing or no longer registered. */
+    MISSING_PARTS("Missing its core or cap"),
+    ;
+
+    @Getter
+    private final String englishText;
+
+    WandText(String englishText) {
+        this.englishText = englishText;
+    }
+
+    public String getTranslationKey() {
+        return "arcana.wand." + name().toLowerCase(Locale.ROOT);
+    }
+
+    public MutableComponent get(Object... args) {
+        return Component.translatable(getTranslationKey(), args);
+    }
+}

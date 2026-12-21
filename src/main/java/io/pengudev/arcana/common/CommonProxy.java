@@ -14,13 +14,17 @@ import io.pengudev.arcana.common.registry.ArcanaRegistries;
 import io.pengudev.arcana.common.registry.ArcanaRegistry;
 import io.pengudev.arcana.common.registry.ArcanaSounds;
 import io.pengudev.arcana.common.research.ScanTargets;
+import io.pengudev.arcana.common.registry.ArcanaWandItems;
+import io.pengudev.arcana.common.registry.ArcanaWandParts;
 import io.pengudev.arcana.common.research.page.EntryPages;
 import io.pengudev.arcana.common.research.trigger.KnowledgeTriggers;
 import io.pengudev.arcana.datagen.ArcanaDatagen;
 import io.pengudev.arcana.integration.ModIntegration;
 import io.pengudev.arcana.integration.theoneprobe.TheOneProbePlugin;
+import io.pengudev.arcana.vis.VisHandler;
 
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.InterModComms;
@@ -39,6 +43,7 @@ public class CommonProxy {
         EntryPages.init();
         KnowledgeTriggers.init();
         ArcanaItems.init();
+        ArcanaWandItems.init();
         ArcanaSounds.init();
         ArcanaRecipes.init();
         ArcanaBlocks.init();
@@ -50,12 +55,18 @@ public class CommonProxy {
     }
 
     @SubscribeEvent
+    public void registerCapabilities(RegisterCapabilitiesEvent e) {
+        e.register(VisHandler.class);
+    }
+
+    @SubscribeEvent
     public void commonSetup(FMLCommonSetupEvent e) {
         e.enqueueWork(() -> {
             EntryPages.postRegisterEvent();
             KnowledgeTriggers.postRegisterEvent();
             ScanTargets.postRegisterEvent();
             ArcanaMultiblocks.postRegisterEvent();
+            ArcanaWandParts.postRegisterEvent();
         });
     }
 

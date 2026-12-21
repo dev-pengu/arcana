@@ -2,11 +2,13 @@ package io.pengudev.arcana.client;
 
 import io.pengudev.arcana.client.gui.AspectListTooltip;
 import io.pengudev.arcana.client.gui.ScannerOverlay;
+import io.pengudev.arcana.client.gui.WandHudOverlay;
 import io.pengudev.arcana.client.gui.arcanum.CostTooltip;
 import io.pengudev.arcana.client.gui.arcanum.PrerequisiteTooltip;
 import io.pengudev.arcana.client.gui.arcanum.page.PageLayouts;
 import io.pengudev.arcana.client.gui.arcanum.page.RecipeDisplays;
 import io.pengudev.arcana.client.model.ArcanumModel;
+import io.pengudev.arcana.client.model.CastingDeviceModel;
 import io.pengudev.arcana.client.render.ArcanumItemRenderer;
 import io.pengudev.arcana.common.item.ArcanumItem;
 import io.pengudev.arcana.common.item.ScannerItem;
@@ -14,6 +16,7 @@ import io.pengudev.arcana.common.registry.ArcanaItems;
 
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
@@ -42,8 +45,14 @@ public class ClientProxy {
     }
 
     @SubscribeEvent
+    public void registerGeometryLoaders(ModelEvent.RegisterGeometryLoaders e) {
+        e.register("casting_device", CastingDeviceModel.Loader.INSTANCE);
+    }
+
+    @SubscribeEvent
     public void registerOverlays(RegisterGuiOverlaysEvent e) {
         e.registerAbove(VanillaGuiOverlay.CROSSHAIR.id(), ScannerOverlay.ID, ScannerOverlay::render);
+        e.registerAbove(VanillaGuiOverlay.HOTBAR.id(), WandHudOverlay.ID, WandHudOverlay::render);
     }
 
     @SubscribeEvent

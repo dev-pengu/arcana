@@ -69,6 +69,8 @@ import java.util.stream.Collectors;
  * can be made again; points and knowledge it gave are kept
  * <li>{@code /arcana scans reset <targets>}: forgets everything players have scanned
  * <li>{@code /arcana scans list <target>}: lists what a player has scanned, in order
+ * <li>{@code /arcana vis get|fill|empty|set ...}: the vis in the casting device players hold, see
+ * {@link VisCommands}
  * </ul>
  */
 public class ArcanaCommands {
@@ -229,7 +231,8 @@ public class ArcanaCommands {
                                 .then(Commands.argument("target", EntityArgument.player())
                                         .executes(ArcanaCommands::listScans))))
                 .then(TriggerCommands.build(buildContext))
-                .then(CorruptionCommands.build()));
+                .then(CorruptionCommands.build())
+                .then(VisCommands.build()));
     }
 
     /**

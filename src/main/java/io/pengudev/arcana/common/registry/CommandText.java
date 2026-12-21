@@ -114,6 +114,20 @@ public enum CommandText implements LocalizationText {
     CORRUPTION_NOT_REMOVABLE("%s corruption can't be removed; use set"),
     /** Arguments: the amount removed, the player. */
     CORRUPTION_RESET("Removed %s corruption from %s"),
+    /** Argument: player. */
+    VIS_NO_DEVICE("%s isn't holding a casting device"),
+    /** Argument: the id that was given. */
+    VIS_UNKNOWN_ASPECT("%s isn't an aspect casting devices hold"),
+    /** Arguments: player, device. */
+    VIS_FILLED("Filled %s's %s with vis"),
+    /** Arguments: player, device. */
+    VIS_EMPTIED("Emptied the vis from %s's %s"),
+    /** Arguments: player, device, amount, aspect. */
+    VIS_SET("%s's %s now holds %s %s"),
+    /** Arguments: player, device, capacity of each primal, the vis it holds. */
+    VIS_GET("%s's %s holds up to %s of each primal, and has: %s"),
+    /** Arguments: player, device, capacity of each primal. */
+    VIS_GET_NONE("%s's %s holds up to %s of each primal, and has none"),
     ;
 
     @Getter
