@@ -17,6 +17,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -31,7 +32,10 @@ import java.util.Optional;
  * hasn't fully scanned, its item and all its parts, scans it after {@link ScannerTracker#SCAN_TICKS} ticks, with
  * animated dots by the
  * cursor meanwhile. The server checks and makes the scan, and what was learned is shown in toasts.
- * Hovering an item already scanned shows its aspects in a tooltip.
+ * Hovering an item already scanned with the scanner on the cursor shows its aspects in a tooltip,
+ * since items show no tooltip of their own while something is on the cursor. Without the scanner,
+ * {@link io.pengudev.arcana.client.ForgeClientEventListener} adds them to the item's own tooltip,
+ * unless that is turned off in the client config.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class InventoryScanner {
@@ -104,12 +108,9 @@ public final class InventoryScanner {
                     ScannerText.LACKING_KNOWLEDGE.get().withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
             return;
         }
-        if (!ClientScans.scannedAll(hoveredTargets)) {
+        AspectList aspects = scannedAspects(hoveredTargets);
+        if (aspects == null) {
             return;
-        }
-        AspectList aspects = AspectList.EMPTY;
-        for (ScanTarget target : hoveredTargets) {
-            aspects = aspects.add(ArcanaAPI.get().scanning().getPoints(target));
         }
         List<Component> lines = new ArrayList<>();
         lines.add(hovered.getItem().getHoverName());
@@ -118,6 +119,21 @@ public final class InventoryScanner {
         }
         graphics.renderTooltip(minecraft.font, lines,
                 aspects.isEmpty() ? Optional.empty() : Optional.of(new AspectListTooltip(aspects)), mouseX, mouseY);
+    }
+
+    public static @Nullable AspectList scannedAspects(ItemStack stack) {
+        return scannedAspects(ScanTargets.of(stack));
+    }
+
+    private static @Nullable AspectList scannedAspects(List<ScanTarget> targets) {
+        if (targets.isEmpty() || !ClientScans.scannedAll(targets)) {
+            return null;
+        }
+        AspectList aspects = AspectList.EMPTY;
+        for (ScanTarget target : targets) {
+            aspects = aspects.add(ArcanaAPI.get().scanning().getPoints(target));
+        }
+        return aspects;
     }
 
     private static @Nullable Slot hoveredScannableSlot(Minecraft minecraft) {
