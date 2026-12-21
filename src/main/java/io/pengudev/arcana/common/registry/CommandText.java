@@ -40,6 +40,8 @@ public enum CommandText implements LocalizationText {
     POINTS_UNKNOWN_ASPECT("Unknown aspect: %s"),
     /** Arguments: the amount, the aspect, the player, their new total. */
     POINTS_ADDED("Gave %s %s research points to %s (now %s)"),
+    /** Arguments: the amount, the number of aspects, the player. */
+    POINTS_ADDED_ALL("Gave %s research points in each of %s aspects to %s"),
     /** Arguments: the amount taken, the aspect, the player, their new total. */
     POINTS_REMOVED("Took %s %s research points from %s (now %s)"),
     /** Arguments: the player, the aspect, the amount. */
@@ -92,6 +94,8 @@ public enum CommandText implements LocalizationText {
     TRIGGERS_LIST_NONE("%s has no %s progress"),
     /** Arguments: the player, the aspect. */
     ASPECTS_DISCOVERED("%s discovered %s"),
+    /** Arguments: the player, the number newly discovered. */
+    ASPECTS_DISCOVERED_ALL("%s discovered every aspect (%s new)"),
     /** Arguments: the player, the aspect. */
     ASPECTS_ALREADY_DISCOVERED("%s already knows %s"),
     /** Arguments: the player, the aspect. */
