@@ -6,6 +6,7 @@ import io.pengudev.arcana.datagen.aspect.ArcanaEntityAspectProvider;
 import io.pengudev.arcana.datagen.aspect.ArcanaItemAspectProvider;
 import io.pengudev.arcana.datagen.aspect.ArcanaPotionAspectProvider;
 import io.pengudev.arcana.datagen.recipe.CraftingRecipeProvider;
+import io.pengudev.arcana.datagen.recipe.WoodRecipesProvider;
 import io.pengudev.arcana.datagen.research.ArcanaResearchProvider;
 
 import net.minecraft.data.PackOutput;
@@ -20,6 +21,7 @@ public final class DatapackData {
     public static void gatherData(GatherDataEvent e) {
         PackOutput output = e.getGenerator().getPackOutput();
         e.getGenerator().addProvider(e.includeServer(), new CraftingRecipeProvider(output));
+        e.getGenerator().addProvider(e.includeServer(), new WoodRecipesProvider(output));
         e.getGenerator().addProvider(e.includeServer(), new ArcanaItemAspectProvider(output));
         e.getGenerator().addProvider(e.includeServer(), new ArcanaEntityAspectProvider(output));
         e.getGenerator().addProvider(e.includeServer(), new ArcanaBlockAspectProvider(output));

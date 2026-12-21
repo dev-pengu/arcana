@@ -11,6 +11,7 @@ import io.pengudev.arcana.client.model.ArcanumModel;
 import io.pengudev.arcana.client.model.CastingDeviceModel;
 import io.pengudev.arcana.client.render.ArcanumItemRenderer;
 import io.pengudev.arcana.common.item.ArcanumItem;
+import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.item.ScannerItem;
 import io.pengudev.arcana.common.registry.ArcanaItems;
 
@@ -21,6 +22,7 @@ import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -38,6 +40,7 @@ public class ClientProxy {
                 (stack, level, entity, seed) -> ArcanumItem.isOpen(stack) ? 1 : 0));
         e.enqueueWork(() -> ItemProperties.register(ArcanaItems.SCANNER.get(), ScannerItem.SCANNING_PROPERTY,
                 (stack, level, entity, seed) -> ScannerItem.isScanning(stack, entity) ? 1 : 0));
+        e.enqueueWork(() -> Sheets.addWoodType(ArcanaBlocks.GREATWOOD_TYPE));
         e.enqueueWork(() -> {
             RecipeDisplays.postRegisterEvent();
             PageLayouts.postRegisterEvent();

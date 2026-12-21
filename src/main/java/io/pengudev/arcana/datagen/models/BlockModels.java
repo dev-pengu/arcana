@@ -1,6 +1,11 @@
 package io.pengudev.arcana.datagen.models;
 
+import com.tterrag.registrate.providers.DataGenContext;
+import com.tterrag.registrate.providers.RegistrateItemModelProvider;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 import net.minecraftforge.client.model.generators.BlockModelBuilder;
 
 import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
@@ -33,4 +38,14 @@ public final class BlockModels {
         }
         return model;
     }
+
+  public static void treeSaplingModel(DataGenContext<Item, BlockItem> context,
+      RegistrateItemModelProvider provider) {
+    provider.generated(context, provider.modLoc("block/" + provider.name(context)));
+  }
+
+  public static void createCrossBlockState(DataGenContext<Block, ? extends Block> ctx,
+      RegistrateBlockstateProvider prov) {
+    prov.simpleBlock(ctx.getEntry(), prov.models().cross(ctx.getName(), prov.blockTexture(ctx.getEntry())));
+  }
 }
