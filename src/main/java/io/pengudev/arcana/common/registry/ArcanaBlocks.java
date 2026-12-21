@@ -1,19 +1,46 @@
 package io.pengudev.arcana.common.registry;
 
+import com.tterrag.registrate.providers.ProviderType;
+import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
+import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.common.block.ArcanaLogBlock;
+import io.pengudev.arcana.common.block.ArcanaStandingSignBlock;
+import io.pengudev.arcana.common.block.ArcanaWallSignBlock;
+import io.pengudev.arcana.common.block.ArcanaWoodBlock;
 import io.pengudev.arcana.common.block.ResearchTableBlock;
 import io.pengudev.arcana.common.block.TableBlock;
 import io.pengudev.arcana.common.block.TablePart;
 
+import io.pengudev.arcana.common.recipe.CustomTags;
+import io.pengudev.arcana.datagen.models.BlockModels;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
+import net.minecraft.client.color.block.BlockColor;
+import net.minecraft.client.color.item.ItemColor;
+import net.minecraft.client.renderer.BiomeColors;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.SignItem;
+import net.minecraft.world.level.FoliageColor;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.grower.OakTreeGrower;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.model.generators.ConfiguredModel;
 import net.minecraftforge.client.model.generators.ModelFile;
 
@@ -64,5 +91,161 @@ public class ArcanaBlocks {
             .simpleItem()
             .register();
 
-    public static void init() {}
+    public static final float[] LEAVES_DROPPING_CHANCE = new float[] { 0.05F, 0.0625F, 0.083333336F, 0.1F };
+
+  @OnlyIn(Dist.CLIENT)
+  public static BlockColor leavesBlockColor() {
+    return (state, reader, pos, tintIndex) -> {
+      if (reader != null && pos != null) {
+        return BiomeColors.getAverageFoliageColor(reader, pos);
+      }
+      return FoliageColor.getDefaultColor();
+    };
+  }
+
+  @OnlyIn(Dist.CLIENT)
+  public static ItemColor leavesItemColor() {
+    return (stack, tintIndex) -> FoliageColor.getDefaultColor();
+  }
+
+    public static final BlockEntry<RotatedPillarBlock> STRIPPED_GREATWOOD_LOG = REGISTRATE
+        .block("stripped_greatwood_log", RotatedPillarBlock::new)
+        .initialProperties(() -> Blocks.STRIPPED_SPRUCE_LOG)
+        .lang("Stripped Greatwood Log")
+        .blockstate((ctx, provider) -> provider.logBlock(ctx.get()))
+        .tag(BlockTags.LOGS_THAT_BURN, BlockTags.MINEABLE_WITH_AXE)
+        .item()
+        .tag(ItemTags.LOGS_THAT_BURN, CustomTags.GREATWOOD_LOGS, CustomTags.MAGICAL_LOGS)
+        .build()
+        .register();
+
+    public static final BlockEntry<ArcanaLogBlock> GREATWOOD_LOG = REGISTRATE.block("greatwood_log", (props) -> new ArcanaLogBlock(props, () -> ArcanaBlocks.STRIPPED_GREATWOOD_LOG))
+        .properties(p -> p.strength(2.0F).sound(SoundType.WOOD))
+        .defaultLoot()
+        .lang("Greatwood Log")
+        .tag(BlockTags.LOGS_THAT_BURN, BlockTags.OVERWORLD_NATURAL_LOGS)
+        .blockstate((ctx, provider) -> provider.logBlock(ctx.get()))
+        .item()
+        .tag(ItemTags.LOGS_THAT_BURN, CustomTags.GREATWOOD_LOGS, CustomTags.MAGICAL_LOGS)
+        .build()
+        .register();
+
+    // TODO: update tree grower
+  public static final BlockEntry<SaplingBlock> GREATWOOD_SAPLING = REGISTRATE
+      .block("greatwood_sapling", properties -> new SaplingBlock(new OakTreeGrower(), properties))
+      .initialProperties(() -> Blocks.OAK_SAPLING)
+      .lang("Greatwood Sapling")
+      .blockstate(BlockModels::createCrossBlockState)
+      .addLayer(() -> RenderType::cutout)
+      .tag(BlockTags.SAPLINGS)
+      .item()
+      .model(BlockModels::treeSaplingModel)
+      .tag(ItemTags.SAPLINGS)
+      .build()
+      .register();
+
+  public static final BlockEntry<LeavesBlock> GREATWOOD_LEAVES = REGISTRATE
+      .block("greatwood_leaves", LeavesBlock::new)
+      .initialProperties(() -> Blocks.OAK_LEAVES)
+      .lang("Greatwood Leaves")
+      .blockstate((ctx, prov) -> {
+        prov.simpleBlock(ctx.get(), prov.models().leaves(ctx.getName(), prov.blockTexture(ctx.get())));
+      })
+      .loot((table, block) -> table.add(block,
+          table.createLeavesDrops(block, ArcanaBlocks.GREATWOOD_SAPLING.get(), LEAVES_DROPPING_CHANCE)))
+      .tag(BlockTags.LEAVES, BlockTags.MINEABLE_WITH_HOE)
+      .color(() -> ArcanaBlocks::leavesBlockColor)
+      .item()
+      .color(() -> ArcanaBlocks::leavesItemColor)
+      .tag(ItemTags.LEAVES)
+      .build()
+      .register();
+  public static final BlockEntry<RotatedPillarBlock> STRIPPED_GREATWOOD_WOOD = REGISTRATE
+      .block("stripped_greatwood_wood", RotatedPillarBlock::new)
+      .initialProperties(() -> Blocks.STRIPPED_SPRUCE_WOOD)
+      .lang("Stripped Greatwood Wood")
+      .blockstate((ctx, provider) -> provider.axisBlock(ctx.get(), provider.blockTexture(ctx.get()),
+          provider.blockTexture(ctx.get())))
+      .tag(BlockTags.LOGS_THAT_BURN, BlockTags.MINEABLE_WITH_AXE)
+      .item()
+      .tag(ItemTags.LOGS_THAT_BURN, CustomTags.GREATWOOD_LOGS, CustomTags.MAGICAL_LOGS)
+      .build()
+      .register();
+  public static final BlockEntry<ArcanaWoodBlock> GREATWOOD_WOOD = REGISTRATE
+      .block("greatwood_wood", (props) -> new ArcanaWoodBlock(props, () -> STRIPPED_GREATWOOD_WOOD))
+      .initialProperties(() -> Blocks.SPRUCE_WOOD)
+      .lang("Greatwood Wood")
+      .blockstate((ctx, provider) -> provider.axisBlock(ctx.get(),
+          provider.blockTexture(ArcanaBlocks.GREATWOOD_LOG.get()), provider.blockTexture(ArcanaBlocks.GREATWOOD_LOG.get())))
+      .tag(BlockTags.LOGS_THAT_BURN, BlockTags.MINEABLE_WITH_AXE)
+      .item()
+      .tag(ItemTags.LOGS_THAT_BURN, CustomTags.GREATWOOD_LOGS, CustomTags.MAGICAL_LOGS)
+      .build()
+      .register();
+  public static final BlockEntry<Block> GREATWOOD_PLANK = REGISTRATE
+      .block("greatwood_planks", Block::new)
+      .initialProperties(() -> Blocks.SPRUCE_PLANKS)
+      .lang("Greatwood Planks")
+      .tag(BlockTags.PLANKS, BlockTags.MINEABLE_WITH_AXE)
+      .item()
+      .tag(ItemTags.PLANKS)
+      .build()
+      .register();
+
+    public static final BlockSetType GREATWOOD_SET = BlockSetType
+        .register(new BlockSetType(Constants.resource("greatwood").toString()));
+    public static final WoodType GREATWOOD_TYPE = WoodType
+        .register(new WoodType(Constants.resource("greatwood").toString(), GREATWOOD_SET));
+
+  public static final BlockEntry<ArcanaStandingSignBlock> GREATWOOD_SIGN = REGISTRATE
+      .block("greatwood_sign", (props) -> new ArcanaStandingSignBlock(props, GREATWOOD_TYPE))
+      .initialProperties(() -> Blocks.SPRUCE_SIGN)
+      .lang("Greatwood Sign")
+      .blockstate((ctx, prov) -> prov.signBlock(ctx.get(), ArcanaBlocks.GREATWOOD_WALL_SIGN.get(),
+          prov.blockTexture(ArcanaBlocks.GREATWOOD_PLANK.get())))      .tag(BlockTags.STANDING_SIGNS, BlockTags.MINEABLE_WITH_AXE)
+      .setData(ProviderType.LANG, NonNullBiConsumer.noop())
+      .item((b, p) -> new SignItem(p, b, ArcanaBlocks.GREATWOOD_WALL_SIGN.get()))
+      .defaultModel()
+      .tag(ItemTags.SIGNS)
+      .build()
+      .register();
+
+  public static final BlockEntry<ArcanaWallSignBlock> GREATWOOD_WALL_SIGN = REGISTRATE
+      .block("greatwood_wall_sign", (props) -> new ArcanaWallSignBlock(props, GREATWOOD_TYPE))
+      .initialProperties(() -> Blocks.SPRUCE_WALL_SIGN)
+      .lang("Greatwood Wall Sign")
+      .setData(ProviderType.BLOCKSTATE, NonNullBiConsumer.noop())
+      .tag(BlockTags.WALL_SIGNS, BlockTags.MINEABLE_WITH_AXE)
+      .loot((table, block) -> table.dropOther(block, GREATWOOD_SIGN.asItem()))
+      .register();
+
+  public static final BlockEntry<TrapDoorBlock> GREATWOOD_TRAPDOOR = REGISTRATE
+      .block("greatwood_trapdoor", (props) -> new TrapDoorBlock(props, GREATWOOD_SET))
+      .initialProperties(() -> Blocks.SPRUCE_TRAPDOOR)
+      .lang("Greatwood Trapdoor")
+      .addLayer(() -> RenderType::cutout)
+      .blockstate((ctx, prov) -> prov.trapdoorBlock(ctx.get(), prov.blockTexture(ctx.get()), true))
+      .tag(BlockTags.WOODEN_TRAPDOORS, BlockTags.MINEABLE_WITH_AXE)
+      .item()
+      .model((ctx, prov) -> prov.trapdoorOrientableBottom(ctx.getName(), ctx.getId().withPrefix("block/")))
+      .tag(ItemTags.WOODEN_TRAPDOORS)
+      .build()
+      .register();
+
+  public static final BlockEntry<DoorBlock> GREATWOOD_DOOR = REGISTRATE
+      .block("greatwood_door", (props) -> new DoorBlock(props, GREATWOOD_SET))
+      .initialProperties(() -> Blocks.SPRUCE_DOOR)
+      .lang("Greatwood Door")
+      .loot((table, block) -> table.add(block, table.createDoorTable(block)))
+      .addLayer(() -> RenderType::cutout)
+      .blockstate((ctx, prov) -> prov.doorBlock(ctx.getEntry(), Constants.resource("block/greatwood_door_bottom"),
+          Constants.resource("block/greatwood_door_top")))
+      .tag(BlockTags.WOODEN_DOORS, BlockTags.MINEABLE_WITH_AXE)
+      .item()
+      .model((ctx, prov) -> prov.generated(ctx))
+      .tag(ItemTags.WOODEN_DOORS)
+      .build()
+      .register();
+
+  public static void init() {}
 }

@@ -1,6 +1,14 @@
 {
   "values": [
     "arcana:research_table",
-    "arcana:table"
+    "arcana:table",
+    "arcana:stripped_greatwood_log",
+    "arcana:stripped_greatwood_wood",
+    "arcana:greatwood_wood",
+    "arcana:greatwood_planks",
+    "arcana:greatwood_sign",
+    "arcana:greatwood_wall_sign",
+    "arcana:greatwood_trapdoor",
+    "arcana:greatwood_door"
   ]
 }

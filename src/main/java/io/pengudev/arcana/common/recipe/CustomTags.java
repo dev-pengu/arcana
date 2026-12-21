@@ -17,6 +17,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class CustomTags {
 
+    public static final TagKey<Item> MAGICAL_LOGS = createModItemTag("magical_logs");
+    public static final TagKey<Item> GREATWOOD_LOGS = createModItemTag("greatwood_logs");
+
     public static <T> TagKey<T> optionalTag(Registry<T> registry, ResourceLocation id) {
         return TagKey.create(registry.key(), id);
     }

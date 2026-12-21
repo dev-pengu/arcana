@@ -1,0 +1,13 @@
+// 1.20.1	2026-12-20T21:47:02.217842	Arcana wood recipes
+16990f1e29daaf1a98bb5722b91bc7a801ce1e2f data/arcana/advancements/recipes/misc/greatwood_door.json
+15bb93bf9f6240cc7bf46d5edbfbc4eaca054983 data/arcana/advancements/recipes/misc/greatwood_planks.json
+c12400eacd21e9b440abbc5b0eecde0cb1d84bc4 data/arcana/advancements/recipes/misc/greatwood_sign.json
+1b631226deb8df3617c78b0f256f842a52b56c84 data/arcana/advancements/recipes/misc/greatwood_trapdoor.json
+bef0dbd0e5858885dcf369ff8bcee14f86abf377 data/arcana/advancements/recipes/misc/greatwood_wood.json
+1b09ddb09b0952cec07e44890d914fd959c25eb8 data/arcana/advancements/recipes/misc/stripped_greatwood_wood.json
+970e3d4d8cb88e41a5d47fceb2d63db96a65cb62 data/arcana/recipes/greatwood_door.json
+07ca6d2fe5d192526c7f9a6de26debee30d35485 data/arcana/recipes/greatwood_planks.json
+15d4ed4b085e6c90f2cdc7f95d5b1e371b580a6e data/arcana/recipes/greatwood_sign.json
+1f425cd83e26befce5e8148d549acaf89666c8af data/arcana/recipes/greatwood_trapdoor.json
+3f53c29b860ae9513571e5249d9c485b8f566717 data/arcana/recipes/greatwood_wood.json
+4926abd6b41628f5342f95fee2158335d9b12cb5 data/arcana/recipes/stripped_greatwood_wood.json
