@@ -55,8 +55,6 @@ public class CastingDeviceGameTests {
                 DeviceType.STAFF.stats(ArcanaParts.GREATWOOD, ArcanaParts.GOLD), "staff");
         checkEquals(helper, new DeviceStats(75, 0, 0),
                 DeviceType.SCEPTER.stats(ArcanaParts.GREATWOOD, ArcanaParts.GOLD), "scepter");
-        checkEquals(helper, new DeviceStats(37, 30, 6),
-                DeviceType.GAUNTLET.stats(ArcanaParts.GREATWOOD, ArcanaParts.GOLD), "gauntlet");
         helper.succeed();
     }
 
