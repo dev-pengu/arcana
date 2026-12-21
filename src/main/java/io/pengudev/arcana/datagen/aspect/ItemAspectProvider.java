@@ -1,15 +1,16 @@
 package io.pengudev.arcana.datagen.aspect;
 
+import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.AspectStack;
+import io.pengudev.arcana.common.aspect.AspectEntry;
 import io.pengudev.arcana.common.aspect.item.ItemAspectFile;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
@@ -69,7 +70,7 @@ public abstract class ItemAspectProvider implements DataProvider {
             JsonElement json = ItemAspectFile.CODEC.encodeStart(JsonOps.INSTANCE, builder.build())
                     .getOrThrow(false, error -> {});
             writes.add(DataProvider.saveStable(cache, json,
-                    paths.json(new ResourceLocation(modId, name))));
+                    paths.json(Constants.resource(modId, name))));
         });
         return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
     }
@@ -82,7 +83,7 @@ public abstract class ItemAspectProvider implements DataProvider {
     /** The entries of one file. Adding the same key twice keeps the last value. */
     public static final class FileBuilder {
 
-        private final Map<String, AspectList> entries = new LinkedHashMap<>();
+        private final Map<String, AspectEntry> entries = new LinkedHashMap<>();
         private boolean replace = false;
 
         /** Makes the file replace the same file from lower-priority datapacks. */
@@ -91,15 +92,28 @@ public abstract class ItemAspectProvider implements DataProvider {
             return this;
         }
 
-        /** Sets an item's aspects. */
+        /** Sets an item's aspects. This replaces every tag entry for the item, whatever their priority. */
         public FileBuilder item(ItemLike item, AspectStack... aspects) {
-            entries.put(BuiltInRegistries.ITEM.getKey(item.asItem()).toString(), AspectList.of(aspects));
+            entries.put(BuiltInRegistries.ITEM.getKey(item.asItem()).toString(),
+                    AspectEntry.of(AspectList.of(aspects)));
             return this;
         }
 
-        /** Gives every item in a tag these aspects, unless an item has its own entry. */
+        /**
+         * Gives every item in a tag these aspects, unless it has its own entry, at the default
+         * priority of 0. See {@link #tag(TagKey, int, AspectStack...)}.
+         */
         public FileBuilder tag(TagKey<Item> tag, AspectStack... aspects) {
-            entries.put("#" + tag.location(), AspectList.of(aspects));
+            entries.put("#" + tag.location(), AspectEntry.of(AspectList.of(aspects)));
+            return this;
+        }
+
+        /**
+         * Gives every item in a tag these aspects, unless it has its own entry. Where a item is in
+         * several tags with entries, only the highest-priority ones count, added together if they tie.
+         */
+        public FileBuilder tag(TagKey<Item> tag, int priority, AspectStack... aspects) {
+            entries.put("#" + tag.location(), new AspectEntry(AspectList.of(aspects), priority));
             return this;
         }
 

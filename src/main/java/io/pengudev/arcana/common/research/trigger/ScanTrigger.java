@@ -19,6 +19,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 
@@ -32,15 +34,20 @@ import java.util.Set;
 import java.util.function.Function;
 
 /**
- * Met once the player has scanned a particular item, block or kind of entity, or any one in a tag:
+ * Met once the player has scanned a particular item, block, kind of entity, potion type or
+ * enchantment, or any one in a tag:
  *
  * <pre>{@code
  * {"type": "arcana:scan", "item": "minecraft:amethyst_shard"}
  * {"type": "arcana:scan", "block": "#minecraft:logs"}
  * {"type": "arcana:scan", "entity": "minecraft:zombie"}
+ * {"type": "arcana:scan", "potion": "minecraft:healing"}
+ * {"type": "arcana:scan", "enchantment": "minecraft:mending"}
  * }</pre>
  *
- * Exactly one of {@code "item"}, {@code "block"} and {@code "entity"} is given; a value starting
+ * Exactly one of {@code "item"}, {@code "block"}, {@code "entity"}, {@code "potion"} and
+ * {@code "enchantment"} is given; a potion or enchantment is met by scanning any stack that carries
+ * it; a value starting
  * with {@code #} is a tag. A block is met by scanning it or its item, since scanning a block with an
  * item form scans the item. {@code "entity": "minecraft:player"} is met by scanning any player.
  *
@@ -52,7 +59,7 @@ public record ScanTrigger(ScanTarget.Type kind, ResourceLocation id, boolean tag
 
     public static final ResourceLocation TYPE = Constants.resource("scan");
     private static final List<ScanTarget.Type> FILE_KINDS = List.of(ScanTarget.Type.ITEM, ScanTarget.Type.BLOCK,
-            ScanTarget.Type.ENTITY);
+            ScanTarget.Type.ENTITY, ScanTarget.Type.POTION, ScanTarget.Type.ENCHANTMENT);
     private static final ResourceLocation PLAYER = BuiltInRegistries.ENTITY_TYPE.getKey(EntityType.PLAYER);
 
     public static ScanTrigger item(ItemLike item) {
@@ -67,6 +74,14 @@ public record ScanTrigger(ScanTarget.Type kind, ResourceLocation id, boolean tag
         return new ScanTrigger(ScanTarget.Type.ENTITY, BuiltInRegistries.ENTITY_TYPE.getKey(type), false);
     }
 
+    public static ScanTrigger potion(Potion potion) {
+        return new ScanTrigger(ScanTarget.Type.POTION, BuiltInRegistries.POTION.getKey(potion), false);
+    }
+
+    public static ScanTrigger enchantment(Enchantment enchantment) {
+        return new ScanTrigger(ScanTarget.Type.ENCHANTMENT, BuiltInRegistries.ENCHANTMENT.getKey(enchantment), false);
+    }
+
     public static ScanTrigger tag(ScanTarget.Type kind, ResourceLocation tag) {
         return new ScanTrigger(kind, tag, true);
     }
@@ -78,7 +93,8 @@ public record ScanTrigger(ScanTarget.Type kind, ResourceLocation id, boolean tag
                 continue;
             }
             if (trigger != null) {
-                throw new JsonParseException("A scan trigger takes only one of 'item', 'block' and 'entity'");
+                throw new JsonParseException(
+                        "A scan trigger takes only one of 'item', 'block', 'entity', 'potion' and 'enchantment'");
             }
             String value = json.get(kind.serializedName()).getAsString();
             boolean tag = value.startsWith("#");
@@ -89,7 +105,8 @@ public record ScanTrigger(ScanTarget.Type kind, ResourceLocation id, boolean tag
             trigger = new ScanTrigger(kind, id, tag);
         }
         if (trigger == null) {
-            throw new JsonParseException("A scan trigger needs one of 'item', 'block' or 'entity'");
+            throw new JsonParseException(
+                    "A scan trigger needs one of 'item', 'block', 'entity', 'potion' or 'enchantment'");
         }
         return trigger;
     }
@@ -134,8 +151,21 @@ public record ScanTrigger(ScanTarget.Type kind, ResourceLocation id, boolean tag
                 }
                 yield false;
             }
+            case POTION -> anyScanned(scans, BuiltInRegistries.POTION, Registries.POTION, ScanTarget::of);
+            case ENCHANTMENT -> anyScanned(scans, BuiltInRegistries.ENCHANTMENT, Registries.ENCHANTMENT,
+                    ScanTarget::of);
             case PLAYER -> false;
         };
+    }
+
+    private <T> boolean anyScanned(Set<ScanTarget> scans, Registry<T> registry,
+                                   ResourceKey<? extends Registry<T>> key, Function<T, ScanTarget> target) {
+        for (T thing : members(registry, key)) {
+            if (scans.contains(target.apply(thing))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The thing this trigger names, or everything in its tag. */
@@ -162,6 +192,8 @@ public record ScanTrigger(ScanTarget.Type kind, ResourceLocation id, boolean tag
             case ITEM -> TagKey.create(Registries.ITEM, id);
             case BLOCK -> TagKey.create(Registries.BLOCK, id);
             case ENTITY -> TagKey.create(Registries.ENTITY_TYPE, id);
+            case POTION -> TagKey.create(Registries.POTION, id);
+            case ENCHANTMENT -> TagKey.create(Registries.ENCHANTMENT, id);
             case PLAYER -> null;
         };
     }
@@ -179,6 +211,10 @@ public record ScanTrigger(ScanTarget.Type kind, ResourceLocation id, boolean tag
                     matches(BuiltInRegistries.ENTITY_TYPE, target.id(), (TagKey<EntityType<?>>) tagKey) :
                     target.type() == ScanTarget.Type.PLAYER &&
                             matches(BuiltInRegistries.ENTITY_TYPE, PLAYER, (TagKey<EntityType<?>>) tagKey);
+            case POTION -> target.type() == ScanTarget.Type.POTION &&
+                    matches(BuiltInRegistries.POTION, target.id(), (TagKey<Potion>) tagKey);
+            case ENCHANTMENT -> target.type() == ScanTarget.Type.ENCHANTMENT &&
+                    matches(BuiltInRegistries.ENCHANTMENT, target.id(), (TagKey<Enchantment>) tagKey);
             case PLAYER -> false;
         };
     }
@@ -204,6 +240,10 @@ public record ScanTrigger(ScanTarget.Type kind, ResourceLocation id, boolean tag
             case ITEM -> name(BuiltInRegistries.ITEM, Registries.ITEM, item -> item.getDescription());
             case BLOCK -> name(BuiltInRegistries.BLOCK, Registries.BLOCK, Block::getName);
             case ENTITY -> name(BuiltInRegistries.ENTITY_TYPE, Registries.ENTITY_TYPE, EntityType::getDescription);
+            case POTION -> name(BuiltInRegistries.POTION, Registries.POTION,
+                    potion -> Component.translatable(potion.getName("item.minecraft.potion.effect.")));
+            case ENCHANTMENT -> name(BuiltInRegistries.ENCHANTMENT, Registries.ENCHANTMENT,
+                    enchantment -> Component.translatable(enchantment.getDescriptionId()));
             case PLAYER -> null;
         };
         if (name == null) {

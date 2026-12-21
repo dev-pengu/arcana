@@ -13,6 +13,7 @@ import io.pengudev.arcana.common.registry.ArcanaRegistration;
 import io.pengudev.arcana.common.registry.ArcanaRegistries;
 import io.pengudev.arcana.common.registry.ArcanaRegistry;
 import io.pengudev.arcana.common.registry.ArcanaSounds;
+import io.pengudev.arcana.common.research.ScanTargets;
 import io.pengudev.arcana.common.research.page.EntryPages;
 import io.pengudev.arcana.common.research.trigger.KnowledgeTriggers;
 import io.pengudev.arcana.datagen.ArcanaDatagen;
@@ -53,6 +54,7 @@ public class CommonProxy {
         e.enqueueWork(() -> {
             EntryPages.postRegisterEvent();
             KnowledgeTriggers.postRegisterEvent();
+            ScanTargets.postRegisterEvent();
             ArcanaMultiblocks.postRegisterEvent();
         });
     }

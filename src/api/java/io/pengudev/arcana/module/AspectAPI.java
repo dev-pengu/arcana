@@ -17,6 +17,70 @@ import org.jetbrains.annotations.Nullable;
  * <p>
  * Lists of aspects are returned in the order the aspects were registered: the primals first, then
  * each tier of combinations.
+ *
+ * <h2>Aspect data files</h2>
+ *
+ * What things are made of comes from datapack files, which all have the same format:
+ * <ul>
+ * <li>{@code data/<namespace>/arcana/item_aspects/*.json}, keyed by item id or item tag;
+ * <li>{@code data/<namespace>/arcana/entity_aspects/*.json}, keyed by entity type id or tag;
+ * <li>{@code data/<namespace>/arcana/block_aspects/*.json}, keyed by block id or block tag. <b>These
+ * are only for blocks with no item form</b>, such as fire, water, lava or a nether portal. Scanning a
+ * block that has an item form scans its item, which gets its aspects from the item aspect files, so a
+ * block entry for it would never be used: it is ignored, with a warning, and so are such blocks in a
+ * tag entry.
+ * <li>{@code data/<namespace>/arcana/potion_aspects/*.json}, keyed by potion type id or tag, e.g.
+ * {@code minecraft:healing} or {@code minecraft:long_swiftness};
+ * <li>{@code data/<namespace>/arcana/enchantment_aspects/*.json}, keyed by enchantment id or tag.
+ * An enchantment gives the same aspects at every level.
+ * </ul>
+ *
+ * <p>
+ * Potion and enchantment aspects belong to the parts of an item stack: a stack's aspects are its
+ * item's plus those of every potion and enchantment it carries; see {@link #getAspectsForStack}.
+ *
+ * <p>
+ * For example, in {@code item_aspects}:
+ *
+ * <pre>{@code
+ * {
+ *   "replace": false,
+ *   "entries": {
+ *     "minecraft:acacia_log":    [ { "aspect": "arcana:tree", "amount": 8 }, { "aspect": "arcana:earth", "amount": 1 } ],
+ *     "#minecraft:logs":         [ { "aspect": "arcana:tree", "amount": 8 } ],
+ *     "#minecraft:flowers":      [ { "aspect": "arcana:plant", "amount": 2 } ],
+ *     "#minecraft:tall_flowers": { "priority": 10, "aspects": [ { "aspect": "arcana:plant", "amount": 4 } ] }
+ *   }
+ * }
+ * }</pre>
+ *
+ * <p>
+ * Keys are ids, or tags when they start with {@code #}. A value is a list of aspects, or an object
+ * with {@code aspects} and an optional {@code priority} (default 0). Amounts are rounded up to whole
+ * numbers.
+ *
+ * <p>
+ * Each item, entity type, block, potion or enchantment gets its value as follows:
+ * <ol>
+ * <li><b>An entry for its own id replaces every tag entry.</b> It is used as written, whatever tags
+ * the item is in and whatever their priorities, and nothing from those tags is added to it. To give
+ * an item its tag's aspects plus more, repeat the tag's aspects in the item's entry. A priority on an
+ * id entry is ignored, with a warning.
+ * <li>Otherwise, its tag entries count by priority: <b>only the tags with the highest priority are
+ * used, and if several tags share that priority, their values are added together.</b> In the example,
+ * a sunflower is in both {@code #minecraft:flowers} and {@code #minecraft:tall_flowers}, so it gets
+ * only the 4 plant of the higher-priority tall flowers entry, while a poppy gets 2 plant. Had both
+ * entries had the same priority, a sunflower would get 6. Tags from other mods can overlap yours, so
+ * give a narrower tag a higher priority when it should win.
+ * <li>Otherwise, an item gets aspects worked out from the recipes that make it, if that is turned on
+ * in the config. An empty list in an entry means "no aspects", and stops this.
+ * </ol>
+ *
+ * <p>
+ * The same file in several datapacks is merged from the lowest-priority pack up: a higher pack's
+ * entries replace the lower packs' entries for the same keys, or the whole file if it sets
+ * {@code "replace": true}. Different files are combined in file-id order, and if two have an entry
+ * for the same key, the later file wins. Datapack priority and entry priority are unrelated.
  */
 public interface AspectAPI {
 
@@ -96,15 +160,23 @@ public interface AspectAPI {
     Aspect getCompoundFromParts(Aspect aspect1, Aspect aspect2);
 
     /**
-     * Returns the aspects an item is made of.
+     * Returns the aspects an item stack is made of: its item's aspects, plus those of each of its
+     * parts, the potion type and enchantments it carries and anything registered
+     * {@linkplain io.pengudev.arcana.research.ScanPartProvider scan part providers} add. A potion of
+     * healing is {@code minecraft:potion}'s aspects plus {@code minecraft:healing}'s, from the
+     * {@code arcana/potion_aspects} files; an enchanted sword is the sword's plus each enchantment's.
      *
      * <p>
-     * Values come from the {@code arcana/item_aspects} datapack files. Items without an entry get
-     * aspects worked out from their recipes, if that is turned on in the config. On a client, the
-     * values are the ones the server last sent.
+     * The item's own aspects
+     * come from the {@code arcana/item_aspects} datapack files, as described under
+     * "Aspect data files" in {@linkplain AspectAPI this interface's documentation}: an entry for the item replaces
+     * every tag
+     * entry, and otherwise the highest-priority tag entries count, added together if they tie. Items
+     * without any entry get aspects worked out from their recipes, if that is turned on in the
+     * config. On a client, the values are the ones the server last sent.
      *
-     * @param stack the item to look up
-     * @return the item's aspects, or {@link AspectList#EMPTY} if it has none
+     * @param stack the stack to look up
+     * @return the stack's aspects, or {@link AspectList#EMPTY} if it has none
      */
     AspectList getAspectsForStack(ItemStack stack);
 }

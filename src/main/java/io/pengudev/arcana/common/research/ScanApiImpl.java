@@ -8,10 +8,13 @@ import io.pengudev.arcana.server.research.ScanManager;
 
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 /** Implementation of the scanning API module. */
@@ -37,6 +40,11 @@ public final class ScanApiImpl implements ScanAPI {
     }
 
     @Override
+    public List<ScanTarget> getTargets(ItemStack stack) {
+        return new ArrayList<>(ScanTargets.of(stack));
+    }
+
+    @Override
     public AspectList getPoints(ScanTarget target) {
         return ScanManager.pointsFor(target);
     }
@@ -44,6 +52,11 @@ public final class ScanApiImpl implements ScanAPI {
     @Override
     public ScanResult scan(ServerPlayer player, ScanTarget target) {
         return ScanManager.scan(player, target);
+    }
+
+    @Override
+    public ScanResult scan(ServerPlayer player, List<ScanTarget> targets) {
+        return ScanManager.scan(player, List.copyOf(targets));
     }
 
     @Override

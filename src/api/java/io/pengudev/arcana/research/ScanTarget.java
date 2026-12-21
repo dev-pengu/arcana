@@ -9,6 +9,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -19,8 +21,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 /**
- * Something a player can scan: an item, a block or a kind of entity. Each player scans each target
- * once; see {@link io.pengudev.arcana.module.ScanAPI}.
+ * Something a player can scan: an item, a block, a kind of entity, a player, or a part of an item
+ * stack: a potion or an enchantment. Each player scans each target once; see
+ * {@link io.pengudev.arcana.module.ScanAPI}.
  *
  * <p>
  * Scanning a block that has an item form, such as stone, scans the item; only blocks with no item,
@@ -28,9 +31,18 @@ import java.util.UUID;
  * item. Each player is a target of their own, so every other player can be scanned once.
  *
  * <p>
+ * Scanning an item stack scans its item and also each of its parts, the things its NBT says it
+ * carries: a potion of healing scans {@code item:minecraft:potion} and {@code potion:minecraft:healing},
+ * and a book of Sharpness V and Unbreaking III scans {@code item:minecraft:enchanted_book},
+ * {@code enchantment:minecraft:sharpness} and {@code enchantment:minecraft:unbreaking}. An
+ * enchantment's level doesn't make a different target. See
+ * {@link io.pengudev.arcana.module.ScanAPI#getTargets} and {@link ScanPartProvider}. {@link #of(ItemStack)}
+ * gives only the item.
+ *
+ * <p>
  * Written as {@code <type>:<id>}, e.g. {@code item:minecraft:diamond},
- * {@code entity:minecraft:zombie} or {@code player:<uuid>}; see {@link #toString()} and
- * {@link #parse(String)}.
+ * {@code entity:minecraft:zombie}, {@code potion:minecraft:healing} or {@code player:<uuid>}; see
+ * {@link #toString()} and {@link #parse(String)}.
  *
  * @param type what kind of thing it is
  * @param id   its registry id; for a player, {@code minecraft:<uuid>}, see {@link #playerId()}
@@ -52,7 +64,9 @@ public record ScanTarget(Type type, ResourceLocation id) {
         ITEM("item"),
         BLOCK("block"),
         ENTITY("entity"),
-        PLAYER("player");
+        PLAYER("player"),
+        POTION("potion"),
+        ENCHANTMENT("enchantment");
 
         private final String serializedName;
 
@@ -81,7 +95,10 @@ public record ScanTarget(Type type, ResourceLocation id) {
         return new ScanTarget(Type.ITEM, BuiltInRegistries.ITEM.getKey(item));
     }
 
-    /** The target for an item stack: its item. */
+    /**
+     * The target for an item stack's item. Scanning the stack also scans its parts; see
+     * {@link io.pengudev.arcana.module.ScanAPI#getTargets}.
+     */
     public static ScanTarget of(ItemStack stack) {
         return of(stack.getItem());
     }
@@ -97,6 +114,16 @@ public record ScanTarget(Type type, ResourceLocation id) {
         return of(state.getBlock());
     }
 
+    /** The target for a potion type. */
+    public static ScanTarget of(Potion potion) {
+        return new ScanTarget(Type.POTION, BuiltInRegistries.POTION.getKey(potion));
+    }
+
+    /** The target for an enchantment, at any level. */
+    public static ScanTarget of(Enchantment enchantment) {
+        return new ScanTarget(Type.ENCHANTMENT, BuiltInRegistries.ENCHANTMENT.getKey(enchantment));
+    }
+
     /** The target for a kind of entity. */
     public static ScanTarget of(EntityType<?> type) {
         return new ScanTarget(Type.ENTITY, BuiltInRegistries.ENTITY_TYPE.getKey(type));
@@ -110,7 +137,8 @@ public record ScanTarget(Type type, ResourceLocation id) {
 
     /**
      * The target for an entity in the world: the item, for a dropped item, the player, for a player,
-     * or else its kind.
+     * or else its kind. Scanning a dropped item also scans its parts; see
+     * {@link io.pengudev.arcana.module.ScanAPI#getTargets}.
      */
     public static ScanTarget of(Entity entity) {
         if (entity instanceof ItemEntity item) {

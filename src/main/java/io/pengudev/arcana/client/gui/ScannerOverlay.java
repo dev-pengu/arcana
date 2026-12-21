@@ -7,6 +7,7 @@ import io.pengudev.arcana.client.research.ClientScans;
 import io.pengudev.arcana.common.item.ScanTargeting;
 import io.pengudev.arcana.common.item.ScannerItem;
 import io.pengudev.arcana.common.item.ScannerText;
+import io.pengudev.arcana.research.ScanTarget;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -51,8 +52,8 @@ public final class ScannerOverlay {
         Font font = minecraft.font;
         int centreX = width / 2;
         int centreY = height / 2;
-        if (!ClientScans.scans().contains(looked.target())) {
-            if (looked.target().equals(ClientScans.lacking())) {
+        if (!ClientScans.scannedAll(looked.targets())) {
+            if (looked.targets().equals(ClientScans.lacking())) {
                 graphics.drawCenteredString(font, looked.name(), centreX, centreY + NAME_Y, NAME_COLOR);
                 graphics.drawCenteredString(font, ScannerText.LACKING_KNOWLEDGE.get(), centreX, centreY + ICONS_Y,
                         LACKING_COLOR);
@@ -61,7 +62,10 @@ public final class ScannerOverlay {
         }
         graphics.drawCenteredString(font, looked.name(), centreX, centreY + NAME_Y, NAME_COLOR);
 
-        AspectList aspects = ArcanaAPI.get().scanning().getPoints(looked.target());
+        AspectList aspects = AspectList.EMPTY;
+        for (ScanTarget target : looked.targets()) {
+            aspects = aspects.add(ArcanaAPI.get().scanning().getPoints(target));
+        }
         int x = centreX - (aspects.size() * ICON_STEP - (ICON_STEP - ICON_SIZE)) / 2;
         int y = centreY + ICONS_Y;
         for (AspectStack stack : aspects) {

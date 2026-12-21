@@ -2,7 +2,9 @@ package io.pengudev.arcana.common.aspect.entity;
 
 import io.pengudev.arcana.ArcanaMod;
 import io.pengudev.arcana.aspect.AspectList;
+import io.pengudev.arcana.common.aspect.AspectEntry;
 import io.pengudev.arcana.common.aspect.AspectFiles;
+import io.pengudev.arcana.common.aspect.TagAspects;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,8 +40,9 @@ import javax.annotation.ParametersAreNonnullByDefault;
  * }
  * }</pre>
  *
- * An entity type's own entry wins over tag entries; if it has none, the entries of every tag it is
- * in are added together. Files are merged, and amounts made whole, as {@link AspectFiles} describes.
+ * An entity type's own entry replaces every tag entry. If it has none, the entries of the tags it is
+ * in count by {@linkplain AspectEntry#priority() priority}: only the highest-priority ones, added
+ * together if several share it. Files are merged, and amounts made whole, as {@link AspectFiles} describes.
  * The resolved values are sent to clients, as item aspects are, so they can show them.
  */
 @MethodsReturnNonnullByDefault
@@ -51,7 +54,7 @@ public class EntityAspects extends SimplePreparableReloadListener<Map<ResourceLo
     private static final String KIND = "entity aspect";
 
     private static volatile Map<ResourceLocation, AspectList> types = Map.of();
-    private static volatile Map<TagKey<EntityType<?>>, AspectList> tags = Map.of();
+    private static volatile Map<TagKey<EntityType<?>>, AspectEntry> tags = Map.of();
     private static final Map<EntityType<?>, AspectList> resolved = new ConcurrentHashMap<>();
 
     public static AspectList get(EntityType<?> type) {
@@ -63,13 +66,13 @@ public class EntityAspects extends SimplePreparableReloadListener<Map<ResourceLo
         if (own != null) {
             return own;
         }
-        AspectList sum = AspectList.EMPTY;
-        for (Map.Entry<TagKey<EntityType<?>>, AspectList> tag : tags.entrySet()) {
-            if (type.is(tag.getKey())) {
-                sum = sum.add(tag.getValue());
+        TagAspects<TagKey<EntityType<?>>> combined = new TagAspects<>();
+        tags.forEach((tag, entry) -> {
+            if (type.is(tag)) {
+                combined.accept(tag, entry);
             }
-        }
-        return sum;
+        });
+        return combined.aspects();
     }
 
     public static Map<EntityType<?>, AspectList> all() {
@@ -101,16 +104,16 @@ public class EntityAspects extends SimplePreparableReloadListener<Map<ResourceLo
     protected void apply(Map<ResourceLocation, List<JsonElement>> files, ResourceManager manager,
                          ProfilerFiller profiler) {
         Map<ResourceLocation, AspectList> newTypes = new LinkedHashMap<>();
-        Map<TagKey<EntityType<?>>, AspectList> newTags = new LinkedHashMap<>();
-        AspectFiles.merge(files, KIND).forEach((key, aspects) -> {
+        Map<TagKey<EntityType<?>>, AspectEntry> newTags = new LinkedHashMap<>();
+        AspectFiles.merge(files, KIND).forEach((key, entry) -> {
             boolean isTag = key.startsWith("#");
             ResourceLocation location = ResourceLocation.tryParse(isTag ? key.substring(1) : key);
             if (location == null) {
                 ArcanaMod.log().error("Invalid key '{}' in the entity aspect files", key);
             } else if (isTag) {
-                newTags.put(TagKey.create(Registries.ENTITY_TYPE, location), aspects);
+                newTags.put(TagKey.create(Registries.ENTITY_TYPE, location), entry);
             } else {
-                newTypes.put(location, aspects);
+                newTypes.put(location, entry.aspects());
             }
         });
         types = Map.copyOf(newTypes);

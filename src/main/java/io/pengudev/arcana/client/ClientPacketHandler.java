@@ -8,11 +8,13 @@ import io.pengudev.arcana.client.research.ClientScans;
 import io.pengudev.arcana.client.toast.AspectDiscoveredToast;
 import io.pengudev.arcana.client.toast.KnowledgeGainedToast;
 import io.pengudev.arcana.client.toast.StudyToast;
+import io.pengudev.arcana.common.aspect.AspectTables;
+import io.pengudev.arcana.common.aspect.RegistryAspects;
 import io.pengudev.arcana.common.aspect.entity.EntityAspects;
-import io.pengudev.arcana.common.aspect.item.ItemAspects.Source;
 import io.pengudev.arcana.common.aspect.item.ItemAspects;
-import io.pengudev.arcana.common.network.NetworkService.NetPacket;
+import io.pengudev.arcana.common.aspect.item.ItemAspects.Source;
 import io.pengudev.arcana.common.network.NetworkService;
+import io.pengudev.arcana.common.network.NetworkService.NetPacket;
 import io.pengudev.arcana.common.network.packet.CorruptionPacket;
 import io.pengudev.arcana.common.network.packet.DiscoveredAspectsPacket;
 import io.pengudev.arcana.common.network.packet.KnowledgeDeltaPacket;
@@ -24,8 +26,9 @@ import io.pengudev.arcana.common.network.packet.ScansPacket;
 import io.pengudev.arcana.common.network.packet.SyncEntityAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncItemAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncKnowledgePacket;
-import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket.File;
+import io.pengudev.arcana.common.network.packet.SyncRegistryAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket;
+import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket.File;
 import io.pengudev.arcana.common.network.packet.TriggerProgressPacket;
 import io.pengudev.arcana.common.research.ResearchData;
 import io.pengudev.arcana.common.research.trigger.KnowledgeTriggers;
@@ -74,6 +77,12 @@ public class ClientPacketHandler {
     static {
         on(SyncItemAspectsPacket.class, itemAspectsAccumulator::accumulate);
         on(SyncEntityAspectsPacket.class, packet -> EntityAspects.setSynced(packet.entries()));
+        on(SyncRegistryAspectsPacket.class, packet -> {
+            RegistryAspects<?> table = AspectTables.byId(packet.table());
+            if (table != null) {
+                table.setSynced(packet.entries());
+            }
+        });
         on(SyncResearchDataPacket.class, researchAccumulator::accumulate);
         on(SyncKnowledgePacket.class, packet -> ClientKnowledge.set(packet.unlocked()));
         on(ResearchPointsPacket.class, packet -> ClientResearchPoints.apply(packet.points(), packet.replace()));
@@ -96,7 +105,7 @@ public class ClientPacketHandler {
                 StudyToast.show();
             }
         });
-        on(ScanLackingPacket.class, packet -> ClientScans.setLacking(packet.target()));
+        on(ScanLackingPacket.class, packet -> ClientScans.setLacking(packet.targets()));
         on(ScanToastPacket.class, packet -> {
             KnowledgeGainedToast.show(packet.points());
             if (packet.study()) {
