@@ -62,6 +62,8 @@ public class LangHandler {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
         wandPartTranslations(provider);
+        provider.add("arcana.sounds.arcananodes", "Aura node hums");
+        provider.add("arcana.sounds.arcananodesnegative", "Dark aura node hums");
         for (NodeType type : ArcanaNodeTypes.ALL) {
             provider.add(type.translationKey(), RegistrateLangProvider.toEnglishName(type.id().getPath()));
         }

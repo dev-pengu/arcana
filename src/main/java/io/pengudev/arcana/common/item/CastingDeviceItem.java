@@ -1,8 +1,16 @@
 package io.pengudev.arcana.common.item;
 
+import io.pengudev.arcana.client.render.CastingDeviceClientExtensions;
+import io.pengudev.arcana.common.blockentity.AuraNodeBlockEntity;
+import io.pengudev.arcana.common.node.NodeDrawing;
+import io.pengudev.arcana.common.node.NodeSight;
 import io.pengudev.arcana.common.registry.ArcanaWandParts;
 import io.pengudev.arcana.common.wand.DeviceData;
 import io.pengudev.arcana.common.wand.DeviceVisHandler;
+import io.pengudev.arcana.config.ConfigModules;
+import io.pengudev.arcana.config.module.VisConfig;
+import io.pengudev.arcana.node.AuraNode;
+import io.pengudev.arcana.vis.VisHandler;
 import io.pengudev.arcana.wand.Cap;
 import io.pengudev.arcana.wand.Core;
 import io.pengudev.arcana.wand.DeviceStats;
@@ -10,25 +18,39 @@ import io.pengudev.arcana.wand.DeviceType;
 import io.pengudev.arcana.wand.Focus;
 import io.pengudev.arcana.wand.MagicDevice;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
 public class CastingDeviceItem extends Item implements MagicDevice, CreativeTabVariants {
+
+    public static final double NODE_DRAW_RANGE = 6;
+    private static final int NODE_TICK_DRAW_INTERVAL = 4;
+    private static final int USE_DURATION = 72000;
 
     private final DeviceType type;
 
@@ -45,6 +67,73 @@ public class CastingDeviceItem extends Item implements MagicDevice, CreativeTabV
     @Override
     public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag tag) {
         return DeviceVisHandler.provider(stack);
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        AuraNode node = NodeSight.lookedAt(player, NODE_DRAW_RANGE);
+        VisHandler vis = stack.getCapability(VisHandler.CAPABILITY).resolve().orElse(null);
+        if (node == null || vis == null || !NodeDrawing.canDraw(node, vis)) {
+            return InteractionResultHolder.pass(stack);
+        }
+        player.startUsingItem(hand);
+        return InteractionResultHolder.consume(stack);
+    }
+
+    @Override
+    public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remainingUseDuration) {
+        if (!(entity instanceof Player player)) {
+            return;
+        }
+        AuraNodeBlockEntity node = NodeSight.lookedAt(player, NODE_DRAW_RANGE);
+        VisHandler vis = stack.getCapability(VisHandler.CAPABILITY).resolve().orElse(null);
+        if (node == null || vis == null || !NodeDrawing.canDraw(node, vis)) {
+            player.releaseUsingItem();
+            return;
+        }
+        if (level.isClientSide) {
+            drawParticles(level, player, node);
+            return;
+        }
+        if ((USE_DURATION - remainingUseDuration) % NODE_TICK_DRAW_INTERVAL == 0) {
+            float amount = (float) (ConfigModules.get(VisConfig.class).drawPerSecond * NODE_TICK_DRAW_INTERVAL
+                / 20);
+            NodeDrawing.draw(node, vis, amount);
+        }
+    }
+
+    // TODO vis stream particles in each drawn aspect's color, and a drawing sound.
+    private static void drawParticles(Level level, Player player, AuraNodeBlockEntity node) {
+        Vec3 hand = player.getEyePosition().add(player.getViewVector(1.0F).scale(0.6)).subtract(0, 0.35, 0);
+        Vec3 toNode = Vec3.atCenterOf(node.getBlockPos()).subtract(hand);
+        for (int i = 0; i < 2; i++) {
+            // Enchant particles are a placeholder here until a more permanent particle is designed.
+            level.addParticle(ParticleTypes.ENCHANT, hand.x, hand.y, hand.z,
+                    toNode.x + (level.random.nextDouble() - 0.5) * 0.4,
+                    toNode.y + (level.random.nextDouble() - 0.5) * 0.4,
+                    toNode.z + (level.random.nextDouble() - 0.5) * 0.4);
+        }
+    }
+
+    @Override
+    public int getUseDuration(ItemStack stack) {
+        return USE_DURATION;
+    }
+
+    @Override
+    public UseAnim getUseAnimation(ItemStack stack) {
+        return UseAnim.NONE;
+    }
+
+    @Override
+    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
+        return slotChanged || !ItemStack.isSameItem(oldStack, newStack);
+    }
+
+    @Override
+    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+        consumer.accept(CastingDeviceClientExtensions.INSTANCE);
     }
 
     @Override

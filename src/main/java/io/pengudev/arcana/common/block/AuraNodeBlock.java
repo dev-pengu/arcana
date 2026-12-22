@@ -1,5 +1,6 @@
 package io.pengudev.arcana.common.block;
 
+import io.pengudev.arcana.client.audio.NodeAmbientSound;
 import io.pengudev.arcana.common.blockentity.AuraNodeBlockEntity;
 import io.pengudev.arcana.common.node.NodeSight;
 import io.pengudev.arcana.common.registry.ArcanaBlockEntities;
@@ -54,8 +55,12 @@ public class AuraNodeBlock extends Block implements EntityBlock, LiquidBlockCont
     @SuppressWarnings("unchecked")
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state,
                                                                             BlockEntityType<T> type) {
-        if (level.isClientSide || type != ArcanaBlockEntities.AURA_NODE.get()) {
+        if (type != ArcanaBlockEntities.AURA_NODE.get()) {
             return null;
+        }
+        if (level.isClientSide) {
+            return (tickLevel, pos, tickState, node) -> NodeAmbientSound.tick(
+                (AuraNodeBlockEntity) node);
         }
         return (BlockEntityTicker<T>) (BlockEntityTicker<AuraNodeBlockEntity>) AuraNodeBlockEntity::serverTick;
     }

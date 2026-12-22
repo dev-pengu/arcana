@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
 /**
  * {@code /arcana vis}: {@code get <player>}, {@code fill|empty <players>} and
  * {@code set <players> <aspect> <amount>}, on the casting device each player holds, in their main hand or
- * else their off hand. Until devices can be charged from nodes, this is how they get vis.
+ * else their off hand.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class VisCommands {

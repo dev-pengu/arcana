@@ -42,4 +42,12 @@ public class VisConfig {
     })
     @Configurable.DecimalRange(min = 0.0, max = 1.0)
     public double collapseChance = 0.2;
+
+    @Configurable
+    @Configurable.Comment({
+            "How much vis of each aspect a casting device draws from a node per second while the player",
+            "holds right click on it. Only primal aspects are drawn."
+    })
+    @Configurable.DecimalRange(min = 0.05, max = 1000.0)
+    public double drawPerSecond = 5;
 }

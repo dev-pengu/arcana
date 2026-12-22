@@ -190,6 +190,8 @@
   "arcana.scribing.table_no_ink": "The table needs scribing tools with ink",
   "arcana.scribing.table_no_note": "Place a research note on the table",
   "arcana.scribing.table_search": "Search aspects",
+  "arcana.sounds.arcananodes": "Aura node hums",
+  "arcana.sounds.arcananodesnegative": "Dark aura node hums",
   "arcana.trigger.advancement": "Earn the advancement %s",
   "arcana.trigger.and": "%s and %s",
   "arcana.trigger.craft": "Craft %s",
