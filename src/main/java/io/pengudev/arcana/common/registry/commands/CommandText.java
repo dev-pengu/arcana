@@ -1,4 +1,4 @@
-package io.pengudev.arcana.common.registry;
+package io.pengudev.arcana.common.registry.commands;
 
 import io.pengudev.arcana.common.LocalizationText;
 
@@ -132,6 +132,36 @@ public enum CommandText implements LocalizationText {
     VIS_GET("%s's %s holds up to %s of each primal, and has: %s"),
     /** Arguments: player, device, capacity of each primal. */
     VIS_GET_NONE("%s's %s holds up to %s of each primal, and has none"),
+    /** Argument: the id that was given. */
+    NODE_UNKNOWN_TYPE("Unknown node type: %s"),
+    /** Argument: the id that was given. */
+    NODE_UNKNOWN_ASPECT("Unknown aspect: %s"),
+    /** Argument: the position. */
+    NODE_NONE("There is no aura node at %s"),
+    /** Argument: the position. */
+    NODE_CREATE_FAILED("Couldn't create an aura node at %s"),
+    /** Argument: the position. */
+    NODE_NO_ASPECTS("No aspect has any weight for a node of that type at %s, check the node_aspects files"),
+    /** Arguments: the node's description, the position. */
+    NODE_CREATED("Created %s at %s"),
+    /** Arguments: the node's description, the position. */
+    NODE_INFO("%s at %s"),
+    /** Argument: the position. */
+    NODE_REFILLED("Refilled the aura node at %s"),
+    /** Arguments: the amount taken, the aspect, the position, the node's description after. */
+    NODE_DRAINED("Drained %s %s from the aura node at %s, leaving %s"),
+    /** Arguments: the amount taken, the aspect, the position. */
+    NODE_DRAINED_COLLAPSED("Drained %s %s from the aura node at %s, and it collapsed"),
+    /** Arguments: the node's description, the position, the distance. */
+    NODE_NEAREST("Nearest aura node: %s at %s, %s blocks away"),
+    /** Argument: the search radius. */
+    NODE_NEAREST_NONE("No aura node in loaded chunks within %s blocks"),
+    /** A node's description. Arguments: modifier, type, its aspects, e.g. "Fire 12.5/30, Order 4/20". */
+    NODE_DESCRIPTION("a %s %s node with %s"),
+    /** One aspect in a node's description. Arguments: aspect, vis, maximum. */
+    NODE_ASPECT("%s %s/%s"),
+    /** A node's aspects when it has none left. */
+    NODE_ASPECTS_NONE("no aspects"),
     ;
 
     @Getter

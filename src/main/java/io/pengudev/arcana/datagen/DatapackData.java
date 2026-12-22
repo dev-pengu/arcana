@@ -4,10 +4,12 @@ import io.pengudev.arcana.datagen.aspect.ArcanaBlockAspectProvider;
 import io.pengudev.arcana.datagen.aspect.ArcanaEnchantmentAspectProvider;
 import io.pengudev.arcana.datagen.aspect.ArcanaEntityAspectProvider;
 import io.pengudev.arcana.datagen.aspect.ArcanaItemAspectProvider;
+import io.pengudev.arcana.datagen.aspect.ArcanaNodeAspectProvider;
 import io.pengudev.arcana.datagen.aspect.ArcanaPotionAspectProvider;
 import io.pengudev.arcana.datagen.recipe.CraftingRecipeProvider;
 import io.pengudev.arcana.datagen.recipe.WoodRecipesProvider;
 import io.pengudev.arcana.datagen.research.ArcanaResearchProvider;
+import io.pengudev.arcana.datagen.worldgen.ArcanaWorldgenProvider;
 
 import net.minecraft.data.PackOutput;
 import net.minecraftforge.data.event.GatherDataEvent;
@@ -27,6 +29,8 @@ public final class DatapackData {
         e.getGenerator().addProvider(e.includeServer(), new ArcanaBlockAspectProvider(output));
         e.getGenerator().addProvider(e.includeServer(), new ArcanaPotionAspectProvider(output));
         e.getGenerator().addProvider(e.includeServer(), new ArcanaEnchantmentAspectProvider(output));
+        e.getGenerator().addProvider(e.includeServer(), new ArcanaNodeAspectProvider(output));
         e.getGenerator().addProvider(e.includeServer(), new ArcanaResearchProvider(output));
+        e.getGenerator().addProvider(e.includeServer(), new ArcanaWorldgenProvider(output, e.getLookupProvider()));
     }
 }

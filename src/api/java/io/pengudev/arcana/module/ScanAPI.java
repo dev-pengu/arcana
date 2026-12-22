@@ -55,6 +55,8 @@ public interface ScanAPI {
     int PLAYER_RANDOM_MIN = 2;
     /** The most points of each random aspect scanning a player gives. */
     int PLAYER_RANDOM_MAX = 4;
+    /** How many points of each of its aspects scanning an aura node gives, however much vis it holds. */
+    int NODE_ASPECT_POINTS = 3;
 
     /**
      * Returns the research points a first scan of the target always gives: its aspects, from the
@@ -68,6 +70,10 @@ public interface ScanAPI {
      * A player gives {@link #PLAYER_HUMAN_POINTS} human. Scanning one also gives
      * {@link #PLAYER_RANDOM_ASPECTS} other aspects, picked at random when scanned, of
      * {@link #PLAYER_RANDOM_MIN} to {@link #PLAYER_RANDOM_MAX} points each; those aren't included here.
+     *
+     * <p>
+     * A node target's points depend on the node, which the target alone doesn't say, so this returns none
+     * for it. Scanning a node with the scanner gives {@link #NODE_ASPECT_POINTS} of each of its aspects.
      */
     AspectList getPoints(ScanTarget target);
 

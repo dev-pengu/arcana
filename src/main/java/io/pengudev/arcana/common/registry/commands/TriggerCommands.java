@@ -1,4 +1,4 @@
-package io.pengudev.arcana.common.registry;
+package io.pengudev.arcana.common.registry.commands;
 
 import io.pengudev.arcana.common.research.trigger.KnowledgeTriggers;
 import io.pengudev.arcana.common.research.trigger.TriggerProgress;

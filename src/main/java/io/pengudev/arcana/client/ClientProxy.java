@@ -10,11 +10,13 @@ import io.pengudev.arcana.client.gui.arcanum.page.RecipeDisplays;
 import io.pengudev.arcana.client.model.ArcanumModel;
 import io.pengudev.arcana.client.model.CastingDeviceModel;
 import io.pengudev.arcana.client.render.ArcanumItemRenderer;
+import io.pengudev.arcana.client.render.NodeTextures;
 import io.pengudev.arcana.common.item.ArcanumItem;
-import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.item.ScannerItem;
+import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaItems;
 
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
@@ -22,7 +24,6 @@ import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraft.client.renderer.Sheets;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -75,5 +76,7 @@ public class ClientProxy {
         // Only drops the baked model, so it is safe to register before the game's renderers exist.
         e.registerReloadListener((barrier, manager, prepProfiler, applyProfiler, prepExecutor, applyExecutor) -> barrier
                 .wait(null).thenRunAsync(ArcanumItemRenderer::modelsReloaded, applyExecutor));
+        e.registerReloadListener((barrier, manager, prepProfiler, applyProfiler, prepExecutor, applyExecutor) -> barrier
+                .wait(null).thenRunAsync(NodeTextures::clear, applyExecutor));
     }
 }

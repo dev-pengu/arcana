@@ -1,4 +1,4 @@
-package io.pengudev.arcana.common.registry;
+package io.pengudev.arcana.common.registry.commands;
 
 import io.pengudev.arcana.common.corruption.CorruptionText;
 import io.pengudev.arcana.corruption.CorruptionType;
@@ -33,10 +33,11 @@ public final class CorruptionCommands {
     private static final DynamicCommandExceptionType UNKNOWN_KIND = new DynamicCommandExceptionType(
             CommandText.CORRUPTION_UNKNOWN_KIND::get);
     private static final DynamicCommandExceptionType NOT_REMOVABLE = new DynamicCommandExceptionType(
-        CommandText.CORRUPTION_NOT_REMOVABLE::get);
+            CommandText.CORRUPTION_NOT_REMOVABLE::get);
 
     @FunctionalInterface
     private interface Change {
+
         void apply(ServerPlayer player, CorruptionType type, int amount);
     }
 
@@ -66,7 +67,7 @@ public final class CorruptionCommands {
     }
 
     private static int change(CommandContext<CommandSourceStack> context, String name, Change change)
-            throws CommandSyntaxException {
+                                                                                                      throws CommandSyntaxException {
         String kind = StringArgumentType.getString(context, "kind");
         CorruptionType type = CorruptionType.byName(kind);
         if (type == null) {

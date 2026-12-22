@@ -31,6 +31,8 @@ public final class TargetAspects {
             case BLOCK -> lookup(AspectTables.BLOCKS, target);
             case POTION -> lookup(AspectTables.POTIONS, target);
             case ENCHANTMENT -> lookup(AspectTables.ENCHANTMENTS, target);
+            // A node's aspects are the node's own, not data; scanning one gives points from the node itself.
+            case NODE -> AspectList.EMPTY;
         };
     }
 

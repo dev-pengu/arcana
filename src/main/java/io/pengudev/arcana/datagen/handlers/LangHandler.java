@@ -6,13 +6,16 @@ import io.pengudev.arcana.common.corruption.CorruptionText;
 import io.pengudev.arcana.common.item.ScannerText;
 import io.pengudev.arcana.common.item.ScribingText;
 import io.pengudev.arcana.common.item.WandText;
+import io.pengudev.arcana.common.node.ArcanaNodeTypes;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
-import io.pengudev.arcana.common.registry.CommandText;
+import io.pengudev.arcana.common.registry.commands.CommandText;
 import io.pengudev.arcana.common.research.trigger.TriggerText;
 import io.pengudev.arcana.common.wand.ArcanaParts;
 import io.pengudev.arcana.integration.jade.JadeConfig;
 import io.pengudev.arcana.integration.recipeviewer.AspectSource;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerText;
+import io.pengudev.arcana.node.NodeModifier;
+import io.pengudev.arcana.node.NodeType;
 import io.pengudev.arcana.wand.Cap;
 import io.pengudev.arcana.wand.Core;
 import io.pengudev.arcana.wand.DeviceType;
@@ -59,6 +62,12 @@ public class LangHandler {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
         wandPartTranslations(provider);
+        for (NodeType type : ArcanaNodeTypes.ALL) {
+            provider.add(type.translationKey(), RegistrateLangProvider.toEnglishName(type.id().getPath()));
+        }
+        for (NodeModifier modifier : NodeModifier.values()) {
+            provider.add(modifier.translationKey(), RegistrateLangProvider.toEnglishName(modifier.getSerializedName()));
+        }
         for (ArcanumGuiText text : ArcanumGuiText.values()) {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }

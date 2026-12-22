@@ -1,0 +1,146 @@
+{
+  "base": {
+    "arcana:air": 10,
+    "arcana:chaos": 10,
+    "arcana:earth": 10,
+    "arcana:fire": 10,
+    "arcana:order": 10,
+    "arcana:water": 10
+  },
+  "biomes": {
+    "#forge:is_cold": {
+      "arcana:ice": 8
+    },
+    "#forge:is_dead": {
+      "arcana:chaos": 10,
+      "arcana:death": 10
+    },
+    "#forge:is_desert": {
+      "arcana:fire": 25
+    },
+    "#forge:is_hot": {
+      "arcana:fire": 15
+    },
+    "#forge:is_lush": {
+      "arcana:life": 5
+    },
+    "#forge:is_magical": {
+      "arcana:aura": 10,
+      "arcana:mana": 10
+    },
+    "#forge:is_mushroom": {
+      "arcana:earth": 10,
+      "arcana:life": 6
+    },
+    "#forge:is_peak": {
+      "arcana:air": 10
+    },
+    "#forge:is_plains": {
+      "arcana:air": 10,
+      "arcana:plant": 5
+    },
+    "#forge:is_snowy": {
+      "arcana:ice": 12,
+      "arcana:water": 5
+    },
+    "#forge:is_spooky": {
+      "arcana:darkness": 8,
+      "arcana:death": 6
+    },
+    "#forge:is_swamp": {
+      "arcana:slime": 4,
+      "arcana:venom": 6,
+      "arcana:water": 10
+    },
+    "#forge:is_underground": {
+      "arcana:darkness": 6,
+      "arcana:earth": 15
+    },
+    "#forge:is_wasteland": {
+      "arcana:chaos": 10
+    },
+    "#forge:is_wet": {
+      "arcana:water": 5
+    },
+    "#minecraft:is_badlands": {
+      "arcana:earth": 10,
+      "arcana:fire": 15
+    },
+    "#minecraft:is_beach": {
+      "arcana:earth": 5,
+      "arcana:water": 10
+    },
+    "#minecraft:is_deep_ocean": {
+      "arcana:water": 10
+    },
+    "#minecraft:is_end": {
+      "arcana:eldritch": 5,
+      "arcana:ender": 15,
+      "arcana:vacuum": 10
+    },
+    "#minecraft:is_forest": {
+      "arcana:earth": 8,
+      "arcana:plant": 8,
+      "arcana:tree": 6
+    },
+    "#minecraft:is_hill": {
+      "arcana:air": 5,
+      "arcana:earth": 5
+    },
+    "#minecraft:is_jungle": {
+      "arcana:beast": 6,
+      "arcana:life": 8,
+      "arcana:plant": 10
+    },
+    "#minecraft:is_mountain": {
+      "arcana:air": 15,
+      "arcana:earth": 10
+    },
+    "#minecraft:is_nether": {
+      "arcana:chaos": 10,
+      "arcana:fire": 30,
+      "arcana:nether": 15
+    },
+    "#minecraft:is_ocean": {
+      "arcana:water": 25
+    },
+    "#minecraft:is_river": {
+      "arcana:water": 15
+    },
+    "#minecraft:is_savanna": {
+      "arcana:air": 5,
+      "arcana:fire": 10
+    },
+    "#minecraft:is_taiga": {
+      "arcana:earth": 8,
+      "arcana:tree": 5
+    }
+  },
+  "types": {
+    "arcana:hungry": {
+      "arcana:hunger": 20,
+      "arcana:vacuum": 15
+    },
+    "arcana:pure": {
+      "arcana:chaos": -5,
+      "arcana:heal": 5,
+      "arcana:life": 10,
+      "arcana:order": 30
+    },
+    "arcana:sinister": {
+      "arcana:chaos": 40,
+      "arcana:darkness": 15,
+      "arcana:death": 10,
+      "arcana:order": -5,
+      "arcana:vacuum": 5
+    },
+    "arcana:tainted": {
+      "arcana:chaos": 15,
+      "arcana:taint": 30
+    },
+    "arcana:unstable": {
+      "arcana:chaos": 20,
+      "arcana:energy": 10
+    }
+  }
+}

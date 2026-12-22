@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
@@ -24,6 +25,9 @@ import java.util.UUID;
  * Something a player can scan: an item, a block, a kind of entity, a player, or a part of an item
  * stack: a potion or an enchantment. Each player scans each target once; see
  * {@link io.pengudev.arcana.module.ScanAPI}.
+ *
+ * <p>
+ * Each aura node is also a target of its own, {@code node:<uuid>}, so every node can be scanned once.
  *
  * <p>
  * Scanning a block that has an item form, such as stone, scans the item; only blocks with no item,
@@ -66,7 +70,8 @@ public record ScanTarget(Type type, ResourceLocation id) {
         ENTITY("entity"),
         PLAYER("player"),
         POTION("potion"),
-        ENCHANTMENT("enchantment");
+        ENCHANTMENT("enchantment"),
+        NODE("node");
 
         private final String serializedName;
 
@@ -147,6 +152,26 @@ public record ScanTarget(Type type, ResourceLocation id) {
         return entity instanceof Player player ? ofPlayer(player.getUUID()) : of(entity.getType());
     }
 
+    /**
+     * The target for one particular aura node, by its {@linkplain io.pengudev.arcana.node.AuraNode#getId()
+     * id}. Each node is scanned once.
+     */
+    public static ScanTarget ofNode(UUID node) {
+        return new ScanTarget(Type.NODE, ResourceLocation.fromNamespaceAndPath("arcana", node.toString()));
+    }
+
+    /** Returns the node's id if this is a node target, or {@code null}. */
+    public @Nullable UUID nodeId() {
+        if (type != Type.NODE) {
+            return null;
+        }
+        try {
+            return UUID.fromString(id.getPath());
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
     /** Returns the player this target is, or null if it isn't a {@link Type#PLAYER} target. */
     public @Nullable UUID playerId() {
         if (type != Type.PLAYER) {
@@ -171,9 +196,10 @@ public record ScanTarget(Type type, ResourceLocation id) {
         }
         Type type = Type.byName(string.substring(0, colon));
         String rest = string.substring(colon + 1);
-        if (type == Type.PLAYER) {
+        if (type == Type.PLAYER || type == Type.NODE) {
             try {
-                return ofPlayer(UUID.fromString(rest));
+                UUID uuid = UUID.fromString(rest);
+                return type == Type.PLAYER ? ofPlayer(uuid) : ofNode(uuid);
             } catch (IllegalArgumentException e) {
                 return null;
             }
@@ -184,7 +210,8 @@ public record ScanTarget(Type type, ResourceLocation id) {
 
     /** Returns the target's string form, e.g. {@code item:minecraft:diamond} or {@code player:<uuid>}. */
     @Override
-    public String toString() {
-        return type.serializedName() + ":" + (type == Type.PLAYER ? id.getPath() : id.toString());
+    public @NotNull String toString() {
+        return type.serializedName() + ":" +
+                (type == Type.PLAYER || type == Type.NODE ? id.getPath() : id.toString());
     }
 }

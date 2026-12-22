@@ -1,6 +1,14 @@
 package io.pengudev.arcana.common.item;
 
+import io.pengudev.arcana.aspect.Aspect;
+import io.pengudev.arcana.aspect.AspectList;
+import io.pengudev.arcana.aspect.AspectStack;
+import io.pengudev.arcana.common.blockentity.AuraNodeBlockEntity;
+import io.pengudev.arcana.common.node.NodeSight;
 import io.pengudev.arcana.common.research.ScanTargets;
+import io.pengudev.arcana.module.ScanAPI;
+import io.pengudev.arcana.node.AuraNode;
+import io.pengudev.arcana.node.NodeModifier;
 import io.pengudev.arcana.research.ScanTarget;
 
 import net.minecraft.network.chat.Component;
@@ -20,11 +28,13 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Finds what a player is looking at through the scanner. The same on both sides: the server scans
- * it, and the client shows its aspects.
+ * it, and the client shows its aspects. An aura node counts if nothing else is nearer.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class ScanTargeting {
@@ -36,8 +46,32 @@ public final class ScanTargeting {
      *
      * @param targets what scanning it scans: one target, or a dropped item's item and parts
      * @param name    what to call it
+     * @param node    the aura node, if it is one; its points come from the node rather than aspect data
      */
-    public record Looked(List<ScanTarget> targets, Component name) {}
+    public record Looked(List<ScanTarget> targets, Component name, @Nullable AuraNode node) {
+
+        public Looked(List<ScanTarget> targets, Component name) {
+            this(targets, name, null);
+        }
+
+        public Map<ScanTarget, AspectList> knownPoints() {
+            return node == null ? Map.of() : Map.of(targets.get(0), nodePoints(node));
+        }
+    }
+
+    public static AspectList nodePoints(AuraNode node) {
+        List<AspectStack> points = new ArrayList<>();
+        for (Aspect aspect : node.getAspects()) {
+            points.add(new AspectStack(aspect, ScanAPI.NODE_ASPECT_POINTS));
+        }
+        return AspectList.of(points);
+    }
+
+    public static Component nodeName(AuraNode node) {
+        Component type = Component.translatable(node.getNodeType().translationKey());
+        return node.getModifier() == NodeModifier.NORMAL ? ScannerText.NODE_NAME.get(type) :
+                ScannerText.NODE_NAME_MODIFIED.get(Component.translatable(node.getModifier().translationKey()), type);
+    }
 
     public static @Nullable Looked lookedAt(Player player) {
         Vec3 eye = player.getEyePosition();
@@ -48,6 +82,11 @@ public final class ScanTargeting {
         AABB box = player.getBoundingBox().expandTowards(look.scale(reach)).inflate(1.0);
         EntityHitResult entity = ProjectileUtil.getEntityHitResult(player, eye, eye.add(look.scale(reach)), box,
                 e -> !e.isSpectator() && (e.isPickable() || e instanceof ItemEntity), reach * reach);
+        AuraNodeBlockEntity node = NodeSight.lookedAt(player, RANGE);
+        if (node != null && (entity == null ||
+                Vec3.atCenterOf(node.getBlockPos()).distanceToSqr(eye) < entity.getLocation().distanceToSqr(eye))) {
+            return new Looked(List.of(ScanTarget.ofNode(node.getId())), nodeName(node), node);
+        }
         if (entity != null) {
             Entity hit = entity.getEntity();
             Component name = hit instanceof ItemEntity item ? item.getItem().getHoverName() : hit.getDisplayName();
