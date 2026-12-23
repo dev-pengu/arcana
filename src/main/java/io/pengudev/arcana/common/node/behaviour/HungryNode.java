@@ -4,6 +4,7 @@ import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectStack;
+import io.pengudev.arcana.common.entity.AspectOrb;
 import io.pengudev.arcana.common.node.ArcanaNodeTypes;
 import io.pengudev.arcana.common.registry.ArcanaDamageTypes;
 import io.pengudev.arcana.common.wand.DeviceVisHandler;
@@ -49,11 +50,13 @@ import java.util.List;
  *
  * <ul>
  * <li>Suction comes in spurts: {@code hungryPullSeconds} of pull, then {@code hungryRestSeconds} of rest.</li>
- * <li>During suction, it pulls in living things, items, experience, projectiles, and falling blocks within {@code hungryPullRadius}.</li>
+ * <li>During suction, it pulls in living things, items, experience, projectiles, and falling blocks within
+ * {@code hungryPullRadius}.</li>
  * <li>Pull strength grows the closer things get to the center of the node, up to {@code hungryLethalRadius}.</li>
  * <li>At the start of a spurt it flings players near it into the air.</li>
  * <li>At the start of each spurt it rips {@code hungryBlocksPerSpurt} blocks out of the landscape</li>
  * <li>Anything touching it is eaten, or damaged in the case of living things.</li>
+ * <li>Each aspect orb it eats feeds it 1 point of the orb's aspect.</li>
  * <li>Each item stack it eats feeds it 1 point of one of the stack's primal aspects raising its maximum.</li>
  * </ul>
  */
@@ -147,6 +150,7 @@ public final class HungryNode implements NodeBehaviour {
             return !player.isCreative();
         }
         return entity instanceof LivingEntity || entity instanceof ItemEntity || entity instanceof ExperienceOrb ||
+                entity instanceof AspectOrb ||
                 entity instanceof Projectile || entity instanceof FallingBlockEntity;
     }
 
@@ -166,7 +170,10 @@ public final class HungryNode implements NodeBehaviour {
             } else {
                 if (entity instanceof ItemEntity item) {
                     feed(node, item.getItem(), level.random, config);
-                }
+                } else if (entity instanceof AspectOrb orb && orb.getAspect() != null &&
+                        DeviceVisHandler.isPrimal(orb.getAspect())) {
+                            node.grow(orb.getAspect(), 1, config.maxGrownAspect);
+                        }
                 entity.discard();
             }
         }
@@ -194,7 +201,7 @@ public final class HungryNode implements NodeBehaviour {
                 break;
             }
         }
-        node.grow(picked, 1, config.hungryMaxAspect);
+        node.grow(picked, 1, config.maxGrownAspect);
         return picked;
     }
 

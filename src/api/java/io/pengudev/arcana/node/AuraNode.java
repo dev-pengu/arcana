@@ -78,4 +78,14 @@ public interface AuraNode {
      * @param cap    the most the maximum may grow to; an aspect already at or past it is left alone
      */
     void grow(Aspect aspect, int amount, int cap);
+
+    /**
+     * Sets an aspect's vis and maximum outright, adding the aspect if the node lacks it, as an unstable node's
+     * shifts do. Unlike {@link #drain}, this never harms the node.
+     *
+     * @param aspect the aspect
+     * @param vis    its vis, kept between 0 and the maximum
+     * @param max    its maximum; 0 or less removes the aspect
+     */
+    void set(Aspect aspect, float vis, int max);
 }

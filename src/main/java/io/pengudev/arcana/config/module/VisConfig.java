@@ -113,7 +113,51 @@ public class VisConfig {
     public String[] hungryBlockBlacklist = new String[0];
 
     @Configurable
-    @Configurable.Comment("The most an aspect of a hungry node can grow to by eating.")
+    @Configurable.Comment({
+            "The most an aspect of a node can grow to, by a hungry node eating or an unstable node shifting.",
+            "Nodes are drawn bigger the more they hold, so this also keeps them from growing huge."
+    })
     @Configurable.Range(min = 1, max = 100000)
-    public int hungryMaxAspect = 250;
+    public int maxGrownAspect = 250;
+
+    @Configurable
+    @Configurable.Comment("On average, how many seconds apart an unstable node's vis and maximums shift.")
+    @Configurable.DecimalRange(min = 1.0, max = 72000.0)
+    public double unstableShiftSeconds = 30;
+
+    @Configurable
+    @Configurable.Comment({
+            "How far each shift can move an unstable node's vis of an aspect, up or down, as a fraction",
+            "of that aspect's maximum, from 0 to 1."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 1.0)
+    public double unstableVisShift = 0.25;
+
+    @Configurable
+    @Configurable.Comment("The chance, from 0 to 1, that a shift also moves an aspect's maximum up or down.")
+    @Configurable.DecimalRange(min = 0.0, max = 1.0)
+    public double unstableMaxShiftChance = 0.3;
+
+    @Configurable
+    @Configurable.Comment({
+            "How far a shift can move an aspect's maximum, as a fraction of it, from 0 to 1. It always moves",
+            "by at least 1, never below 1 or above maxGrownAspect."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 1.0)
+    public double unstableMaxShift = 0.1;
+
+    @Configurable
+    @Configurable.Comment({
+            "On average, how many seconds apart an unstable node drops an aspect orb. 0 turns orbs off."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 72000.0)
+    public double unstableOrbSeconds = 60;
+
+    @Configurable
+    @Configurable.Comment({
+            "How much vis of a primal aspect each orb an unstable node drops holds. The node loses as much,",
+            "but never its last vis of an aspect, so dropping orbs doesn't harm it."
+    })
+    @Configurable.DecimalRange(min = 0.1, max = 1000.0)
+    public double unstableOrbVis = 3;
 }

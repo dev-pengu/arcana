@@ -209,6 +209,18 @@ public class AuraNodeBlockEntity extends BlockEntity implements AuraNode {
     }
 
     @Override
+    public void set(Aspect aspect, float vis, int max) {
+        if (max <= 0) {
+            if (aspects.remove(aspect) != null) {
+                changed();
+            }
+            return;
+        }
+        aspects.put(aspect, new Pool(Math.max(0, Math.min(vis, max)), max));
+        changed();
+    }
+
+    @Override
     public void refill() {
         aspects.values().forEach(pool -> pool.vis = pool.max);
         changed();

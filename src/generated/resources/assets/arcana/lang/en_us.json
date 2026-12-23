@@ -299,6 +299,7 @@
   "death.attack.arcana.hungry_node": "%1$s was devoured by a hungry node",
   "death.attack.arcana.hungry_node.player": "%1$s was devoured by a hungry node while fighting %2$s",
   "emi.category.arcana.aspect_sources": "Aspect Sources",
+  "entity.arcana.aspect_orb": "Aspect Orb",
   "item.arcana.amber_cap": "Amber Cap",
   "item.arcana.arcane_stone_staff_core": "Arcane Stone Staff Core",
   "item.arcana.arcane_stone_wand_core": "Arcane Stone Wand Core",

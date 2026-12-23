@@ -6,6 +6,7 @@ import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaBlockEntities;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaCreativeModeTabs;
+import io.pengudev.arcana.common.registry.ArcanaEntities;
 import io.pengudev.arcana.common.registry.ArcanaFeatures;
 import io.pengudev.arcana.common.registry.ArcanaItems;
 import io.pengudev.arcana.common.registry.ArcanaMenus;
@@ -50,6 +51,7 @@ public class CommonProxy {
         ArcanaRecipes.init();
         ArcanaBlocks.init();
         ArcanaBlockEntities.init();
+        ArcanaEntities.init();
         ArcanaFeatures.init();
         ModIntegration.registerAll(eventBus, MinecraftForge.EVENT_BUS);
         ArcanaMenus.init();

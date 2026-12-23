@@ -97,7 +97,7 @@ public class HungryNodeGameTests {
         boolean enabled = config.hungryEnabled;
         int blocks = config.hungryBlocksPerSpurt;
         String[] blacklist = config.hungryBlockBlacklist;
-        int maxAspect = config.hungryMaxAspect;
+        int maxAspect = config.maxGrownAspect;
         try {
             change.accept(config);
             test.run();
@@ -105,7 +105,7 @@ public class HungryNodeGameTests {
             config.hungryEnabled = enabled;
             config.hungryBlocksPerSpurt = blocks;
             config.hungryBlockBlacklist = blacklist;
-            config.hungryMaxAspect = maxAspect;
+            config.maxGrownAspect = maxAspect;
         }
     }
 
@@ -145,7 +145,7 @@ public class HungryNodeGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 20, batch = "hungry_node_growthRaisesTheMaxUpToTheCap")
     public static void growthRaisesTheMaxUpToTheCap(GameTestHelper helper) {
-        withConfig(config -> config.hungryMaxAspect = 6, () -> {
+        withConfig(config -> config.maxGrownAspect = 6, () -> {
             AuraNodeBlockEntity node = place(helper, ArcanaNodeTypes.HUNGRY,
                     new AspectStack(ArcanaAspects.EARTH, 5));
             VisConfig config = ConfigModules.get(VisConfig.class);

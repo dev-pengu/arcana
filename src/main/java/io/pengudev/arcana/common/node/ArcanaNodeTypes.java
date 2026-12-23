@@ -2,6 +2,7 @@ package io.pengudev.arcana.common.node;
 
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.common.node.behaviour.HungryNode;
+import io.pengudev.arcana.common.node.behaviour.UnstableNode;
 import io.pengudev.arcana.event.RegisterNodeTypesEvent;
 import io.pengudev.arcana.node.NodeBehaviour;
 import io.pengudev.arcana.node.NodeType;
@@ -31,7 +32,7 @@ public final class ArcanaNodeTypes {
     public static final NodeType PURE = type("pure", "pure_node", 0xE8FFF6);
     public static final NodeType HUNGRY = type("hungry", "hungry_node", 0x6E1414, HungryNode.INSTANCE);
     // TODO Placeholder texture: unstable nodes have no texture yet, so they use the normal one.
-    public static final NodeType UNSTABLE = type("unstable", "normal_node", 0xFFD34A);
+    public static final NodeType UNSTABLE = type("unstable", "normal_node", 0xFFD34A, UnstableNode.INSTANCE);
 
     public static final List<NodeType> ALL = List.of(NORMAL, SINISTER, TAINTED, PURE, HUNGRY, UNSTABLE);
 
