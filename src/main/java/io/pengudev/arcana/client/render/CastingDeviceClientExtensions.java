@@ -88,7 +88,8 @@ public final class CastingDeviceClientExtensions implements IClientItemExtension
                 Mth.lerp(raise, HAND_Y + equipProcess * EQUIP_DROP, RAISED_Y) + Mth.sin(angle) * CIRCLE_RADIUS * raise,
                 HAND_Z);
         pose.mulPose(Axis.YP.rotationDegrees(side * TURN_IN_DEGREES * raise));
-        pose.mulPose(Axis.XP.rotationDegrees(-TIP_POINT_DEGREES * raise + Mth.sin(angle) * CIRCLE_TILT_DEGREES * raise));
+        pose.mulPose(
+                Axis.XP.rotationDegrees(-TIP_POINT_DEGREES * raise + Mth.sin(angle) * CIRCLE_TILT_DEGREES * raise));
         pose.mulPose(Axis.ZP.rotationDegrees(-side * Mth.cos(angle) * CIRCLE_TILT_DEGREES * raise));
         return true;
     }

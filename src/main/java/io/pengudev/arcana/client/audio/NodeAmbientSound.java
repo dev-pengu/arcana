@@ -83,6 +83,9 @@ public class NodeAmbientSound extends AbstractTickableSoundInstance {
 
     private static SoundEvent event(AuraNodeBlockEntity node) {
         NodeType type = node.getNodeType();
+        if (type.equals(ArcanaNodeTypes.HUNGRY)) {
+            return ArcanaSounds.NODE_AMBIENT_HUNGRY.get();
+        }
         return type.equals(ArcanaNodeTypes.SINISTER) || type.equals(ArcanaNodeTypes.TAINTED) ?
                 ArcanaSounds.NODE_AMBIENT_NEGATIVE.get() : ArcanaSounds.NODE_AMBIENT.get();
     }

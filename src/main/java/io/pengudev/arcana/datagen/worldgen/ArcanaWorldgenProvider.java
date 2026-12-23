@@ -2,6 +2,7 @@ package io.pengudev.arcana.datagen.worldgen;
 
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.common.node.ArcanaNodeTypes;
+import io.pengudev.arcana.common.registry.ArcanaDamageTypes;
 import io.pengudev.arcana.common.registry.ArcanaFeatures;
 import io.pengudev.arcana.common.worldgen.AuraNodeConfiguration;
 import io.pengudev.arcana.node.NodeModifier;
@@ -48,7 +49,8 @@ public class ArcanaWorldgenProvider extends DatapackBuiltinEntriesProvider {
     private static final RegistrySetBuilder BUILDER = new RegistrySetBuilder()
             .add(Registries.CONFIGURED_FEATURE, ArcanaWorldgenProvider::configuredFeatures)
             .add(Registries.PLACED_FEATURE, ArcanaWorldgenProvider::placedFeatures)
-            .add(ForgeRegistries.Keys.BIOME_MODIFIERS, ArcanaWorldgenProvider::biomeModifiers);
+            .add(ForgeRegistries.Keys.BIOME_MODIFIERS, ArcanaWorldgenProvider::biomeModifiers)
+            .add(Registries.DAMAGE_TYPE, ArcanaDamageTypes::bootstrap);
 
     public ArcanaWorldgenProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
         super(output, registries, BUILDER, Set.of(Constants.MOD_ID));
@@ -56,9 +58,8 @@ public class ArcanaWorldgenProvider extends DatapackBuiltinEntriesProvider {
 
     private static void configuredFeatures(BootstapContext<ConfiguredFeature<?, ?>> context) {
         Map<ResourceLocation, Integer> types = new LinkedHashMap<>();
-        type(types, ArcanaNodeTypes.NORMAL, 70);
-        type(types, ArcanaNodeTypes.SINISTER, 20);
-        type(types, ArcanaNodeTypes.PURE, 4);
+        type(types, ArcanaNodeTypes.NORMAL, 87);
+        type(types, ArcanaNodeTypes.SINISTER, 5);
         type(types, ArcanaNodeTypes.HUNGRY, 3);
         type(types, ArcanaNodeTypes.TAINTED, 2);
         type(types, ArcanaNodeTypes.UNSTABLE, 1);

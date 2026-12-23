@@ -7,7 +7,7 @@ import java.util.Objects;
 /**
  * A kind of {@link AuraNode}: normal, sinister, tainted, pure, hungry, unstable, or one an addon registers.
  * The type decides which aspects a node is likely to have (through the {@code arcana/node_aspects}
- * datapack files) and the texture it is drawn with.
+ * datapack files), the texture it is drawn with, and what its nodes do each tick ({@link NodeBehaviour}).
  *
  * <p>
  * Types are compared by id. Get the built-in ones and any an addon registers from
@@ -18,6 +18,7 @@ public class NodeType {
     private final ResourceLocation id;
     private final ResourceLocation texture;
     private final int color;
+    private final NodeBehaviour behaviour;
 
     /** A type whose core is drawn white. */
     public NodeType(ResourceLocation id, ResourceLocation texture) {
@@ -32,9 +33,20 @@ public class NodeType {
      * @param color   the RGB color the node's core is tinted, e.g. {@code 0x5a2a6e}
      */
     public NodeType(ResourceLocation id, ResourceLocation texture, int color) {
+        this(id, texture, color, NodeBehaviour.NONE);
+    }
+
+    /**
+     * @param id        the type's id, e.g. {@code arcana:hungry}
+     * @param texture   the node's animated texture, as for {@link #NodeType(ResourceLocation, ResourceLocation, int)}
+     * @param color     the RGB color the node's core is tinted
+     * @param behaviour what its nodes do each tick
+     */
+    public NodeType(ResourceLocation id, ResourceLocation texture, int color, NodeBehaviour behaviour) {
         this.id = Objects.requireNonNull(id, "id");
         this.texture = Objects.requireNonNull(texture, "texture");
         this.color = color & 0xFFFFFF;
+        this.behaviour = Objects.requireNonNull(behaviour, "behaviour");
     }
 
     /** Returns the type's id, e.g. {@code arcana:sinister}. */
@@ -50,6 +62,11 @@ public class NodeType {
     /** Returns the RGB color the node's core is tinted. */
     public int color() {
         return color;
+    }
+
+    /** Returns what nodes of the type do each tick, {@link NodeBehaviour#NONE} if nothing extra. */
+    public NodeBehaviour behaviour() {
+        return behaviour;
     }
 
     /** Returns the translation key of the type's name, e.g. {@code arcana.node.type.arcana.sinister}. */

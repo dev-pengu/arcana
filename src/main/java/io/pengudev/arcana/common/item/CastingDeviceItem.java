@@ -97,8 +97,7 @@ public class CastingDeviceItem extends Item implements MagicDevice, CreativeTabV
             return;
         }
         if ((USE_DURATION - remainingUseDuration) % NODE_TICK_DRAW_INTERVAL == 0) {
-            float amount = (float) (ConfigModules.get(VisConfig.class).drawPerSecond * NODE_TICK_DRAW_INTERVAL
-                / 20);
+            float amount = (float) (ConfigModules.get(VisConfig.class).drawPerSecond * NODE_TICK_DRAW_INTERVAL / 20);
             NodeDrawing.draw(node, vis, amount);
         }
     }

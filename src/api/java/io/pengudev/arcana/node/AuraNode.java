@@ -68,4 +68,14 @@ public interface AuraNode {
 
     /** Fills every aspect to its maximum. */
     void refill();
+
+    /**
+     * Raises an aspect's maximum, and its vis by as much, adding the aspect if the node lacks it. A hungry node
+     * grows this way as it eats.
+     *
+     * @param aspect the aspect to grow
+     * @param amount how much to raise its maximum by
+     * @param cap    the most the maximum may grow to; an aspect already at or past it is left alone
+     */
+    void grow(Aspect aspect, int amount, int cap);
 }

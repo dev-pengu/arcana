@@ -64,6 +64,10 @@ public class LangHandler {
         wandPartTranslations(provider);
         provider.add("arcana.sounds.arcananodes", "Aura node hums");
         provider.add("arcana.sounds.arcananodesnegative", "Dark aura node hums");
+        provider.add("arcana.sounds.arcana_hunger_node", "Hungry node churns");
+        provider.add("death.attack.arcana.hungry_node", "%1$s was devoured by a hungry node");
+        provider.add("death.attack.arcana.hungry_node.player",
+                "%1$s was devoured by a hungry node while fighting %2$s");
         for (NodeType type : ArcanaNodeTypes.ALL) {
             provider.add(type.translationKey(), RegistrateLangProvider.toEnglishName(type.id().getPath()));
         }

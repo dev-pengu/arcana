@@ -50,4 +50,70 @@ public class VisConfig {
     })
     @Configurable.DecimalRange(min = 0.05, max = 1000.0)
     public double drawPerSecond = 5;
+
+    @Configurable
+    @Configurable.Comment({
+            "Whether hungry nodes pull in entities and items, rip up blocks and grow from what they eat.",
+            "When off, hungry nodes behave like normal nodes."
+    })
+    public boolean hungryEnabled = true;
+
+    @Configurable
+    @Configurable.Comment("How many blocks away a hungry node's pull reaches. It is gentle at this edge.")
+    @Configurable.DecimalRange(min = 1.0, max = 64.0)
+    public double hungryPullRadius = 12;
+
+    @Configurable
+    @Configurable.Comment({
+            "Within this many blocks of a hungry node, its pull can't be escaped. The pull grows stronger",
+            "from the edge of hungryPullRadius to here."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 64.0)
+    public double hungryLethalRadius = 2;
+
+    @Configurable
+    @Configurable.Comment("How many seconds each spurt of a hungry node's suction lasts.")
+    @Configurable.DecimalRange(min = 0.05, max = 600.0)
+    public double hungryPullSeconds = 2;
+
+    @Configurable
+    @Configurable.Comment("How many seconds a hungry node rests between spurts of suction.")
+    @Configurable.DecimalRange(min = 0.0, max = 600.0)
+    public double hungryRestSeconds = 4;
+
+    @Configurable
+    @Configurable.Comment({
+            "How hard a hungry node flings players into the air at the start of each spurt, in blocks per",
+            "tick of upward speed at the lethal radius. It is weaker further out. 0 turns it off."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 5.0)
+    public double hungryFlingStrength = 0.9;
+
+    @Configurable
+    @Configurable.Comment("How much damage per second a hungry node deals to living things touching it. 4 is 2 hearts.")
+    @Configurable.DecimalRange(min = 0.0, max = 1000.0)
+    public double hungryDamagePerSecond = 4;
+
+    @Configurable
+    @Configurable.Comment("How many blocks away a hungry node can rip blocks out of the ground.")
+    @Configurable.DecimalRange(min = 0.0, max = 32.0)
+    public double hungryBlockRadius = 8;
+
+    @Configurable
+    @Configurable.Comment("How many blocks a hungry node rips out at the start of each spurt.")
+    @Configurable.Range(min = 0, max = 64)
+    public int hungryBlocksPerSpurt = 1;
+
+    @Configurable
+    @Configurable.Comment({
+            "Blocks hungry nodes never rip out, as ids (minecraft:glass) or tags (#minecraft:logs). Blocks in",
+            "the #arcana:hungry_node_immune tag, unbreakable blocks, blocks with a hardness of 5 or more,",
+            "liquids and blocks holding things, like chests, are never taken either."
+    })
+    public String[] hungryBlockBlacklist = new String[0];
+
+    @Configurable
+    @Configurable.Comment("The most an aspect of a hungry node can grow to by eating.")
+    @Configurable.Range(min = 1, max = 100000)
+    public int hungryMaxAspect = 250;
 }

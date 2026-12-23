@@ -40,9 +40,8 @@
     },
     "types": {
       "arcana:hungry": 3,
-      "arcana:normal": 70,
-      "arcana:pure": 4,
-      "arcana:sinister": 20,
+      "arcana:normal": 87,
+      "arcana:sinister": 5,
       "arcana:tainted": 2,
       "arcana:unstable": 1
     }

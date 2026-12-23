@@ -60,7 +60,7 @@ public class AuraNodeBlock extends Block implements EntityBlock, LiquidBlockCont
         }
         if (level.isClientSide) {
             return (tickLevel, pos, tickState, node) -> NodeAmbientSound.tick(
-                (AuraNodeBlockEntity) node);
+                    (AuraNodeBlockEntity) node);
         }
         return (BlockEntityTicker<T>) (BlockEntityTicker<AuraNodeBlockEntity>) AuraNodeBlockEntity::serverTick;
     }

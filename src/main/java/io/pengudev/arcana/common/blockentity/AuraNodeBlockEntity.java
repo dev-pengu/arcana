@@ -22,6 +22,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -90,6 +91,9 @@ public class AuraNodeBlockEntity extends BlockEntity implements AuraNode {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, AuraNodeBlockEntity node) {
         node.regenerate(level);
+        if (level instanceof ServerLevel server && !node.isRemoved()) {
+            node.type.behaviour().tick(server, pos, node);
+        }
     }
 
     private void regenerate(Level level) {
@@ -187,6 +191,21 @@ public class AuraNodeBlockEntity extends BlockEntity implements AuraNode {
         changed();
         collapseIfEmpty();
         return taken;
+    }
+
+    @Override
+    public void grow(Aspect aspect, int amount, int cap) {
+        Pool pool = aspects.get(aspect);
+        if (pool == null) {
+            aspects.put(aspect, new Pool(Math.min(amount, cap), Math.min(amount, cap)));
+        } else if (pool.max < cap) {
+            int grown = Math.min(cap, pool.max + amount);
+            pool.vis += grown - pool.max;
+            pool.max = grown;
+        } else {
+            return;
+        }
+        changed();
     }
 
     @Override
