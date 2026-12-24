@@ -2,8 +2,13 @@ package io.pengudev.arcana.common.node;
 
 import io.pengudev.arcana.common.blockentity.AuraNodeBlockEntity;
 import io.pengudev.arcana.common.item.ScannerItem;
+import io.pengudev.arcana.integration.ModIntegration;
+import io.pengudev.arcana.integration.curios.CuriosCompat;
+import io.pengudev.arcana.node.NodeRevealer;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -32,7 +37,19 @@ public final class NodeSight {
 
     public static boolean canSeeNodes(@Nullable Player player) {
         return player != null && (player.getMainHandItem().getItem() instanceof ScannerItem ||
-                player.getOffhandItem().getItem() instanceof ScannerItem);
+                player.getOffhandItem().getItem() instanceof ScannerItem || wearsRevealer(player));
+    }
+
+    public static boolean wearsRevealer(@Nullable LivingEntity entity) {
+        if (entity == null) {
+            return false;
+        }
+        if (entity.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof NodeRevealer) {
+            return true;
+        }
+        return ModIntegration.CURIOS
+                .callIfEnabled(() -> CuriosCompat.isEquipped(entity, stack -> stack.getItem() instanceof NodeRevealer))
+                .orElse(false);
     }
 
     public static @Nullable AuraNodeBlockEntity lookedAt(Player player, double range) {

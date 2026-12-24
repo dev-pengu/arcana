@@ -190,7 +190,8 @@ public class HungryNodeGameTests {
         pig.moveTo(centre.x, centre.y - 0.4, centre.z);
         float health = pig.getHealth();
         helper.succeedWhen(() -> {
-            check(helper, pig.getHealth() < health, "the pig was hurt");
+            check(helper, pig.getHealth() < health, "the pig was hurt (it is at " + pig.position() + ", the node at " +
+                    centre + ", removed: " + pig.isRemoved() + ", phase " + helper.getLevel().getGameTime() % 10 + ")");
             clear(helper);
         });
     }

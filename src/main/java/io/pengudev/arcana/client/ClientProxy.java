@@ -1,6 +1,7 @@
 package io.pengudev.arcana.client;
 
 import io.pengudev.arcana.client.gui.AspectListTooltip;
+import io.pengudev.arcana.client.gui.GogglesOverlay;
 import io.pengudev.arcana.client.gui.ScannerOverlay;
 import io.pengudev.arcana.client.gui.WandHudOverlay;
 import io.pengudev.arcana.client.gui.arcanum.CostTooltip;
@@ -15,6 +16,7 @@ import io.pengudev.arcana.common.item.ArcanumItem;
 import io.pengudev.arcana.common.item.ScannerItem;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaItems;
+import io.pengudev.arcana.integration.ModIntegration;
 
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -32,6 +34,7 @@ public class ClientProxy {
 
     public ClientProxy(IEventBus eventBus) {
         eventBus.register(this);
+        ModIntegration.addEnabledListeners(eventBus, FMLClientSetupEvent.class);
     }
 
     @SubscribeEvent
@@ -56,6 +59,7 @@ public class ClientProxy {
     @SubscribeEvent
     public void registerOverlays(RegisterGuiOverlaysEvent e) {
         e.registerAbove(VanillaGuiOverlay.CROSSHAIR.id(), ScannerOverlay.ID, ScannerOverlay::render);
+        e.registerAbove(VanillaGuiOverlay.CROSSHAIR.id(), GogglesOverlay.ID, GogglesOverlay::render);
         e.registerAbove(VanillaGuiOverlay.HOTBAR.id(), WandHudOverlay.ID, WandHudOverlay::render);
     }
 

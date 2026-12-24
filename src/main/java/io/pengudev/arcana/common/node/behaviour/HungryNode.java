@@ -121,7 +121,7 @@ public final class HungryNode implements NodeBehaviour {
             double closeness = radius <= lethal ? 1 : Mth.clamp((radius - distance) / (radius - lethal), 0, 1);
             Vec3 motion = entity.getDeltaMovement();
             if (distance <= lethal) {
-                motion = direction.scale(Math.max(LETHAL_SPEED, motion.dot(direction)));
+                motion = direction.scale(Math.min(distance, Math.max(LETHAL_SPEED, motion.dot(direction))));
             } else {
                 motion = motion.add(direction.scale(Mth.lerp(closeness * closeness, LIGHT_PULL, STRONG_PULL)));
             }

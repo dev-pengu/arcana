@@ -63,7 +63,11 @@ public final class ScannerOverlay {
             return;
         }
         if (looked.node() != null) {
-            renderNode(graphics, font, looked, centreX, centreY);
+            int bottom = renderNode(graphics, font, looked.node(), looked.name(), centreX, centreY);
+            if (looked.targets().equals(ClientScans.lacking())) {
+                graphics.drawCenteredString(font, ScannerText.LACKING_KNOWLEDGE.get(), centreX, bottom + 4,
+                        LACKING_COLOR);
+            }
             return;
         }
         if (!ClientScans.scannedAll(looked.targets())) {
@@ -95,14 +99,13 @@ public final class ScannerOverlay {
         }
     }
 
-    private static void renderNode(GuiGraphics graphics, Font font, ScanTargeting.Looked looked, int centreX,
-                                   int centreY) {
-        AuraNode node = looked.node();
-        graphics.drawCenteredString(font, looked.name(), centreX, centreY + NAME_Y, NAME_COLOR);
+    public static int renderNode(GuiGraphics graphics, Font font, AuraNode node, Component name, int centreX,
+                                 int centreY) {
+        graphics.drawCenteredString(font, name, centreX, centreY + NAME_Y, NAME_COLOR);
         List<Aspect> aspects = node.getAspects();
         if (aspects.isEmpty()) {
             graphics.drawCenteredString(font, ScannerText.NODE_EMPTY.get(), centreX, centreY + ICONS_Y, LACKING_COLOR);
-            return;
+            return centreY + ICONS_Y + font.lineHeight;
         }
         int x = centreX - (aspects.size() * NODE_ICON_STEP - (NODE_ICON_STEP - ICON_SIZE)) / 2;
         int y = centreY + ICONS_Y;
@@ -112,9 +115,6 @@ public final class ScannerOverlay {
             graphics.drawCenteredString(font, vis, x + ICON_SIZE / 2, y + ICON_SIZE + 2, COUNT_COLOR);
             x += NODE_ICON_STEP;
         }
-        if (looked.targets().equals(ClientScans.lacking())) {
-            graphics.drawCenteredString(font, ScannerText.LACKING_KNOWLEDGE.get(), centreX,
-                    y + ICON_SIZE + 2 + font.lineHeight + 4, LACKING_COLOR);
-        }
+        return y + ICON_SIZE + 2 + font.lineHeight;
     }
 }

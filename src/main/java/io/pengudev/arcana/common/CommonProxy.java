@@ -23,14 +23,12 @@ import io.pengudev.arcana.common.research.page.EntryPages;
 import io.pengudev.arcana.common.research.trigger.KnowledgeTriggers;
 import io.pengudev.arcana.datagen.ArcanaDatagen;
 import io.pengudev.arcana.integration.ModIntegration;
-import io.pengudev.arcana.integration.theoneprobe.TheOneProbePlugin;
 import io.pengudev.arcana.vis.VisHandler;
 
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.InterModComms;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
@@ -39,6 +37,7 @@ public class CommonProxy {
 
     public CommonProxy(IEventBus eventBus) {
         eventBus.register(this);
+        ModIntegration.addEnabledListeners(eventBus, InterModEnqueueEvent.class);
         ArcanaRegistries.init();
         NetworkService.init();
         ArcanaCreativeModeTabs.init();
@@ -74,14 +73,6 @@ public class CommonProxy {
             ArcanaWandParts.postRegisterEvent();
             ArcanaNodeTypes.postRegisterEvent();
         });
-    }
-
-    @SubscribeEvent
-    public void enqueueIMC(InterModEnqueueEvent e) {
-        if (ModIntegration.TOP.isLoaded()) {
-            InterModComms.sendTo(
-                    ModIntegration.TOP.getModId(), TheOneProbePlugin.IMC_METHOD, TheOneProbePlugin::new);
-        }
     }
 
     @SubscribeEvent

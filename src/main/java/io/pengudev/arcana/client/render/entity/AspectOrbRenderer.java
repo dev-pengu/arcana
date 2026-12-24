@@ -5,7 +5,6 @@ import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.ColorRange;
 import io.pengudev.arcana.common.entity.AspectOrb;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -23,6 +22,8 @@ import com.mojang.math.Axis;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
+import javax.annotation.ParametersAreNonnullByDefault;
+
 /**
  * Draws an {@link AspectOrb} as an experience orb, its color pulsing through the shades of its aspect, the way
  * experience orbs pulse between green and yellow.
@@ -31,8 +32,8 @@ import org.joml.Matrix4f;
 @ParametersAreNonnullByDefault
 public class AspectOrbRenderer extends EntityRenderer<AspectOrb> {
 
-  private static final ResourceLocation TEXTURE =
-      Constants.resource(ResourceLocation.DEFAULT_NAMESPACE, "textures/entity/experience_orb.png");
+    private static final ResourceLocation TEXTURE = Constants.resource(ResourceLocation.DEFAULT_NAMESPACE,
+            "textures/entity/experience_orb.png");
     private static final RenderType RENDER_TYPE = RenderType.itemEntityTranslucentCull(TEXTURE);
     private static final int DARK_SHADE = 1;
     private static final int LIGHT_SHADE = 3;

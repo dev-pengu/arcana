@@ -34,6 +34,7 @@ dependencies {
 
     // Client Runtime
     "modLocalRuntime"(forge.ae2)
+    "modLocalRuntime"(forge.curios)
 // WAILA likes - uncomment whichever one you want to use //
 //    "modLocalRuntime"(forge.theoneprobe)
     "modLocalRuntime"(forge.jade)

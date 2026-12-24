@@ -2,7 +2,6 @@ package io.pengudev.arcana.common.node.behaviour;
 
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.common.entity.AspectOrb;
-import io.pengudev.arcana.common.node.ArcanaNodeTypes;
 import io.pengudev.arcana.common.wand.DeviceVisHandler;
 import io.pengudev.arcana.config.ConfigModules;
 import io.pengudev.arcana.config.module.VisConfig;
@@ -26,11 +25,11 @@ import java.util.List;
  * Unstable node behaviour.
  *
  * <ul>
- *   <li>Roughly {@code unstableShiftSeconds}, the node shifts by causing each aspect to move up or down
- *   by up to {@code unstableVisShift} of its maximum, and with a chance of {@code unstableMaxShiftChance}
- *   its maximum moves by up to {@code unstableMaxShift} of itself.</li>
- *   <li>Roughly {@code unstableOrbSeconds}, it drops an {@link AspectOrb} of one of its primal aspects,
- *   holding {@code unstableOrbVis}, at the cost of its own vis.</li>
+ * <li>Roughly {@code unstableShiftSeconds}, the node shifts by causing each aspect to move up or down
+ * by up to {@code unstableVisShift} of its maximum, and with a chance of {@code unstableMaxShiftChance}
+ * its maximum moves by up to {@code unstableMaxShift} of itself.</li>
+ * <li>Roughly {@code unstableOrbSeconds}, it drops an {@link AspectOrb} of one of its primal aspects,
+ * holding {@code unstableOrbVis}, at the cost of its own vis.</li>
  * </ul>
  */
 // TODO Unstable nodes are drawn with the normal node's texture; give them a distinctive particle around the core

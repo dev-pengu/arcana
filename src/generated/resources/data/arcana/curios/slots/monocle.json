@@ -1,0 +1,8 @@
+{
+  "icon": "arcana:slot/monocle",
+  "order": 41,
+  "size": 1,
+  "validators": [
+    "curios:tag"
+  ]
+}

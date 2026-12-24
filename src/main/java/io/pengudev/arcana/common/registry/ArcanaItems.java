@@ -2,6 +2,8 @@ package io.pengudev.arcana.common.registry;
 
 import io.pengudev.arcana.common.item.ArcanumItem;
 import io.pengudev.arcana.common.item.CompletedResearchNoteItem;
+import io.pengudev.arcana.common.item.GogglesItem;
+import io.pengudev.arcana.common.item.MonocleItem;
 import io.pengudev.arcana.common.item.ResearchNoteItem;
 import io.pengudev.arcana.common.item.ScannerItem;
 import io.pengudev.arcana.common.item.ScribingToolsItem;
@@ -27,6 +29,22 @@ public class ArcanaItems {
                         .end();
             })
             .lang("Arcanum")
+            .register();
+
+    public static final ItemEntry<GogglesItem> GOGGLES_OF_REVEALING = REGISTRATE
+            .item("goggles_of_revealing", GogglesItem::new)
+            .properties(p -> p.stacksTo(1))
+            .model((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/research_goggles")))
+            .tag(GogglesItem.CURIOS_HEAD)
+            .lang("Goggles of Revealing")
+            .register();
+
+    public static final ItemEntry<MonocleItem> RESEARCH_MONOCLE = REGISTRATE
+            .item("research_monocle", MonocleItem::new)
+            .properties(p -> p.stacksTo(1))
+            .model((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/research_monocle")))
+            .tag(MonocleItem.CURIOS_MONOCLE)
+            .lang("Research Monocle")
             .register();
 
     public static final ItemEntry<ScannerItem> SCANNER = REGISTRATE.item("scanner", ScannerItem::new)
