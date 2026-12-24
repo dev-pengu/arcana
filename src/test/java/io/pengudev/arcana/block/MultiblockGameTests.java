@@ -2,35 +2,47 @@ package io.pengudev.arcana.block;
 
 import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.aspect.AspectList;
+import io.pengudev.arcana.aspect.AspectStack;
+import io.pengudev.arcana.common.multiblock.MultiblockAssembly;
+import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaMultiblocks;
+import io.pengudev.arcana.common.registry.ArcanaWandItems;
 import io.pengudev.arcana.common.research.page.EntryPages;
 import io.pengudev.arcana.common.research.page.MultiblockPage;
+import io.pengudev.arcana.common.wand.ArcanaParts;
 import io.pengudev.arcana.module.MultiblockAPI;
 import io.pengudev.arcana.multiblock.Multiblock;
 import io.pengudev.arcana.multiblock.MultiblockKey;
 import io.pengudev.arcana.multiblock.MultiblockMatch;
 import io.pengudev.arcana.research.arcanum.ArcanumText;
 import io.pengudev.arcana.research.arcanum.EntryPage;
+import io.pengudev.arcana.vis.VisHandler;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import com.google.gson.JsonParser;
+import com.mojang.authlib.GameProfile;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 
 /** Finding multiblocks in the world, and the {@code arcana:multiblock} page type. */
 @GameTestHolder(Constants.MOD_ID)
@@ -116,7 +128,9 @@ public class MultiblockGameTests {
         check(helper, !table.uses(Blocks.STONE.defaultBlockState()), "not of stone");
         BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
         helper.getLevel().setBlockAndUpdate(pos, ArcanaBlocks.TABLE.get().defaultBlockState());
-        check(helper, api.find(helper.getLevel(), pos).isEmpty(), "one table is nothing");
+        Optional<MultiblockMatch> one = api.find(helper.getLevel(), pos);
+        check(helper, one.isPresent() && one.get().multiblock() == ArcanaMultiblocks.ARCANE_CRAFTING_TABLE,
+                "one table is an arcane crafting table's structure");
         helper.getLevel().setBlockAndUpdate(pos.south(), ArcanaBlocks.TABLE.get().defaultBlockState());
         Optional<MultiblockMatch> match = api.find(helper.getLevel(), pos);
         check(helper, match.isPresent() && match.get().multiblock() == table, "two tables north to south count");
@@ -147,6 +161,73 @@ public class MultiblockGameTests {
                 """).getAsJsonObject());
         checkEquals(helper, new MultiblockPage("", null, new ResourceLocation("othermod", "altar"), null), other,
                 "another mod's multiblock isn't checked");
+        helper.succeed();
+    }
+
+    /** One stone, clicked with a wand, that costs 5 fire and turns into glass. */
+    private static final Multiblock COSTLY = Multiblock.builder(Constants.resource("test_costly"))
+            .layers(List.of(List.of("S")))
+            .key('S', MultiblockKey.block(() -> Blocks.STONE))
+            .activator(ArcanaWandItems.WAND, stack -> stack.is(ArcanaWandItems.WAND.get()))
+            .visCost(AspectList.of(new AspectStack(ArcanaAspects.FIRE, 5)))
+            .name(() -> Component.literal("Glass"))
+            .former((level, match, clicked, player, item) -> level.setBlockAndUpdate(clicked,
+                    Blocks.GLASS.defaultBlockState()))
+            .build();
+
+    private static ItemStack wandWithFire(float fire) {
+        ItemStack wand = ArcanaAPI.get().wand().createDevice(ArcanaWandItems.WAND.get(), ArcanaParts.GREATWOOD,
+                ArcanaParts.GOLD);
+        VisHandler vis = wand.getCapability(VisHandler.CAPABILITY).resolve().orElseThrow();
+        vis.extract(ArcanaAspects.FIRE, vis.getVis(ArcanaAspects.FIRE), false);
+        vis.insert(ArcanaAspects.FIRE, fire, false);
+        return wand;
+    }
+
+    private static float fire(ItemStack wand) {
+        return wand.getCapability(VisHandler.CAPABILITY).resolve().orElseThrow().getVis(ArcanaAspects.FIRE);
+    }
+
+    private static ServerPlayer player(GameTestHelper helper) {
+        return FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "arcana_test"));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void assemblingTakesItsVisCostFromTheDevice(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        helper.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        ItemStack wand = wandWithFire(8);
+        MultiblockAssembly.assemble(helper.getLevel(), pos, player(helper), wand, List.of(COSTLY));
+        checkEquals(helper, Blocks.GLASS, helper.getLevel().getBlockState(pos).getBlock(), "assembled");
+        checkEquals(helper, 3F, fire(wand), "fire left");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void aDeviceWithoutEnoughVisAssemblesNothing(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        helper.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        ItemStack wand = wandWithFire(4);
+        MultiblockAssembly.assemble(helper.getLevel(), pos, player(helper), wand, List.of(COSTLY));
+        checkEquals(helper, Blocks.STONE, helper.getLevel().getBlockState(pos).getBlock(), "not assembled");
+        checkEquals(helper, 4F, fire(wand), "fire kept");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void creativePlayersAssembleForFree(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        helper.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        ServerPlayer player = player(helper);
+        player.getAbilities().instabuild = true;
+        ItemStack wand = wandWithFire(0);
+        try {
+            MultiblockAssembly.assemble(helper.getLevel(), pos, player, wand, List.of(COSTLY));
+        } finally {
+            player.getAbilities().instabuild = false;
+        }
+        checkEquals(helper, Blocks.GLASS, helper.getLevel().getBlockState(pos).getBlock(), "assembled");
+        checkEquals(helper, 0F, fire(wand), "nothing taken");
         helper.succeed();
     }
 }

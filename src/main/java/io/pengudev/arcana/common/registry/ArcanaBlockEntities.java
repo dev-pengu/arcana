@@ -2,6 +2,7 @@ package io.pengudev.arcana.common.registry;
 
 import io.pengudev.arcana.client.render.AuraNodeRenderer;
 import io.pengudev.arcana.common.blockentity.ArcanaSignBlockEntity;
+import io.pengudev.arcana.common.blockentity.ArcaneCraftingTableBlockEntity;
 import io.pengudev.arcana.common.blockentity.AuraNodeBlockEntity;
 import io.pengudev.arcana.common.blockentity.ResearchTableBlockEntity;
 
@@ -16,6 +17,12 @@ public class ArcanaBlockEntities {
     public static final BlockEntityEntry<ResearchTableBlockEntity> RESEARCH_TABLE = REGISTRATE
             .<ResearchTableBlockEntity>blockEntity("research_table", ResearchTableBlockEntity::new)
             .validBlock(ArcanaBlocks.RESEARCH_TABLE)
+            .register();
+
+    public static final BlockEntityEntry<ArcaneCraftingTableBlockEntity> ARCANE_CRAFTING_TABLE = REGISTRATE
+            .<ArcaneCraftingTableBlockEntity>blockEntity("arcane_crafting_table",
+                    ArcaneCraftingTableBlockEntity::new)
+            .validBlock(ArcanaBlocks.ARCANE_CRAFTING_TABLE)
             .register();
 
     public static final BlockEntityEntry<AuraNodeBlockEntity> AURA_NODE = REGISTRATE

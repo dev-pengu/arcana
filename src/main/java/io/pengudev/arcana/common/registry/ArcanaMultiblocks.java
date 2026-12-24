@@ -1,7 +1,9 @@
 package io.pengudev.arcana.common.registry;
 
 import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.common.block.ArcaneCraftingTableBlock;
 import io.pengudev.arcana.common.block.ResearchTableBlock;
+import io.pengudev.arcana.common.blockentity.ArcaneCraftingTableBlockEntity;
 import io.pengudev.arcana.common.item.ScribingText;
 import io.pengudev.arcana.event.RegisterMultiblocksEvent;
 import io.pengudev.arcana.multiblock.Multiblock;
@@ -42,9 +44,20 @@ public final class ArcanaMultiblocks {
             ResearchTableBlock::formFromTables,
             ScribingText.TABLE_NEEDS_PAIR::get);
 
+    /** One table, clicked with any casting device that can craft. Costs no vis. */
+    public static final Multiblock ARCANE_CRAFTING_TABLE = Multiblock
+            .builder(Constants.resource("arcane_crafting_table"))
+            .layers(List.of(List.of("T")))
+            .key('T', MultiblockKey.block(ArcanaBlocks.TABLE))
+            .activator(ArcanaWandItems.WAND, ArcaneCraftingTableBlockEntity::isCraftingDevice)
+            .name(() -> ArcanaBlocks.ARCANE_CRAFTING_TABLE.get().getName())
+            .former(ArcaneCraftingTableBlock::formFromTable)
+            .build();
+
     @SubscribeEvent
     public static void register(RegisterMultiblocksEvent event) {
         event.register(RESEARCH_TABLE);
+        event.register(ARCANE_CRAFTING_TABLE);
     }
 
     /** Lets every mod register its multiblocks, then allows no more. Called once, during common setup. */

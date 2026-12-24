@@ -5,6 +5,7 @@ import io.pengudev.arcana.common.block.ArcanaLogBlock;
 import io.pengudev.arcana.common.block.ArcanaStandingSignBlock;
 import io.pengudev.arcana.common.block.ArcanaWallSignBlock;
 import io.pengudev.arcana.common.block.ArcanaWoodBlock;
+import io.pengudev.arcana.common.block.ArcaneCraftingTableBlock;
 import io.pengudev.arcana.common.block.AuraNodeBlock;
 import io.pengudev.arcana.common.block.ResearchTableBlock;
 import io.pengudev.arcana.common.block.TableBlock;
@@ -101,6 +102,17 @@ public class ArcanaBlocks {
                     prov.models().getExistingFile(prov.modLoc("block/table")), 180))
             .tag(BlockTags.MINEABLE_WITH_AXE)
             .lang("Table")
+            .simpleItem()
+            .register();
+
+    public static final BlockEntry<ArcaneCraftingTableBlock> ARCANE_CRAFTING_TABLE = REGISTRATE
+            .block("arcane_crafting_table", ArcaneCraftingTableBlock::new)
+            .initialProperties(() -> Blocks.OAK_PLANKS)
+            .properties(p -> p.noOcclusion().strength(2.5F).sound(SoundType.WOOD))
+            .blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
+                    prov.models().getExistingFile(prov.modLoc("block/arcane_crafting_table"))))
+            .tag(BlockTags.MINEABLE_WITH_AXE)
+            .lang("Arcane Crafting Table")
             .simpleItem()
             .register();
 

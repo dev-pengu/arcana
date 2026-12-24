@@ -1,9 +1,12 @@
 package io.pengudev.arcana.common.multiblock;
 
 import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.aspect.AspectList;
+import io.pengudev.arcana.common.item.WandText;
 import io.pengudev.arcana.common.registry.ArcanaMultiblocks;
 import io.pengudev.arcana.multiblock.Multiblock;
 import io.pengudev.arcana.multiblock.MultiblockMatch;
+import io.pengudev.arcana.vis.VisHandler;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -23,7 +26,8 @@ import java.util.Optional;
 /**
  * Assembles multiblocks: clicking a block that could be part of one with its activator finds the
  * structure and forms it, or tells the player it isn't complete. Neither the block nor the item
- * reacts to that click as well.
+ * reacts to that click as well. A multiblock with a {@linkplain Multiblock#visCost() vis cost} takes it from
+ * the device clicked with first, and isn't assembled if the device can't pay.
  */
 @Mod.EventBusSubscriber(modid = Constants.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class MultiblockAssembly {
@@ -38,7 +42,7 @@ public final class MultiblockAssembly {
         BlockState state = level.getBlockState(pos);
         List<Multiblock> candidates = new ArrayList<>();
         for (Multiblock multiblock : ArcanaMultiblocks.all()) {
-            if (held.is(multiblock.activator()) && multiblock.uses(state)) {
+            if (multiblock.isActivator(held) && multiblock.uses(state)) {
                 candidates.add(multiblock);
             }
         }
@@ -54,11 +58,16 @@ public final class MultiblockAssembly {
         assemble(level, pos, event.getEntity(), held, candidates);
     }
 
-    static void assemble(Level level, BlockPos pos, Player player, ItemStack held, List<Multiblock> candidates) {
+    public static void assemble(Level level, BlockPos pos, Player player, ItemStack held,
+                                List<Multiblock> candidates) {
         for (Multiblock multiblock : candidates) {
             Optional<MultiblockMatch> match = multiblock.find(level, pos);
             if (match.isPresent()) {
-                multiblock.former().form(level, match.get(), pos, player, held);
+                if (pay(multiblock, player, held)) {
+                    multiblock.former().form(level, match.get(), pos, player, held);
+                } else {
+                    player.displayClientMessage(WandText.NOT_ENOUGH_VIS_TO_ASSEMBLE.get(multiblock.name()), true);
+                }
                 return;
             }
         }
@@ -69,5 +78,13 @@ public final class MultiblockAssembly {
                 return;
             }
         }
+    }
+
+    private static boolean pay(Multiblock multiblock, Player player, ItemStack held) {
+        AspectList cost = multiblock.visCost();
+        if (cost.isEmpty() || player.getAbilities().instabuild) {
+            return true;
+        }
+        return held.getCapability(VisHandler.CAPABILITY).map(vis -> vis.consume(cost)).orElse(false);
     }
 }

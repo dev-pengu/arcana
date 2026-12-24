@@ -1,4 +1,5 @@
-// 1.20.1	2026-12-24T13:55:34.524266	Registrate Provider for arcana [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
+// 1.20.1	2026-12-24T14:52:09.215734	Registrate Provider for arcana [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
+5cf136bb67176eaffaa1242d9df239d5b3dbc7ad assets/arcana/blockstates/arcane_crafting_table.json
 061b1871a8dc3af5a0d53ce5e77dc5d9d4387d56 assets/arcana/blockstates/aura_node.json
 6163a28a794d7978eba8752c6e3b5883b4723d40 assets/arcana/blockstates/greatwood_door.json
 ea85e0da9bfc8ed6233dccb39a480a1b68db4df7 assets/arcana/blockstates/greatwood_leaves.json
@@ -13,8 +14,8 @@ df1796e0c15608bad4d251656767a8e71162fbce assets/arcana/blockstates/greatwood_woo
 172e4e58bb5d55c76bcb9b2d3c48937772e61706 assets/arcana/blockstates/stripped_greatwood_log.json
 877ba4368512e9214fe3207932d452f40b357ea3 assets/arcana/blockstates/stripped_greatwood_wood.json
 767b3cb5b3e30ccbebb8ffb27d53db87871382c8 assets/arcana/blockstates/table.json
-b75f4e8d88c3efa10c686e31d560e8523669879f assets/arcana/lang/en_ud.json
-0351fe85e2de15f57ecbc8061f8291fa719556d9 assets/arcana/lang/en_us.json
+63cb37817af9f12167f68dfd6aa6f08a5cfe2d95 assets/arcana/lang/en_ud.json
+227de22ae539b7e97fe462c2f8f95a29a16c4ec5 assets/arcana/lang/en_us.json
 af879fe2f1c14934ab0fecf03d903f8eb9ea06f8 assets/arcana/models/block/aura_node.json
 dc2ccf5a454c882f59de0e4a8be9f098db6e9f28 assets/arcana/models/block/greatwood_door_bottom_left.json
 10638ecc6a0b41e12ad3b213e6bc570eb184b4e4 assets/arcana/models/block/greatwood_door_bottom_left_open.json
@@ -40,6 +41,7 @@ e520d4c88c0b810b38bf4c4d89467e21a5ed5f2e assets/arcana/models/block/stripped_gre
 5b820c1797e3357df76b31114fb344e1a328a718 assets/arcana/models/block/stripped_greatwood_wood.json
 dc1d3e634ed429e22624b202665f22e87b99e755 assets/arcana/models/block/stripped_greatwood_wood_horizontal.json
 66aa86e527290704a35a269d04edfa2d0238f0df assets/arcana/models/item/amber_cap.json
+fccb27521436704d682e080710c6951b80d52903 assets/arcana/models/item/arcane_crafting_table.json
 84c7250c8e8a060b3350732cc68a5a63340113ca assets/arcana/models/item/arcane_stone_staff_core.json
 84c7250c8e8a060b3350732cc68a5a63340113ca assets/arcana/models/item/arcane_stone_wand_core.json
 7712bc7e91ae7eb2260105faa65e86794811afc6 assets/arcana/models/item/arcanium_staff_core.json
@@ -114,6 +116,7 @@ f72b064702e292435eef369b0705af7465cee7ea assets/arcana/models/item/stripped_grea
 936863c6c18bc46ae8de1acb924d68ec5fd6b3a6 assets/arcana/models/item/tainted_wand_core.json
 5d65ca277ce7dc661884420ce36b4795b01269ef assets/arcana/models/item/thaumium_cap.json
 4f812e3901287b880aa1f9e2adf17bd9b61f1da7 assets/arcana/models/item/void_cap.json
+851e93f8947e14222b87ff28fbfacce1abd63aeb data/arcana/loot_tables/blocks/arcane_crafting_table.json
 13cbf667c971b6f9992090dd8311509738a9e4ac data/arcana/loot_tables/blocks/greatwood_door.json
 5622c9d25e158610a34d19b267cb0ab21f4cf672 data/arcana/loot_tables/blocks/greatwood_leaves.json
 1c7923f1d6e6a57b13469404830d11102ff5bf72 data/arcana/loot_tables/blocks/greatwood_log.json
@@ -135,7 +138,7 @@ deed72e6473b0a23150e226554c39ae38d4e5e75 data/curios/tags/items/head.json
 2bc088c3a3cb6466dd3dddcd597db9e284d34bc7 data/curios/tags/items/monocle.json
 c917b794f22e3b45f22ea5a01b70f9865fc2f364 data/minecraft/tags/blocks/leaves.json
 3e1bb7883991d7623fc68e5092a3ebe8943855de data/minecraft/tags/blocks/logs_that_burn.json
-5d9452b8c2ba818d64062a65e55b421f5b41eeac data/minecraft/tags/blocks/mineable/axe.json
+078cc76bed8b858bc644a75efb9869bac8cdbb04 data/minecraft/tags/blocks/mineable/axe.json
 c917b794f22e3b45f22ea5a01b70f9865fc2f364 data/minecraft/tags/blocks/mineable/hoe.json
 ed3654b809e500db2e4046ecff4d3028ef922994 data/minecraft/tags/blocks/overworld_natural_logs.json
 d34bca3fa50ed449702f6608310eb76c6a1a5304 data/minecraft/tags/blocks/planks.json
