@@ -3,6 +3,7 @@ package io.pengudev.arcana.datagen.handlers;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.client.gui.arcanum.ArcanumGuiText;
 import io.pengudev.arcana.common.corruption.CorruptionText;
+import io.pengudev.arcana.common.item.EssenceItem;
 import io.pengudev.arcana.common.item.ScannerText;
 import io.pengudev.arcana.common.item.ScribingText;
 import io.pengudev.arcana.common.item.WandText;
@@ -66,6 +67,8 @@ public class LangHandler {
         provider.add("arcana.sounds.arcananodesnegative", "Dark aura node hums");
         provider.add("arcana.sounds.arcana_hunger_node", "Hungry node churns");
         provider.add("curios.identifier.monocle", "Monocle");
+        provider.add(EssenceItem.NAMED_KEY, "Essence of %s");
+        provider.add(EssenceItem.UNKNOWN_KEY, "Essence of ???");
         provider.add("death.attack.arcana.hungry_node", "%1$s was devoured by a hungry node");
         provider.add("death.attack.arcana.hungry_node.player",
                 "%1$s was devoured by a hungry node while fighting %2$s");

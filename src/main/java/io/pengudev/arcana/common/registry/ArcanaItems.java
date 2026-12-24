@@ -2,6 +2,7 @@ package io.pengudev.arcana.common.registry;
 
 import io.pengudev.arcana.common.item.ArcanumItem;
 import io.pengudev.arcana.common.item.CompletedResearchNoteItem;
+import io.pengudev.arcana.common.item.EssenceItem;
 import io.pengudev.arcana.common.item.GogglesItem;
 import io.pengudev.arcana.common.item.MonocleItem;
 import io.pengudev.arcana.common.item.ResearchNoteItem;
@@ -37,6 +38,10 @@ public class ArcanaItems {
             .model((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/research_goggles")))
             .tag(GogglesItem.CURIOS_HEAD)
             .lang("Goggles of Revealing")
+            .register();
+
+    public static final ItemEntry<EssenceItem> ESSENCE = REGISTRATE.item("essence", EssenceItem::new)
+            .lang("Essence")
             .register();
 
     public static final ItemEntry<MonocleItem> RESEARCH_MONOCLE = REGISTRATE

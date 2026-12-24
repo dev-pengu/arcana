@@ -44,18 +44,25 @@ public final class ScanTargeting {
     /**
      * What the player is looking at.
      *
-     * @param targets what scanning it scans: one target, or a dropped item's item and parts
-     * @param name    what to call it
-     * @param node    the aura node, if it is one; its points come from the node rather than aspect data
+     * @param targets     what scanning it scans: one target, or a dropped item's item and parts
+     * @param name        what to call it
+     * @param node        the aura node, if it is one
+     * @param knownPoints the points of targets whose points don't come from aspect data: a node's come from the
+     *                    node, and a scannable {@link io.pengudev.arcana.aspect.AspectCarrier}'s from its stack
      */
-    public record Looked(List<ScanTarget> targets, Component name, @Nullable AuraNode node) {
+    public record Looked(List<ScanTarget> targets, Component name, @Nullable AuraNode node,
+                         Map<ScanTarget, AspectList> knownPoints) {
 
         public Looked(List<ScanTarget> targets, Component name) {
-            this(targets, name, null);
+            this(targets, name, null, Map.of());
         }
 
-        public Map<ScanTarget, AspectList> knownPoints() {
-            return node == null ? Map.of() : Map.of(targets.get(0), nodePoints(node));
+        public AspectList points() {
+            AspectList points = AspectList.EMPTY;
+            for (ScanTarget target : targets) {
+                points = points.add(ScanTargets.points(target, knownPoints));
+            }
+            return points;
         }
     }
 
@@ -85,12 +92,21 @@ public final class ScanTargeting {
         AuraNodeBlockEntity node = NodeSight.lookedAt(player, RANGE);
         if (node != null && (entity == null ||
                 Vec3.atCenterOf(node.getBlockPos()).distanceToSqr(eye) < entity.getLocation().distanceToSqr(eye))) {
-            return new Looked(List.of(ScanTarget.ofNode(node.getId())), nodeName(node), node);
+            ScanTarget target = ScanTarget.ofNode(node.getId());
+            return new Looked(List.of(target), nodeName(node), node, Map.of(target, nodePoints(node)));
         }
         if (entity != null) {
             Entity hit = entity.getEntity();
-            Component name = hit instanceof ItemEntity item ? item.getItem().getHoverName() : hit.getDisplayName();
-            return new Looked(ScanTargets.of(hit), name);
+            List<ScanTarget> targets = ScanTargets.of(hit);
+            if (targets.isEmpty()) {
+                // Something that can't be scanned
+                return null;
+            }
+            if (hit instanceof ItemEntity item) {
+                return new Looked(targets, item.getItem().getHoverName(), null,
+                        ScanTargets.knownPoints(item.getItem()));
+            }
+            return new Looked(targets, hit.getDisplayName());
         }
         if (block.getType() == HitResult.Type.BLOCK) {
             BlockState state = player.level().getBlockState(block.getBlockPos());

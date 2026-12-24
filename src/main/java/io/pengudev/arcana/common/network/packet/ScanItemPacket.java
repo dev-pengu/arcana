@@ -50,7 +50,7 @@ public record ScanItemPacket(int containerId, int slot, ItemStack stack) impleme
         if (scanned.isEmpty()) {
             return;
         }
-        ScanResult result = ScanManager.scan(sender, ScanTargets.of(scanned));
+        ScanResult result = ScanManager.scan(sender, ScanTargets.of(scanned), ScanTargets.knownPoints(scanned));
         if (result.outcome() == Outcome.SCANNED) {
             sender.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.2F);
         }

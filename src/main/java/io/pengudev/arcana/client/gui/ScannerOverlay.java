@@ -1,6 +1,5 @@
 package io.pengudev.arcana.client.gui;
 
-import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.AspectStack;
@@ -9,7 +8,6 @@ import io.pengudev.arcana.common.item.ScanTargeting;
 import io.pengudev.arcana.common.item.ScannerItem;
 import io.pengudev.arcana.common.item.ScannerText;
 import io.pengudev.arcana.node.AuraNode;
-import io.pengudev.arcana.research.ScanTarget;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -80,10 +78,7 @@ public final class ScannerOverlay {
         }
         graphics.drawCenteredString(font, looked.name(), centreX, centreY + NAME_Y, NAME_COLOR);
 
-        AspectList aspects = AspectList.EMPTY;
-        for (ScanTarget target : looked.targets()) {
-            aspects = aspects.add(ArcanaAPI.get().scanning().getPoints(target));
-        }
+        AspectList aspects = looked.points();
         int x = centreX - (aspects.size() * ICON_STEP - (ICON_STEP - ICON_SIZE)) / 2;
         int y = centreY + ICONS_Y;
         for (AspectStack stack : aspects) {

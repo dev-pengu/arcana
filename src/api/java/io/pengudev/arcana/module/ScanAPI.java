@@ -106,6 +106,15 @@ public interface ScanAPI {
     ScanResult scan(ServerPlayer player, List<ScanTarget> targets);
 
     /**
+     * Scans an item stack for a player: its {@linkplain #getTargets targets} together, as
+     * {@link #scan(ServerPlayer, List)} does. A scannable {@link io.pengudev.arcana.aspect.AspectCarrier} gives the
+     * aspects the stack carries rather than its item's aspect data.
+     *
+     * @return what happened, and the points given; {@link Outcome#NOT_SCANNABLE} if the stack has nothing to scan
+     */
+    ScanResult scan(ServerPlayer player, ItemStack stack);
+
+    /**
      * Forgets that the player scanned the target, so they can scan it again. Doesn't take back the
      * points or any knowledge it unlocked.
      *

@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-23T17:33:44.432904	Registrate Provider for arcana [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
+// 1.20.1	2026-12-23T20:41:32.057193	Registrate Provider for arcana [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
 061b1871a8dc3af5a0d53ce5e77dc5d9d4387d56 assets/arcana/blockstates/aura_node.json
 6163a28a794d7978eba8752c6e3b5883b4723d40 assets/arcana/blockstates/greatwood_door.json
 ea85e0da9bfc8ed6233dccb39a480a1b68db4df7 assets/arcana/blockstates/greatwood_leaves.json
@@ -13,8 +13,8 @@ df1796e0c15608bad4d251656767a8e71162fbce assets/arcana/blockstates/greatwood_woo
 172e4e58bb5d55c76bcb9b2d3c48937772e61706 assets/arcana/blockstates/stripped_greatwood_log.json
 877ba4368512e9214fe3207932d452f40b357ea3 assets/arcana/blockstates/stripped_greatwood_wood.json
 767b3cb5b3e30ccbebb8ffb27d53db87871382c8 assets/arcana/blockstates/table.json
-6a8331048669f7f0196db806557e52e80fc98aab assets/arcana/lang/en_ud.json
-1609a9b089e2782b6a7270628a17361812cffb2f assets/arcana/lang/en_us.json
+f286f32465243eb2d8a7f784206cfb12e8126db1 assets/arcana/lang/en_ud.json
+1ee41784ecda25ff6560c3c1ecf269f231b9af07 assets/arcana/lang/en_us.json
 af879fe2f1c14934ab0fecf03d903f8eb9ea06f8 assets/arcana/models/block/aura_node.json
 dc2ccf5a454c882f59de0e4a8be9f098db6e9f28 assets/arcana/models/block/greatwood_door_bottom_left.json
 10638ecc6a0b41e12ad3b213e6bc570eb184b4e4 assets/arcana/models/block/greatwood_door_bottom_left_open.json
@@ -63,6 +63,7 @@ e6b048eb65110dbde32e954ae7ecbc7d45c2857c assets/arcana/models/item/dair_wand_cor
 1cea0abd5eea4a3f0b5d9606130d14efd15227ec assets/arcana/models/item/eldritch_wand_core.json
 8f131900b232d9016d852123e48d69d7333c836e assets/arcana/models/item/end_rod_staff_core.json
 8f131900b232d9016d852123e48d69d7333c836e assets/arcana/models/item/end_rod_wand_core.json
+66bcfe8b2bf5cdc859ba02f99e21869e02f07b10 assets/arcana/models/item/essence.json
 b1d5090a3a1e9d4bdea061f64dffae7ec4bd3826 assets/arcana/models/item/eucalyptus_staff_core.json
 b1d5090a3a1e9d4bdea061f64dffae7ec4bd3826 assets/arcana/models/item/eucalyptus_wand_core.json
 9ced928efa718729a7c5b672f5a24c60cb00f8a7 assets/arcana/models/item/goggles_of_revealing.json

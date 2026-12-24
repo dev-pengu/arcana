@@ -1,6 +1,5 @@
 package io.pengudev.arcana.client.research;
 
-import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.client.gui.AspectListTooltip;
 import io.pengudev.arcana.common.item.ScannerItem;
@@ -25,6 +24,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -108,7 +108,7 @@ public final class InventoryScanner {
                     ScannerText.LACKING_KNOWLEDGE.get().withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
             return;
         }
-        AspectList aspects = scannedAspects(hoveredTargets);
+        AspectList aspects = scannedAspects(hovered.getItem());
         if (aspects == null) {
             return;
         }
@@ -121,17 +121,16 @@ public final class InventoryScanner {
                 aspects.isEmpty() ? Optional.empty() : Optional.of(new AspectListTooltip(aspects)), mouseX, mouseY);
     }
 
+    /** The points the stack's targets give, once the player has scanned them all; {@code null} until then. */
     public static @Nullable AspectList scannedAspects(ItemStack stack) {
-        return scannedAspects(ScanTargets.of(stack));
-    }
-
-    private static @Nullable AspectList scannedAspects(List<ScanTarget> targets) {
+        List<ScanTarget> targets = ScanTargets.of(stack);
         if (targets.isEmpty() || !ClientScans.scannedAll(targets)) {
             return null;
         }
+        Map<ScanTarget, AspectList> known = ScanTargets.knownPoints(stack);
         AspectList aspects = AspectList.EMPTY;
         for (ScanTarget target : targets) {
-            aspects = aspects.add(ArcanaAPI.get().scanning().getPoints(target));
+            aspects = aspects.add(ScanTargets.points(target, known));
         }
         return aspects;
     }

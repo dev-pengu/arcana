@@ -9,6 +9,7 @@ import io.pengudev.arcana.common.node.ArcanaNodeTypes;
 import io.pengudev.arcana.common.node.behaviour.HungryNode;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.common.registry.ArcanaItems;
 import io.pengudev.arcana.config.ConfigModules;
 import io.pengudev.arcana.config.module.VisConfig;
 import io.pengudev.arcana.node.NodeModifier;
@@ -127,6 +128,19 @@ public class HungryNodeGameTests {
             // A whole stack is worth 1 point, of earth, which the node didn't have.
             checkEquals(helper, 1, node.getMaxVis(ArcanaAspects.EARTH), "earth max");
             checkEquals(helper, 5, node.getMaxVis(ArcanaAspects.FIRE), "fire max");
+            clear(helper);
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40, batch = "hungry_node_eatingAnEssenceFeedsItsPrimal")
+    public static void eatingAnEssenceFeedsItsPrimal(GameTestHelper helper) {
+        AuraNodeBlockEntity node = place(helper, ArcanaNodeTypes.HUNGRY, new AspectStack(ArcanaAspects.FIRE, 5));
+        ItemEntity essence = dropAtNode(helper, ArcanaItems.ESSENCE.get().of(ArcanaAspects.WATER));
+        helper.succeedWhen(() -> {
+            check(helper, essence.isRemoved(), "the essence is eaten");
+            // Its primal, water, feeds the node; its aura, a compound, doesn't.
+            checkEquals(helper, 1, node.getMaxVis(ArcanaAspects.WATER), "water max");
+            checkEquals(helper, 0, node.getMaxVis(ArcanaAspects.AURA), "aura max");
             clear(helper);
         });
     }

@@ -13,6 +13,7 @@ import io.pengudev.arcana.client.model.CastingDeviceModel;
 import io.pengudev.arcana.client.render.ArcanumItemRenderer;
 import io.pengudev.arcana.client.render.NodeTextures;
 import io.pengudev.arcana.common.item.ArcanumItem;
+import io.pengudev.arcana.common.item.EssenceItem;
 import io.pengudev.arcana.common.item.ScannerItem;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaItems;
@@ -24,6 +25,7 @@ import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
+import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -61,6 +63,11 @@ public class ClientProxy {
         e.registerAbove(VanillaGuiOverlay.CROSSHAIR.id(), ScannerOverlay.ID, ScannerOverlay::render);
         e.registerAbove(VanillaGuiOverlay.CROSSHAIR.id(), GogglesOverlay.ID, GogglesOverlay::render);
         e.registerAbove(VanillaGuiOverlay.HOTBAR.id(), WandHudOverlay.ID, WandHudOverlay::render);
+    }
+
+    @SubscribeEvent
+    public void registerItemColors(RegisterColorHandlersEvent.Item e) {
+        e.register((stack, layer) -> layer == 0 ? EssenceItem.color(stack) : -1, ArcanaItems.ESSENCE.get());
     }
 
     @SubscribeEvent
