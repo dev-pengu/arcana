@@ -12,6 +12,7 @@ import io.pengudev.arcana.common.node.NodeDrawing;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaBlockEntities;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.common.registry.ArcanaSounds;
 import io.pengudev.arcana.common.registry.ArcanaWandItems;
 import io.pengudev.arcana.common.research.trigger.ScanTrigger;
 import io.pengudev.arcana.common.wand.ArcanaParts;
@@ -34,6 +35,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -45,6 +47,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import com.mojang.authlib.GameProfile;
 
@@ -410,6 +413,26 @@ public class AuraNodeGameTests {
             check(helper, drawn > 0, "the wand should have drawn fire");
             checkEquals(helper, 40F - drawn, node.getVis(ArcanaAspects.FIRE), "fire left in the node");
         });
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void eachTypeHumsItsOwnSound(GameTestHelper helper) {
+        for (NodeType type : ArcanaNodeTypes.ALL) {
+            check(helper, ForgeRegistries.SOUND_EVENTS.containsKey(type.ambientSound()),
+                    type + "'s hum " + type.ambientSound() + " is a registered sound");
+        }
+        check(helper, ArcanaNodeTypes.NORMAL.ambientSound().equals(ArcanaSounds.NODE_AMBIENT.getId()),
+                "normal nodes hum the plain hum");
+        check(helper, ArcanaNodeTypes.SINISTER.ambientSound().equals(ArcanaSounds.NODE_AMBIENT_NEGATIVE.getId()) &&
+                ArcanaNodeTypes.TAINTED.ambientSound().equals(ArcanaSounds.NODE_AMBIENT_NEGATIVE.getId()),
+                "sinister and tainted nodes hum the dark hum");
+        check(helper, ArcanaNodeTypes.HUNGRY.ambientSound().equals(ArcanaSounds.NODE_AMBIENT_HUNGRY.getId()),
+                "hungry nodes churn");
+        NodeType addon = new NodeType(new ResourceLocation("arcana_test", "plain"),
+                new ResourceLocation("arcana_test", "textures/node/plain.png"));
+        check(helper, addon.ambientSound().equals(NodeType.DEFAULT_AMBIENT_SOUND),
+                "a type that names no hum hums the plain one");
         helper.succeed();
     }
 }

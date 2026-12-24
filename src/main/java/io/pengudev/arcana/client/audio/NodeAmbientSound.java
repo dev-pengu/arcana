@@ -1,18 +1,17 @@
 package io.pengudev.arcana.client.audio;
 
 import io.pengudev.arcana.common.blockentity.AuraNodeBlockEntity;
-import io.pengudev.arcana.common.node.ArcanaNodeTypes;
-import io.pengudev.arcana.common.registry.ArcanaSounds;
-import io.pengudev.arcana.node.NodeType;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -81,13 +80,11 @@ public class NodeAmbientSound extends AbstractTickableSoundInstance {
         minecraft.getSoundManager().play(sound);
     }
 
+    /** The type's hum. Only its id matters for playing it, so an unregistered one is made from the id. */
     private static SoundEvent event(AuraNodeBlockEntity node) {
-        NodeType type = node.getNodeType();
-        if (type.equals(ArcanaNodeTypes.HUNGRY)) {
-            return ArcanaSounds.NODE_AMBIENT_HUNGRY.get();
-        }
-        return type.equals(ArcanaNodeTypes.SINISTER) || type.equals(ArcanaNodeTypes.TAINTED) ?
-                ArcanaSounds.NODE_AMBIENT_NEGATIVE.get() : ArcanaSounds.NODE_AMBIENT.get();
+        ResourceLocation id = node.getNodeType().ambientSound();
+        SoundEvent registered = ForgeRegistries.SOUND_EVENTS.getValue(id);
+        return registered != null ? registered : SoundEvent.createVariableRangeEvent(id);
     }
 
     @Override

@@ -26,13 +26,18 @@ import java.util.Map;
 @Mod.EventBusSubscriber(modid = Constants.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class ArcanaNodeTypes {
 
-    public static final NodeType NORMAL = type("normal", "normal_node", 0xFFFFFF);
-    public static final NodeType SINISTER = type("sinister", "eldritch_node", 0x4A1F5C);
-    public static final NodeType TAINTED = type("tainted", "tainted_node", 0x9A3FB8);
-    public static final NodeType PURE = type("pure", "pure_node", 0xE8FFF6);
-    public static final NodeType HUNGRY = type("hungry", "hungry_node", 0x6E1414, HungryNode.INSTANCE);
+    private static final ResourceLocation HUM = NodeType.DEFAULT_AMBIENT_SOUND;
+    private static final ResourceLocation DARK_HUM = Constants.resource("arcananodesnegative");
+    private static final ResourceLocation HUNGRY_HUM = Constants.resource("arcana_hunger_node");
+
+    public static final NodeType NORMAL = type("normal", "normal_node", 0xFFFFFF, HUM, NodeBehaviour.NONE);
+    public static final NodeType SINISTER = type("sinister", "eldritch_node", 0x4A1F5C, DARK_HUM,
+            NodeBehaviour.NONE);
+    public static final NodeType TAINTED = type("tainted", "tainted_node", 0x9A3FB8, DARK_HUM, NodeBehaviour.NONE);
+    public static final NodeType PURE = type("pure", "pure_node", 0xE8FFF6, HUM, NodeBehaviour.NONE);
+    public static final NodeType HUNGRY = type("hungry", "hungry_node", 0x6E1414, HUNGRY_HUM, HungryNode.INSTANCE);
     // TODO Placeholder texture: unstable nodes have no texture yet, so they use the normal one.
-    public static final NodeType UNSTABLE = type("unstable", "normal_node", 0xFFD34A, UnstableNode.INSTANCE);
+    public static final NodeType UNSTABLE = type("unstable", "normal_node", 0xFFD34A, HUM, UnstableNode.INSTANCE);
 
     public static final List<NodeType> ALL = List.of(NORMAL, SINISTER, TAINTED, PURE, HUNGRY, UNSTABLE);
 
@@ -65,12 +70,9 @@ public final class ArcanaNodeTypes {
         return Collections.unmodifiableCollection(TYPES.values());
     }
 
-    private static NodeType type(String name, String texture, int color) {
-        return type(name, texture, color, NodeBehaviour.NONE);
-    }
-
-    private static NodeType type(String name, String texture, int color, NodeBehaviour behaviour) {
+    private static NodeType type(String name, String texture, int color, ResourceLocation ambientSound,
+                                 NodeBehaviour behaviour) {
         return new NodeType(Constants.resource(name), Constants.resource("textures/node/" + texture + ".png"),
-                color, behaviour);
+                color, ambientSound, behaviour);
     }
 }

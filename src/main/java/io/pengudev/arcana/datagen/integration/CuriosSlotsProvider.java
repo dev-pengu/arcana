@@ -2,7 +2,6 @@ package io.pengudev.arcana.datagen.integration;
 
 import io.pengudev.arcana.Constants;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
@@ -13,6 +12,8 @@ import com.google.gson.JsonObject;
 
 import java.nio.file.Path;
 import java.util.concurrent.CompletableFuture;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 /**
  * Arcana's Curios slots: defines the monocle slot for the Research Monocle, and gives players it and the head slot
