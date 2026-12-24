@@ -34,7 +34,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
  * file("vanilla")
  *         .base(ArcanaAspects.FIRE, 10)
  *         .biome(Tags.Biomes.IS_DESERT, ArcanaAspects.FIRE, 30)
- *         .type(ArcanaNodeTypes.SINISTER, ArcanaAspects.CHAOS, 40);
+ *         .type(ArcanaNodeTypes.ELDRITCH, ArcanaAspects.CHAOS, 40);
  * }</pre>
  */
 @MethodsReturnNonnullByDefault

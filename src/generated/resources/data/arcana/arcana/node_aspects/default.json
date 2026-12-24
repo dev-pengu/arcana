@@ -117,6 +117,13 @@
     }
   },
   "types": {
+    "arcana:eldritch": {
+      "arcana:chaos": 40,
+      "arcana:darkness": 15,
+      "arcana:death": 10,
+      "arcana:order": -5,
+      "arcana:vacuum": 5
+    },
     "arcana:hungry": {
       "arcana:hunger": 20,
       "arcana:vacuum": 15
@@ -126,13 +133,6 @@
       "arcana:heal": 5,
       "arcana:life": 10,
       "arcana:order": 30
-    },
-    "arcana:sinister": {
-      "arcana:chaos": 40,
-      "arcana:darkness": 15,
-      "arcana:death": 10,
-      "arcana:order": -5,
-      "arcana:vacuum": 5
     },
     "arcana:tainted": {
       "arcana:chaos": 15,

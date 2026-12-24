@@ -6,6 +6,7 @@ import io.pengudev.arcana.common.node.behaviour.UnstableNode;
 import io.pengudev.arcana.event.RegisterNodeTypesEvent;
 import io.pengudev.arcana.node.NodeBehaviour;
 import io.pengudev.arcana.node.NodeType;
+import io.pengudev.arcana.node.NodeType.Generation;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -30,16 +31,21 @@ public final class ArcanaNodeTypes {
     private static final ResourceLocation DARK_HUM = Constants.resource("arcananodesnegative");
     private static final ResourceLocation HUNGRY_HUM = Constants.resource("arcana_hunger_node");
 
-    public static final NodeType NORMAL = type("normal", "normal_node", 0xFFFFFF, HUM, NodeBehaviour.NONE);
-    public static final NodeType SINISTER = type("sinister", "eldritch_node", 0x4A1F5C, DARK_HUM,
-            NodeBehaviour.NONE);
-    public static final NodeType TAINTED = type("tainted", "tainted_node", 0x9A3FB8, DARK_HUM, NodeBehaviour.NONE);
-    public static final NodeType PURE = type("pure", "pure_node", 0xE8FFF6, HUM, NodeBehaviour.NONE);
-    public static final NodeType HUNGRY = type("hungry", "hungry_node", 0x6E1414, HUNGRY_HUM, HungryNode.INSTANCE);
+    public static final NodeType NORMAL = type("normal", "normal_node", 0xFFFFFF, HUM, NodeBehaviour.NONE,
+            Generation.ordinary(1));
+    public static final NodeType ELDRITCH = type("eldritch", "eldritch_node", 0x4A1F5C, DARK_HUM,
+            NodeBehaviour.NONE, Generation.special(30));
+    public static final NodeType TAINTED = type("tainted", "tainted_node", 0x9A3FB8, DARK_HUM, NodeBehaviour.NONE,
+            Generation.special(0));
+    public static final NodeType PURE = type("pure", "pure_node", 0xE8FFF6, HUM, NodeBehaviour.NONE,
+            Generation.special(30).protect());
+    public static final NodeType HUNGRY = type("hungry", "hungry_node", 0x6E1414, HUNGRY_HUM, HungryNode.INSTANCE,
+            Generation.special(10));
     // TODO Placeholder texture: unstable nodes have no texture yet, so they use the normal one.
-    public static final NodeType UNSTABLE = type("unstable", "normal_node", 0xFFD34A, HUM, UnstableNode.INSTANCE);
+    public static final NodeType UNSTABLE = type("unstable", "normal_node", 0xFFD34A, HUM, UnstableNode.INSTANCE,
+            Generation.special(30));
 
-    public static final List<NodeType> ALL = List.of(NORMAL, SINISTER, TAINTED, PURE, HUNGRY, UNSTABLE);
+    public static final List<NodeType> ALL = List.of(NORMAL, ELDRITCH, TAINTED, PURE, HUNGRY, UNSTABLE);
 
     private static final Map<ResourceLocation, NodeType> TYPES = new LinkedHashMap<>();
     private static boolean frozen;
@@ -71,8 +77,8 @@ public final class ArcanaNodeTypes {
     }
 
     private static NodeType type(String name, String texture, int color, ResourceLocation ambientSound,
-                                 NodeBehaviour behaviour) {
+                                 NodeBehaviour behaviour, Generation generation) {
         return new NodeType(Constants.resource(name), Constants.resource("textures/node/" + texture + ".png"),
-                color, ambientSound, behaviour);
+                color, ambientSound, behaviour, generation);
     }
 }

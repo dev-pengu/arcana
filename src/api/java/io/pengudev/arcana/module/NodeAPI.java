@@ -31,7 +31,7 @@ import java.util.Map;
  * {
  *   "base": {"arcana:fire": 10, "arcana:water": 10},
  *   "biomes": {"#forge:is_desert": {"arcana:fire": 30}},
- *   "types": {"arcana:sinister": {"arcana:chaos": 40}}
+ *   "types": {"arcana:eldritch": {"arcana:chaos": 40}}
  * }
  * }</pre>
  *

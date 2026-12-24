@@ -110,7 +110,7 @@ public class AuraNodeGameTests {
     public static void arcanasNodeTypesAreRegistered(GameTestHelper helper) {
         NodeAPI nodes = ArcanaAPI.get().node();
         checkEquals(helper, ArcanaNodeTypes.ALL.size(), nodes.nodeTypes().size(), "types");
-        checkEquals(helper, ArcanaNodeTypes.SINISTER, nodes.getNodeType(Constants.resource("sinister")), "sinister");
+        checkEquals(helper, ArcanaNodeTypes.ELDRITCH, nodes.getNodeType(Constants.resource("eldritch")), "eldritch");
         helper.succeed();
     }
 
@@ -225,14 +225,14 @@ public class AuraNodeGameTests {
     public static void nodeSavesAndLoads(GameTestHelper helper) {
         withConfig(config -> config.drainDamageChance = 0, () -> {
             AuraNode node = ArcanaAPI.get().node().placeNode(helper.getLevel(), helper.absolutePos(NODE),
-                    ArcanaNodeTypes.SINISTER, NodeModifier.PALE, AspectList.of(
+                    ArcanaNodeTypes.ELDRITCH, NodeModifier.PALE, AspectList.of(
                             new AspectStack(ArcanaAspects.CHAOS, 25), new AspectStack(ArcanaAspects.DARKNESS, 8)));
             node.drain(ArcanaAspects.CHAOS, 2.5F, false);
             AuraNodeBlockEntity saved = (AuraNodeBlockEntity) node;
             AuraNodeBlockEntity loaded = ArcanaBlockEntities.AURA_NODE.get().create(saved.getBlockPos(),
                     saved.getBlockState());
             loaded.load(saved.saveWithoutMetadata());
-            checkEquals(helper, ArcanaNodeTypes.SINISTER, loaded.getNodeType(), "type");
+            checkEquals(helper, ArcanaNodeTypes.ELDRITCH, loaded.getNodeType(), "type");
             checkEquals(helper, NodeModifier.PALE, loaded.getModifier(), "modifier");
             checkEquals(helper, node.getAspects(), loaded.getAspects(), "aspects");
             checkEquals(helper, 22.5F, loaded.getVis(ArcanaAspects.CHAOS), "chaos");
@@ -252,13 +252,13 @@ public class AuraNodeGameTests {
                 .getHolderOrThrow(Biomes.PLAINS);
         Map<Aspect, Integer> desertNormal = nodes.aspectWeights(desert, ArcanaNodeTypes.NORMAL);
         Map<Aspect, Integer> plainsNormal = nodes.aspectWeights(plains, ArcanaNodeTypes.NORMAL);
-        Map<Aspect, Integer> plainsSinister = nodes.aspectWeights(plains, ArcanaNodeTypes.SINISTER);
+        Map<Aspect, Integer> plainsEldritch = nodes.aspectWeights(plains, ArcanaNodeTypes.ELDRITCH);
         check(helper, desertNormal.get(ArcanaAspects.FIRE) > plainsNormal.get(ArcanaAspects.FIRE),
                 "deserts should favour fire: " + desertNormal + " vs " + plainsNormal);
-        check(helper, plainsSinister.get(ArcanaAspects.CHAOS) > plainsNormal.get(ArcanaAspects.CHAOS),
-                "sinister nodes should favour chaos: " + plainsSinister);
-        check(helper, plainsSinister.get(ArcanaAspects.ORDER) < plainsNormal.get(ArcanaAspects.ORDER),
-                "sinister nodes should disfavour order: " + plainsSinister);
+        check(helper, plainsEldritch.get(ArcanaAspects.CHAOS) > plainsNormal.get(ArcanaAspects.CHAOS),
+                "eldritch nodes should favour chaos: " + plainsEldritch);
+        check(helper, plainsEldritch.get(ArcanaAspects.ORDER) < plainsNormal.get(ArcanaAspects.ORDER),
+                "eldritch nodes should disfavour order: " + plainsEldritch);
         check(helper, !plainsNormal.containsKey(ArcanaAspects.DARKNESS), "normal plains nodes have no darkness");
         helper.succeed();
     }
@@ -453,9 +453,9 @@ public class AuraNodeGameTests {
         }
         check(helper, ArcanaNodeTypes.NORMAL.ambientSound().equals(ArcanaSounds.NODE_AMBIENT.getId()),
                 "normal nodes hum the plain hum");
-        check(helper, ArcanaNodeTypes.SINISTER.ambientSound().equals(ArcanaSounds.NODE_AMBIENT_NEGATIVE.getId()) &&
+        check(helper, ArcanaNodeTypes.ELDRITCH.ambientSound().equals(ArcanaSounds.NODE_AMBIENT_NEGATIVE.getId()) &&
                 ArcanaNodeTypes.TAINTED.ambientSound().equals(ArcanaSounds.NODE_AMBIENT_NEGATIVE.getId()),
-                "sinister and tainted nodes hum the dark hum");
+                "eldritch and tainted nodes hum the dark hum");
         check(helper, ArcanaNodeTypes.HUNGRY.ambientSound().equals(ArcanaSounds.NODE_AMBIENT_HUNGRY.getId()),
                 "hungry nodes churn");
         NodeType addon = new NodeType(new ResourceLocation("arcana_test", "plain"),

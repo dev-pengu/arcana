@@ -4,6 +4,7 @@ import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.common.item.GogglesItem;
 import io.pengudev.arcana.common.item.MonocleItem;
 import io.pengudev.arcana.common.node.NodeSight;
+import io.pengudev.arcana.common.recipe.CustomTags;
 import io.pengudev.arcana.common.registry.ArcanaItems;
 import io.pengudev.arcana.node.NodeRevealer;
 
@@ -61,7 +62,7 @@ public class GogglesGameTests {
         GogglesItem goggles = ArcanaItems.GOGGLES_OF_REVEALING.get();
         check(helper, goggles instanceof NodeRevealer, "goggles are a node revealer");
         check(helper, goggles.getEquipmentSlot() == EquipmentSlot.HEAD, "worn on the head");
-        check(helper, new ItemStack(goggles).is(GogglesItem.CURIOS_HEAD), "wearable in a Curios head slot");
+        check(helper, new ItemStack(goggles).is(CustomTags.CURIOS_HEAD), "wearable in a Curios head slot");
         helper.succeed();
     }
 
@@ -82,8 +83,8 @@ public class GogglesGameTests {
         check(helper, monocle instanceof NodeRevealer, "the monocle is a node revealer");
         check(helper, monocle.getEquipmentSlot() == EquipmentSlot.HEAD, "worn in the helmet slot");
         ItemStack stack = new ItemStack(monocle);
-        check(helper, stack.is(MonocleItem.CURIOS_MONOCLE), "wearable in the Curios monocle slot");
-        check(helper, !stack.is(GogglesItem.CURIOS_HEAD), "not in the Curios head slot");
+        check(helper, stack.is(CustomTags.CURIOS_MONOCLE), "wearable in the Curios monocle slot");
+        check(helper, !stack.is(CustomTags.CURIOS_HEAD), "not in the Curios head slot");
         helper.succeed();
     }
 }

@@ -18,11 +18,18 @@
         }
       ]
     },
+    "biome_overrides": [
+      {
+        "type": "arcana:tainted",
+        "biomes": "#arcana:tainted_lands",
+        "chance": 0.5
+      }
+    ],
     "height": {
       "type": "minecraft:uniform",
       "value": {
-        "max_inclusive": 6,
-        "min_inclusive": 2
+        "max_inclusive": 4,
+        "min_inclusive": 0
       }
     },
     "max_vis": {
@@ -38,12 +45,6 @@
       "normal": 75,
       "pale": 12
     },
-    "types": {
-      "arcana:hungry": 3,
-      "arcana:normal": 87,
-      "arcana:sinister": 5,
-      "arcana:tainted": 2,
-      "arcana:unstable": 1
-    }
+    "special_rarity": 60
   }
 }
