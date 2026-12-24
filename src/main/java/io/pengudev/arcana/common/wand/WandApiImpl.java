@@ -11,6 +11,7 @@ import io.pengudev.arcana.wand.Focus;
 import io.pengudev.arcana.wand.MagicDevice;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import lombok.AccessLevel;
@@ -77,13 +78,23 @@ public final class WandApiImpl implements WandAPI {
     }
 
     @Override
-    public List<DeviceEffect> getEffects(ItemStack device) {
-        return List.copyOf(DeviceEffects.of(device));
+    public List<DeviceEffect> getEffects(ItemStack device, @Nullable Player holder) {
+        return List.copyOf(DeviceEffects.of(device, holder));
     }
 
     @Override
-    public <T> T getProperty(ItemStack device, DeviceProperty<T> property) {
-        return DeviceEffects.get(device, property);
+    public @Nullable DeviceEffect getEffect(ResourceLocation id) {
+        return ArcanaWandParts.effect(id);
+    }
+
+    @Override
+    public Collection<DeviceEffect> effects() {
+        return ArcanaWandParts.effects();
+    }
+
+    @Override
+    public <T> T getProperty(ItemStack device, @Nullable Player holder, DeviceProperty<T> property) {
+        return DeviceEffects.get(device, holder, property);
     }
 
     @Override

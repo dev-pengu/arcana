@@ -4,6 +4,7 @@ import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.common.research.KnowledgeImpl;
+import io.pengudev.arcana.common.research.KnowledgeUnlocks;
 import io.pengudev.arcana.common.research.ResearchDataLoader;
 import io.pengudev.arcana.common.research.ResearchEntryImpl;
 import io.pengudev.arcana.common.research.ResearchJson;
@@ -18,8 +19,10 @@ import io.pengudev.arcana.corruption.CorruptionType;
 import io.pengudev.arcana.multiblock.Multiblock;
 import io.pengudev.arcana.research.Knowledge;
 import io.pengudev.arcana.research.KnowledgeTrigger;
+import io.pengudev.arcana.research.KnowledgeUnlock;
 import io.pengudev.arcana.research.arcanum.ArcanumText;
 import io.pengudev.arcana.research.arcanum.EntryPage;
+import io.pengudev.arcana.wand.DeviceEffect;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -196,6 +199,7 @@ public abstract class ResearchProvider implements DataProvider {
         private boolean milestone;
         private @Nullable KnowledgeTrigger trigger;
         private final Map<CorruptionType, Integer> corruption = new EnumMap<>(CorruptionType.class);
+        private final List<KnowledgeUnlock> unlocks = new ArrayList<>();
 
         private KnowledgeBuilder(ResourceLocation id) {
             this.id = id;
@@ -243,6 +247,20 @@ public abstract class ResearchProvider implements DataProvider {
             return this;
         }
 
+        /** Adds something it unlocks for the players who have it. */
+        public KnowledgeBuilder unlocks(ResourceLocation type, ResourceLocation id) {
+            unlocks.add(new KnowledgeUnlock(type, id));
+            return this;
+        }
+
+        /** Adds device effects a player gets on every casting device once they have unlocked it. */
+        public KnowledgeBuilder deviceEffects(DeviceEffect... effects) {
+            for (DeviceEffect effect : effects) {
+                unlocks(KnowledgeUnlock.DEVICE_EFFECT, effect.id());
+            }
+            return this;
+        }
+
         /** Adds the file and returns its id. */
         public ResourceLocation build() {
             JsonObject json = new JsonObject();
@@ -264,6 +282,9 @@ public abstract class ResearchProvider implements DataProvider {
                 JsonObject kinds = new JsonObject();
                 corruption.forEach((type, amount) -> kinds.addProperty(type.serializedName(), amount));
                 json.add("corruption", kinds);
+            }
+            if (!unlocks.isEmpty()) {
+                json.add("unlocks", KnowledgeUnlocks.write(unlocks));
             }
             return add(knowledge, "knowledge", id, json, KnowledgeImpl.Unlinked::read);
         }

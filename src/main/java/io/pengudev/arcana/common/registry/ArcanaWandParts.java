@@ -3,6 +3,7 @@ package io.pengudev.arcana.common.registry;
 import io.pengudev.arcana.event.RegisterWandPartsEvent;
 import io.pengudev.arcana.wand.Cap;
 import io.pengudev.arcana.wand.Core;
+import io.pengudev.arcana.wand.DeviceEffect;
 import io.pengudev.arcana.wand.Focus;
 
 import net.minecraft.resources.ResourceLocation;
@@ -28,6 +29,7 @@ public final class ArcanaWandParts {
     private static final Map<ResourceLocation, Cap> CAPS = new LinkedHashMap<>();
     private static final Map<ResourceLocation, Core> CORES = new LinkedHashMap<>();
     private static final Map<ResourceLocation, Focus> FOCI = new LinkedHashMap<>();
+    private static final Map<ResourceLocation, DeviceEffect> EFFECTS = new LinkedHashMap<>();
     private static boolean frozen;
 
     /** Lets every mod register its parts, then allows no more. Called once, during common setup. */
@@ -35,7 +37,8 @@ public final class ArcanaWandParts {
         ModLoader.get().postEventWrapContainerInModOrder(new RegisterWandPartsEvent(
                 cap -> add(CAPS, cap, Cap::id, "Cap"),
                 core -> add(CORES, core, Core::id, "Core"),
-                focus -> add(FOCI, focus, Focus::id, "Focus")));
+                focus -> add(FOCI, focus, Focus::id, "Focus"),
+                effect -> add(EFFECTS, effect, DeviceEffect::id, "Device effect")));
         frozen = true;
     }
 
@@ -70,5 +73,18 @@ public final class ArcanaWandParts {
 
     public static Collection<Focus> foci() {
         return Collections.unmodifiableCollection(FOCI.values());
+    }
+
+    public static @Nullable DeviceEffect effect(ResourceLocation id) {
+        return EFFECTS.get(id);
+    }
+
+    public static Collection<DeviceEffect> effects() {
+        return Collections.unmodifiableCollection(EFFECTS.values());
+    }
+
+    /** Returns whether registration has finished, so lookups are complete. */
+    public static boolean isFrozen() {
+        return frozen;
     }
 }

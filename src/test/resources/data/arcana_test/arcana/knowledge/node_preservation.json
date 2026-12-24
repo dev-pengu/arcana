@@ -1,0 +1,6 @@
+{
+  "unlock": "research",
+  "unlocks": [
+    {"type": "arcana:device_effect", "id": "arcana:node_preservation"}
+  ]
+}

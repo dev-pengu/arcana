@@ -82,7 +82,7 @@ public class CastingDeviceItem extends Item implements MagicDevice, CreativeTabV
         AuraNode node = NodeSight.lookedAt(player, NODE_DRAW_RANGE);
         VisHandler vis = stack.getCapability(VisHandler.CAPABILITY).resolve().orElse(null);
         if (node == null || vis == null ||
-                !NodeDrawing.canDraw(node, vis, DeviceEffects.get(stack, DeviceProperties.NODE_RESERVE))) {
+                !NodeDrawing.canDraw(node, vis, DeviceEffects.get(stack, player, DeviceProperties.NODE_RESERVE))) {
             return InteractionResultHolder.pass(stack);
         }
         player.startUsingItem(hand);
@@ -96,7 +96,7 @@ public class CastingDeviceItem extends Item implements MagicDevice, CreativeTabV
         }
         AuraNodeBlockEntity node = NodeSight.lookedAt(player, NODE_DRAW_RANGE);
         VisHandler vis = stack.getCapability(VisHandler.CAPABILITY).resolve().orElse(null);
-        float reserve = DeviceEffects.get(stack, DeviceProperties.NODE_RESERVE);
+        float reserve = DeviceEffects.get(stack, player, DeviceProperties.NODE_RESERVE);
         if (node == null || vis == null || !NodeDrawing.canDraw(node, vis, reserve)) {
             player.releaseUsingItem();
             return;
@@ -107,8 +107,9 @@ public class CastingDeviceItem extends Item implements MagicDevice, CreativeTabV
         }
         if ((USE_DURATION - remainingUseDuration) % NODE_TICK_DRAW_INTERVAL == 0) {
             float amount = (float) (ConfigModules.get(VisConfig.class).drawPerSecond * NODE_TICK_DRAW_INTERVAL / 20) *
-                    DeviceEffects.get(stack, DeviceProperties.DRAW_SPEED);
-            NodeDrawing.draw(node, vis, amount, reserve, DeviceEffects.get(stack, DeviceProperties.NODE_DAMAGE));
+                    DeviceEffects.get(stack, player, DeviceProperties.DRAW_SPEED);
+            NodeDrawing.draw(node, vis, amount, reserve,
+                    DeviceEffects.get(stack, player, DeviceProperties.NODE_DAMAGE));
         }
     }
 
@@ -116,7 +117,7 @@ public class CastingDeviceItem extends Item implements MagicDevice, CreativeTabV
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
         if (player == null || !player.isSecondaryUseActive() ||
-                !DeviceEffects.get(context.getItemInHand(), DeviceProperties.WRENCH)) {
+                !DeviceEffects.get(context.getItemInHand(), player, DeviceProperties.WRENCH)) {
             return InteractionResult.PASS;
         }
         if (!Wrench.rotate(context.getLevel(), context.getClickedPos(), context.getClickedFace(), player)) {
@@ -130,7 +131,7 @@ public class CastingDeviceItem extends Item implements MagicDevice, CreativeTabV
         if (level.isClientSide || !(entity instanceof Player player)) {
             return;
         }
-        List<DeviceEffect> effects = DeviceEffects.of(stack);
+        List<DeviceEffect> effects = DeviceEffects.of(stack, player);
         if (effects.isEmpty()) {
             return;
         }

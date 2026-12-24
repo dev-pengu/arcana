@@ -113,9 +113,12 @@ public class DeviceEffectGameTests {
     public static void deviceHasItsCoreAndCapEffects(GameTestHelper helper) {
         ItemStack device = wand(ArcanaParts.MECHANICAL, ArcanaParts.MECHANICAL_CAP);
         List<DeviceEffect> effects = ArcanaAPI.get().wand().getEffects(device);
-        checkEquals(helper, ArcanaParts.MECHANICAL.effects().size() + ArcanaParts.MECHANICAL_CAP.effects().size(),
+        // Both parts give the wrench, which applies once.
+        checkEquals(helper, ArcanaParts.MECHANICAL.effects().size() + ArcanaParts.MECHANICAL_CAP.effects().size() - 1,
                 effects.size(), "effects");
         checkEquals(helper, ArcanaDeviceEffects.FASTER_CASTING, effects.get(0), "core's effects first");
+        checkEquals(helper, 1L, effects.stream().filter(effect -> effect == ArcanaDeviceEffects.WRENCH).count(),
+                "wrenches");
         check(helper, wand().getProperty(device, DeviceProperties.WRENCH), "a mechanical device is a wrench");
         check(helper, !wand().getProperty(wand(ArcanaParts.GREATWOOD, ArcanaParts.GOLD), DeviceProperties.WRENCH),
                 "a greatwood device isn't");

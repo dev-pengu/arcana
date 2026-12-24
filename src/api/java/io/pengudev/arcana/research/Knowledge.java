@@ -108,6 +108,19 @@ public interface Knowledge {
         return !corruption().isEmpty();
     }
 
+    /** Returns what this knowledge unlocks for the players who have it, in file order; empty if nothing. */
+    default List<KnowledgeUnlock> unlocks() {
+        return List.of();
+    }
+
+    /**
+     * Returns the ids of what this knowledge unlocks of one type, e.g. the device effects for
+     * {@link KnowledgeUnlock#DEVICE_EFFECT}.
+     */
+    default List<ResourceLocation> unlocks(ResourceLocation type) {
+        return unlocks().stream().filter(unlock -> unlock.type().equals(type)).map(KnowledgeUnlock::id).toList();
+    }
+
     /** Writes this knowledge in its datapack file format, without its id. */
     JsonObject serialize();
 
