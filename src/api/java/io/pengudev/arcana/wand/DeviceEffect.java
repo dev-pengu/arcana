@@ -6,10 +6,21 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.Set;
+
 /**
- * A bonus effect a {@linkplain Core core} or {@linkplain Cap cap} gives every casting device built from it,
- * e.g. slowly regenerating a primal's vis or drawing from nodes faster. Give a part its effects with
- * {@link Core#withEffects} or {@link Cap#withEffects}. A device has the effects of its core and its cap.
+ * A bonus effect a casting device has, e.g. slowly regenerating a primal's vis or drawing from nodes faster.
+ * Effects come from two places:
+ * <ul>
+ * <li>the device's {@linkplain Core core} and {@linkplain Cap cap}: give a part its effects with
+ * {@link Core#withEffects} or {@link Cap#withEffects};</li>
+ * <li>the knowledge its holder has unlocked: a knowledge file lists the effects it grants as
+ * {@linkplain io.pengudev.arcana.research.KnowledgeUnlock#DEVICE_EFFECT device effect unlocks}, by id, so those
+ * effects must be {@linkplain io.pengudev.arcana.event.RegisterWandPartsEvent#register(DeviceEffect)
+ * registered}.</li>
+ * </ul>
+ * Each effect applies once, however many places give it, and an effect is dropped while another the device
+ * has {@linkplain #replaces() replaces} it.
  *
  * <p>
  * An effect changes values of the device through {@link #modify}, by applying values to
@@ -50,6 +61,14 @@ public interface DeviceEffect {
      * @param device    the device's stack
      */
     default void modify(DeviceModifiers modifiers, ItemStack device) {}
+
+    /**
+     * Returns the ids of the effects this one replaces: while a device has this effect, those don't apply. An
+     * upgrade replaces what it upgrades, e.g. triple node draw speed replaces double.
+     */
+    default Set<ResourceLocation> replaces() {
+        return Set.of();
+    }
 
     /**
      * Called on the server every tick the device is in a player's inventory.

@@ -9,6 +9,7 @@ import io.pengudev.arcana.wand.Focus;
 import io.pengudev.arcana.wand.MagicDevice;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import org.jetbrains.annotations.Nullable;
@@ -51,6 +52,13 @@ public interface WandAPI {
     /** Returns every registered focus. */
     Collection<Focus> foci();
 
+    /** Returns the registered device effect with the id, or {@code null} if none is registered with it. */
+    @Nullable
+    DeviceEffect getEffect(ResourceLocation id);
+
+    /** Returns every registered device effect. */
+    Collection<DeviceEffect> effects();
+
     /** Returns the device's cap. */
     @Nullable
     Cap getCap(ItemStack device);
@@ -68,16 +76,39 @@ public interface WandAPI {
     DeviceStats getStats(ItemStack device);
 
     /**
-     * Returns the device's bonus effects: its core's, then its cap's. A stack that isn't a device, or whose
-     * parts aren't registered, has none.
+     * Returns the device's bonus effects from its parts: its core's, then its cap's. A stack that isn't a
+     * device, or whose parts aren't registered, has none.
      */
-    List<DeviceEffect> getEffects(ItemStack device);
+    default List<DeviceEffect> getEffects(ItemStack device) {
+        return getEffects(device, null);
+    }
 
     /**
-     * Returns the value of the property for the device: its default, combined with every value the device's
+     * Returns the device's bonus effects in the holder's hands: its parts', then those granted by the
+     * knowledge the holder has unlocked, as {@linkplain io.pengudev.arcana.research.KnowledgeUnlock#DEVICE_EFFECT
+     * device effect unlocks}.
+     * Each effect is listed once, and effects another one {@linkplain DeviceEffect#replaces() replaces} are
+     * left out.
+     *
+     * @param holder the player using the device, or {@code null} for the parts' effects alone
+     */
+    List<DeviceEffect> getEffects(ItemStack device, @Nullable Player holder);
+
+    /**
+     * Returns the value of the property for the device: its default, combined with every value its parts'
      * effects apply to it.
      */
-    <T> T getProperty(ItemStack device, DeviceProperty<T> property);
+    default <T> T getProperty(ItemStack device, DeviceProperty<T> property) {
+        return getProperty(device, null, property);
+    }
+
+    /**
+     * Returns the value of the property for the device in the holder's hands, from {@linkplain
+     * #getEffects(ItemStack, Player) all its effects}.
+     *
+     * @param holder the player using the device, or {@code null} for its parts' effects alone
+     */
+    <T> T getProperty(ItemStack device, @Nullable Player holder, DeviceProperty<T> property);
 
     /**
      * Makes a device from the core and cap.

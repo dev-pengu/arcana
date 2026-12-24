@@ -120,6 +120,7 @@ public final class ArcanaParts {
         CORES.forEach(event::register);
         CAPS.forEach(event::register);
         FOCI.forEach(event::register);
+        ArcanaDeviceEffects.english().keySet().forEach(event::register);
     }
 
     /** A core whose model texture and vis meter don't follow the default names. */

@@ -20,6 +20,7 @@ import lombok.NoArgsConstructor;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Consumer;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -58,6 +59,18 @@ public final class ArcanaDeviceEffects {
 
     public static final DeviceEffect NO_VIS_DRAIN = modifier("no_vis_drain", "Vis is never used up",
             m -> m.enable(DeviceProperties.NO_VIS_DRAIN));
+
+    // From research
+
+    public static final DeviceEffect DOUBLE_DRAW = modifier("double_draw", "Draws vis from nodes twice as fast",
+        Set.of(), m -> m.apply(DeviceProperties.DRAW_SPEED, 2F));
+
+    public static final DeviceEffect TRIPLE_DRAW = modifier("triple_draw", "Draws vis from nodes three times as fast",
+        Set.of(Constants.resource("double_draw")), m -> m.apply(DeviceProperties.DRAW_SPEED, 3F));
+
+    public static final DeviceEffect NODE_PRESERVATION = modifier("node_preservation",
+        "Stops drawing before harming nodes", Set.of(),
+        m -> m.apply(DeviceProperties.NODE_RESERVE, NODE_SAFEGUARD_RESERVE));
 
     // Placeholders
 
@@ -98,14 +111,20 @@ public final class ArcanaDeviceEffects {
     }
 
     private static DeviceEffect modifier(String name, String english, Consumer<DeviceModifiers> modify) {
-        return add(english, new Modifier(Constants.resource(name), modify));
+        return modifier(name, english, Set.of(), modify);
+    }
+
+    private static DeviceEffect modifier(String name, String english, Set<ResourceLocation> replaces,
+                                         Consumer<DeviceModifiers> modify) {
+        return add(english, new Modifier(Constants.resource(name), replaces, modify));
     }
 
     private static DeviceEffect regen(String name, PrimalAspect aspect, String english) {
         return add(english, new VisRegen(Constants.resource(name), aspect));
     }
 
-    private record Modifier(ResourceLocation id, Consumer<DeviceModifiers> modify) implements DeviceEffect {
+    private record Modifier(ResourceLocation id, Set<ResourceLocation> replaces, Consumer<DeviceModifiers> modify)
+            implements DeviceEffect {
 
         @Override
         public void modify(DeviceModifiers modifiers, ItemStack device) {

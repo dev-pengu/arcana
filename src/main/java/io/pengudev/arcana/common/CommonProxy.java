@@ -18,6 +18,7 @@ import io.pengudev.arcana.common.registry.ArcanaRegistry;
 import io.pengudev.arcana.common.registry.ArcanaSounds;
 import io.pengudev.arcana.common.registry.ArcanaWandItems;
 import io.pengudev.arcana.common.registry.ArcanaWandParts;
+import io.pengudev.arcana.common.research.KnowledgeUnlocks;
 import io.pengudev.arcana.common.research.ScanTargets;
 import io.pengudev.arcana.common.research.page.EntryPages;
 import io.pengudev.arcana.common.research.trigger.KnowledgeTriggers;
@@ -44,6 +45,7 @@ public class CommonProxy {
         ArcanaAspects.init();
         EntryPages.init();
         KnowledgeTriggers.init();
+        KnowledgeUnlocks.init();
         ArcanaItems.init();
         ArcanaWandItems.init();
         ArcanaSounds.init();
@@ -71,6 +73,7 @@ public class CommonProxy {
             ScanTargets.postRegisterEvent();
             ArcanaMultiblocks.postRegisterEvent();
             ArcanaWandParts.postRegisterEvent();
+            KnowledgeUnlocks.postRegisterEvent();
             ArcanaNodeTypes.postRegisterEvent();
         });
     }
