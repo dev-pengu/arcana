@@ -1,4 +1,5 @@
-// 1.20.1	2026-12-20T22:10:52.707767	Registrate Provider for arcana [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
+// 1.20.1	2026-12-23T20:41:32.057193	Registrate Provider for arcana [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
+061b1871a8dc3af5a0d53ce5e77dc5d9d4387d56 assets/arcana/blockstates/aura_node.json
 6163a28a794d7978eba8752c6e3b5883b4723d40 assets/arcana/blockstates/greatwood_door.json
 ea85e0da9bfc8ed6233dccb39a480a1b68db4df7 assets/arcana/blockstates/greatwood_leaves.json
 d45a4e57fa102ab4ee1b2d2941e6b403de9077e6 assets/arcana/blockstates/greatwood_log.json
@@ -12,8 +13,9 @@ df1796e0c15608bad4d251656767a8e71162fbce assets/arcana/blockstates/greatwood_woo
 172e4e58bb5d55c76bcb9b2d3c48937772e61706 assets/arcana/blockstates/stripped_greatwood_log.json
 877ba4368512e9214fe3207932d452f40b357ea3 assets/arcana/blockstates/stripped_greatwood_wood.json
 767b3cb5b3e30ccbebb8ffb27d53db87871382c8 assets/arcana/blockstates/table.json
-9bad4c6a670a8c785ee7c9f9d84493954e416bb8 assets/arcana/lang/en_ud.json
-81d09a6777fe01a3d1a71f23bb4af259f6425dad assets/arcana/lang/en_us.json
+f286f32465243eb2d8a7f784206cfb12e8126db1 assets/arcana/lang/en_ud.json
+1ee41784ecda25ff6560c3c1ecf269f231b9af07 assets/arcana/lang/en_us.json
+af879fe2f1c14934ab0fecf03d903f8eb9ea06f8 assets/arcana/models/block/aura_node.json
 dc2ccf5a454c882f59de0e4a8be9f098db6e9f28 assets/arcana/models/block/greatwood_door_bottom_left.json
 10638ecc6a0b41e12ad3b213e6bc570eb184b4e4 assets/arcana/models/block/greatwood_door_bottom_left_open.json
 072bb3ba24501844454e286fa7a04fa386feacef assets/arcana/models/block/greatwood_door_bottom_right.json
@@ -61,8 +63,10 @@ e6b048eb65110dbde32e954ae7ecbc7d45c2857c assets/arcana/models/item/dair_wand_cor
 1cea0abd5eea4a3f0b5d9606130d14efd15227ec assets/arcana/models/item/eldritch_wand_core.json
 8f131900b232d9016d852123e48d69d7333c836e assets/arcana/models/item/end_rod_staff_core.json
 8f131900b232d9016d852123e48d69d7333c836e assets/arcana/models/item/end_rod_wand_core.json
+66bcfe8b2bf5cdc859ba02f99e21869e02f07b10 assets/arcana/models/item/essence.json
 b1d5090a3a1e9d4bdea061f64dffae7ec4bd3826 assets/arcana/models/item/eucalyptus_staff_core.json
 b1d5090a3a1e9d4bdea061f64dffae7ec4bd3826 assets/arcana/models/item/eucalyptus_wand_core.json
+9ced928efa718729a7c5b672f5a24c60cb00f8a7 assets/arcana/models/item/goggles_of_revealing.json
 87e7d9de09c3fd62d859c0130fcdc3b3e911d44c assets/arcana/models/item/gold_cap.json
 016bd45b27f7dbdf8ed6d222afa4562472c842e7 assets/arcana/models/item/greatwood_door.json
 f000473f43206dc6f9f18670b26641305da7ec2c assets/arcana/models/item/greatwood_leaves.json
@@ -91,6 +95,7 @@ df8b4e77ef4f777bbdaa96eaa46b02dc26b04ce1 assets/arcana/models/item/mundane_wood_
 49e7c18cc8230c40dc2ffcd422c5a0a25173897a assets/arcana/models/item/obsidian_wand_core.json
 91cce84a198cedae6c59a1aacf8f81f0a9430f1a assets/arcana/models/item/prismarine_cap.json
 5d54834ae7b72547830daf3709a0e1782b51e2a0 assets/arcana/models/item/quartz_cap.json
+a79542cab2ef121a0a9ed5a4bc467bb7382979e9 assets/arcana/models/item/research_monocle.json
 79fcff3c6214e73ba0e8277cce15eb0e2fe7bf0e assets/arcana/models/item/research_note.json
 14928b03bf9213d821a55ff5371fe47a4cc1e55d assets/arcana/models/item/research_table.json
 6fe374412f7ee0a23a0dcaf5b5f367680d110d71 assets/arcana/models/item/scanner.json
@@ -122,8 +127,11 @@ dee124e6f9705f434ee37cde8050c55524a6a493 data/arcana/loot_tables/blocks/research
 6c1f28185b5e0e31dd0c0a422dfca345a24b0e7b data/arcana/loot_tables/blocks/stripped_greatwood_log.json
 024ae0cce1e29900d43b4ede1646d2f1ab6a26d7 data/arcana/loot_tables/blocks/stripped_greatwood_wood.json
 b5f0f4462a32f6e398879acead2e2e179fb21116 data/arcana/loot_tables/blocks/table.json
+35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/arcana/tags/blocks/hungry_node_immune.json
 3e1bb7883991d7623fc68e5092a3ebe8943855de data/arcana/tags/items/greatwood_logs.json
 3e1bb7883991d7623fc68e5092a3ebe8943855de data/arcana/tags/items/magical_logs.json
+deed72e6473b0a23150e226554c39ae38d4e5e75 data/curios/tags/items/head.json
+2bc088c3a3cb6466dd3dddcd597db9e284d34bc7 data/curios/tags/items/monocle.json
 c917b794f22e3b45f22ea5a01b70f9865fc2f364 data/minecraft/tags/blocks/leaves.json
 3e1bb7883991d7623fc68e5092a3ebe8943855de data/minecraft/tags/blocks/logs_that_burn.json
 5d9452b8c2ba818d64062a65e55b421f5b41eeac data/minecraft/tags/blocks/mineable/axe.json

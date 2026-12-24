@@ -12,6 +12,7 @@ import io.pengudev.arcana.common.network.packet.SyncEntityAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncItemAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncRegistryAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket;
+import io.pengudev.arcana.common.node.NodeAspectWeights;
 import io.pengudev.arcana.common.registry.ArcanaCommands;
 import io.pengudev.arcana.common.research.ResearchData;
 import io.pengudev.arcana.common.research.ResearchDataLoader;
@@ -45,6 +46,7 @@ public class ForgeCommonEventListener {
         event.addListener(new EntityAspects());
         AspectTables.ALL.forEach(event::addListener);
         event.addListener(new ResearchDataLoader());
+        event.addListener(new NodeAspectWeights());
     }
 
     /**

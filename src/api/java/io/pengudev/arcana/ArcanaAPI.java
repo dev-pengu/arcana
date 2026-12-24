@@ -5,6 +5,7 @@ import io.pengudev.arcana.module.AspectAPI;
 import io.pengudev.arcana.module.CorruptionAPI;
 import io.pengudev.arcana.module.KnowledgeAPI;
 import io.pengudev.arcana.module.MultiblockAPI;
+import io.pengudev.arcana.module.NodeAPI;
 import io.pengudev.arcana.module.ResearchAPI;
 import io.pengudev.arcana.module.ResearchPointsAPI;
 import io.pengudev.arcana.module.ScanAPI;
@@ -73,4 +74,6 @@ public interface ArcanaAPI {
     CorruptionAPI corruption();
 
     WandAPI wand();
+
+    NodeAPI node();
 }

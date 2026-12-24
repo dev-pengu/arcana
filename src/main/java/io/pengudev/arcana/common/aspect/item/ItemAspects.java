@@ -1,6 +1,7 @@
 package io.pengudev.arcana.common.aspect.item;
 
 import io.pengudev.arcana.ArcanaMod;
+import io.pengudev.arcana.aspect.AspectCarrier;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.common.aspect.AspectEntry;
 import io.pengudev.arcana.common.aspect.TagAspects;
@@ -70,6 +71,9 @@ public final class ItemAspects {
      * enchantments it carries; see {@link ScanTargets}.
      */
     public static AspectList get(ItemStack stack) {
+        if (stack.getItem() instanceof AspectCarrier carrier) {
+            return carrier.getAspects(stack);
+        }
         AspectList aspects = get(stack.getItem());
         for (ScanTarget part : ScanTargets.parts(stack)) {
             aspects = aspects.add(TargetAspects.of(part));

@@ -1,4 +1,4 @@
-package io.pengudev.arcana.common.registry;
+package io.pengudev.arcana.common.registry.commands;
 
 import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.aspect.Aspect;
@@ -33,15 +33,15 @@ import java.util.stream.Collectors;
 /**
  * {@code /arcana vis}: {@code get <player>}, {@code fill|empty <players>} and
  * {@code set <players> <aspect> <amount>}, on the casting device each player holds, in their main hand or
- * else their off hand. Until devices can be charged from nodes, this is how they get vis.
+ * else their off hand.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class VisCommands {
 
     private static final DynamicCommandExceptionType NO_DEVICE = new DynamicCommandExceptionType(
-        CommandText.VIS_NO_DEVICE::get);
+            CommandText.VIS_NO_DEVICE::get);
     private static final DynamicCommandExceptionType UNKNOWN_ASPECT = new DynamicCommandExceptionType(
-        CommandText.VIS_UNKNOWN_ASPECT::get);
+            CommandText.VIS_UNKNOWN_ASPECT::get);
 
     /** What a command does to one device. */
     @FunctionalInterface

@@ -3,6 +3,7 @@ package io.pengudev.arcana.common.research.trigger;
 import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.common.item.ScannerText;
+import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.research.KnowledgeTrigger;
 import io.pengudev.arcana.research.ScanTarget;
 
@@ -49,7 +50,8 @@ import java.util.function.Function;
  * {@code "enchantment"} is given; a potion or enchantment is met by scanning any stack that carries
  * it; a value starting
  * with {@code #} is a tag. A block is met by scanning it or its item, since scanning a block with an
- * item form scans the item. {@code "entity": "minecraft:player"} is met by scanning any player.
+ * item form scans the item. {@code "entity": "minecraft:player"} is met by scanning any player, and
+ * {@code "block": "arcana:aura_node"} by scanning any aura node.
  *
  * @param kind what kind of thing to scan
  * @param id   the thing's id, or the tag's id if {@code tag} is set
@@ -134,7 +136,9 @@ public record ScanTrigger(ScanTarget.Type kind, ResourceLocation id, boolean tag
             case BLOCK -> {
                 for (Block block : members(BuiltInRegistries.BLOCK, Registries.BLOCK)) {
                     if (scans.contains(new ScanTarget(ScanTarget.Type.BLOCK, BuiltInRegistries.BLOCK.getKey(block))) ||
-                            block.asItem() != Items.AIR && scans.contains(ScanTarget.of(block.asItem()))) {
+                            block.asItem() != Items.AIR && scans.contains(ScanTarget.of(block.asItem())) ||
+                            block == ArcanaBlocks.AURA_NODE.get() && scans.stream().anyMatch(
+                                    scanned -> scanned.type() == ScanTarget.Type.NODE)) {
                         yield true;
                     }
                 }
@@ -154,7 +158,7 @@ public record ScanTrigger(ScanTarget.Type kind, ResourceLocation id, boolean tag
             case POTION -> anyScanned(scans, BuiltInRegistries.POTION, Registries.POTION, ScanTarget::of);
             case ENCHANTMENT -> anyScanned(scans, BuiltInRegistries.ENCHANTMENT, Registries.ENCHANTMENT,
                     ScanTarget::of);
-            case PLAYER -> false;
+            case PLAYER, NODE -> false;
         };
     }
 
@@ -194,7 +198,7 @@ public record ScanTrigger(ScanTarget.Type kind, ResourceLocation id, boolean tag
             case ENTITY -> TagKey.create(Registries.ENTITY_TYPE, id);
             case POTION -> TagKey.create(Registries.POTION, id);
             case ENCHANTMENT -> TagKey.create(Registries.ENCHANTMENT, id);
-            case PLAYER -> null;
+            case PLAYER, NODE -> null;
         };
     }
 
@@ -203,10 +207,12 @@ public record ScanTrigger(ScanTarget.Type kind, ResourceLocation id, boolean tag
         return switch (kind) {
             case ITEM -> target.type() == ScanTarget.Type.ITEM &&
                     matches(BuiltInRegistries.ITEM, target.id(), (TagKey<Item>) tagKey);
-            case BLOCK -> target.type() == ScanTarget.Type.BLOCK ?
-                    matches(BuiltInRegistries.BLOCK, target.id(), (TagKey<Block>) tagKey) :
-                    target.type() == ScanTarget.Type.ITEM &&
-                            matches(BuiltInRegistries.BLOCK, blockOf(target.id()), (TagKey<Block>) tagKey);
+            case BLOCK -> switch (target.type()) {
+                case BLOCK -> matches(BuiltInRegistries.BLOCK, target.id(), (TagKey<Block>) tagKey);
+                case ITEM -> matches(BuiltInRegistries.BLOCK, blockOf(target.id()), (TagKey<Block>) tagKey);
+                case NODE -> matches(BuiltInRegistries.BLOCK, ArcanaBlocks.AURA_NODE.getId(), (TagKey<Block>) tagKey);
+                default -> false;
+            };
             case ENTITY -> target.type() == ScanTarget.Type.ENTITY ?
                     matches(BuiltInRegistries.ENTITY_TYPE, target.id(), (TagKey<EntityType<?>>) tagKey) :
                     target.type() == ScanTarget.Type.PLAYER &&
@@ -215,7 +221,7 @@ public record ScanTrigger(ScanTarget.Type kind, ResourceLocation id, boolean tag
                     matches(BuiltInRegistries.POTION, target.id(), (TagKey<Potion>) tagKey);
             case ENCHANTMENT -> target.type() == ScanTarget.Type.ENCHANTMENT &&
                     matches(BuiltInRegistries.ENCHANTMENT, target.id(), (TagKey<Enchantment>) tagKey);
-            case PLAYER -> false;
+            case PLAYER, NODE -> false;
         };
     }
 
@@ -244,7 +250,7 @@ public record ScanTrigger(ScanTarget.Type kind, ResourceLocation id, boolean tag
                     potion -> Component.translatable(potion.getName("item.minecraft.potion.effect.")));
             case ENCHANTMENT -> name(BuiltInRegistries.ENCHANTMENT, Registries.ENCHANTMENT,
                     enchantment -> Component.translatable(enchantment.getDescriptionId()));
-            case PLAYER -> null;
+            case PLAYER, NODE -> null;
         };
         if (name == null) {
             return null;

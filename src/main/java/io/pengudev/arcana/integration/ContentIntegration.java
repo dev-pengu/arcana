@@ -1,5 +1,6 @@
 package io.pengudev.arcana.integration;
 
+import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.IEventBus;
 
 /**
@@ -14,4 +15,6 @@ public interface ContentIntegration<T extends ContentIntegration<T>> {
      * gameplay events (block interaction, capabilities, our API events) on the Forge bus.
      */
     default void registerEvents(IEventBus modBus, IEventBus forgeBus) {}
+
+    default <E extends Event> void addListener(IEventBus bus, Class<E> eventType) {}
 }

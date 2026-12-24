@@ -51,7 +51,7 @@ public final class DeviceVisHandler implements VisHandler {
         return primals;
     }
 
-    private static boolean isPrimal(Aspect aspect) {
+    public static boolean isPrimal(Aspect aspect) {
         return aspect instanceof PrimalAspect primal && primal.visMeterTexture() != null;
     }
 

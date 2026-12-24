@@ -55,7 +55,6 @@
       "arcana:crystal/arcanacrystal_break1positive",
       "arcana:crystal/arcanacrystal_break2positive",
       "arcana:crystal/arcanacrystal_break3positive"
-
     ]
   },
   "crystal_place": {
@@ -65,7 +64,6 @@
       "arcana:crystal/arcanacrystal_place2positive",
       "arcana:crystal/arcanacrystal_place3positive",
       "arcana:crystal/arcanacrystal_place4positive"
-
     ]
   },
   "crystal_break_negative": {
@@ -74,7 +72,6 @@
       "arcana:crystal/arcanacrystal_break1negative",
       "arcana:crystal/arcanacrystal_break2negative",
       "arcana:crystal/arcanacrystal_break3negative"
-
     ]
   },
   "crystal_place_negative": {
@@ -84,7 +81,6 @@
       "arcana:crystal/arcanacrystal_place2negative",
       "arcana:crystal/arcanacrystal_place3negative",
       "arcana:crystal/arcanacrystal_place4negative"
-
     ]
   },
   "arcanainfusionpart1d": {
@@ -123,35 +119,35 @@
   "taint_step": {
     "subtitle": "arcana.sounds.tainted_block_step",
     "sounds": [
-      "arcana:taint/overall/arcanaTaintStone03a"
+      "arcana:taint/stone/arcanataintstone03a"
     ]
   },
   "taint_stone_break": {
     "subtitle": "arcana.sounds.tainted_block_break",
     "sounds": [
-      "arcana:taint/stone/arcanaTaintStone02",
-      "arcana:taint/stone/arcanaTaintStone02a",
-      "arcana:taint/stone/arcanaTaintStone04",
-      "arcana:taint/stone/arcanaTaintStone04a",
-      "arcana:taint/stone/arcanaTaintStone05",
-      "arcana:taint/stone/arcanaTaintStone05a",
-      "arcana:taint/stone/arcanaTaintStoneBreak01"
+      "arcana:taint/stone/arcanataintstone02",
+      "arcana:taint/stone/arcanataintstone02a",
+      "arcana:taint/stone/arcanataintstone04",
+      "arcana:taint/stone/arcanataintstone04a",
+      "arcana:taint/stone/arcanataintstone05",
+      "arcana:taint/stone/arcanataintstone05a",
+      "arcana:taint/stone/arcanataintstonebreak01"
     ]
   },
   "taint_stone_place": {
     "subtitle": "arcana.sounds.tainted_block_place",
     "sounds": [
-      "arcana:taint/stone/arcanaTaintStone01",
-      "arcana:taint/stone/arcanaTaintStone01a"
+      "arcana:taint/stone/arcanataintstone01",
+      "arcana:taint/stone/arcanataintstone01a"
     ]
   },
   "taint_stone_step": {
     "subtitle": "arcana.sounds.tainted_block_step",
     "sounds": [
-      "arcana:taint/stone/arcanataintstep1",
-      "arcana:taint/stone/arcanataintstep2",
-      "arcana:taint/stone/arcanataintstep3",
-      "arcana:taint/stone/arcanataintstep4"
+      "arcana:taint/overall/arcanataintstep1",
+      "arcana:taint/overall/arcanataintstep2",
+      "arcana:taint/overall/arcanataintstep3",
+      "arcana:taint/overall/arcanataintstep4"
     ]
   },
   "arcana_mana_creeper": {
@@ -163,19 +159,28 @@
   "arcananodes": {
     "subtitle": "arcana.sounds.arcananodes",
     "sounds": [
-      "arcana:nodes/arcananodes"
+      {
+        "name": "arcana:nodes/arcananodes",
+        "stream": true
+      }
     ]
   },
   "arcananodesnegative": {
     "subtitle": "arcana.sounds.arcananodesnegative",
     "sounds": [
-      "arcana:nodes/arcananodesnegative"
+      {
+        "name": "arcana:nodes/arcananodesnegative",
+        "stream": true
+      }
     ]
   },
   "arcana_hunger_node": {
     "subtitle": "arcana.sounds.arcana_hunger_node",
     "sounds": [
-      "arcana:nodes/arcana_hunger_node"
+      {
+        "name": "arcana:nodes/arcana_hunger_node",
+        "stream": true
+      }
     ]
   },
   "music_arcana_theme": {
@@ -184,7 +189,6 @@
       "arcana:music/arcanatheme"
     ]
   },
-
   "music_arcana_green_sleeves": {
     "subtitle": "music_arcana_green_sleeves",
     "sounds": [

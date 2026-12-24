@@ -55,6 +55,15 @@ public final class ScanApiImpl implements ScanAPI {
     }
 
     @Override
+    public ScanResult scan(ServerPlayer player, ItemStack stack) {
+        List<ScanTarget> targets = ScanTargets.of(stack);
+        if (targets.isEmpty()) {
+            return new ScanResult(Outcome.NOT_SCANNABLE, AspectList.EMPTY);
+        }
+        return ScanManager.scan(player, targets, ScanTargets.knownPoints(stack));
+    }
+
+    @Override
     public ScanResult scan(ServerPlayer player, List<ScanTarget> targets) {
         return ScanManager.scan(player, List.copyOf(targets));
     }

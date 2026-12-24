@@ -63,6 +63,14 @@ public final class ScanManager {
      * {@link io.pengudev.arcana.module.ScanAPI#scan(ServerPlayer, List)}.
      */
     public static ScanResult scan(ServerPlayer player, List<ScanTarget> targets) {
+        return scan(player, targets, Map.of());
+    }
+
+    /**
+     * Scans several targets together, as {@link #scan(ServerPlayer, List)} does, but with the points of some
+     * targets given rather than read from aspect data: an aura node's come from the node.
+     */
+    public static ScanResult scan(ServerPlayer player, List<ScanTarget> targets, Map<ScanTarget, AspectList> known) {
         PlayerScans scans = scansOf(player);
         boolean self = false;
         Map<ScanTarget, AspectList> fresh = new LinkedHashMap<>();
@@ -70,7 +78,7 @@ public final class ScanManager {
             if (player.getUUID().equals(target.playerId())) {
                 self = true;
             } else if (!scans.has(target) && !fresh.containsKey(target)) {
-                AspectList points = pointsFor(target);
+                AspectList points = known.containsKey(target) ? known.get(target) : pointsFor(target);
                 if (target.type() == ScanTarget.Type.PLAYER) {
                     points = points.add(randomPlayerAspects(player.getRandom(),
                             aspect -> ResearchPointsManager.canDiscover(player, aspect)));

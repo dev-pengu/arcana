@@ -28,6 +28,14 @@ public enum ScannerText implements LocalizationText {
     ASPECTS_DISCOVERED("New aspects discovered"),
     /** The toast shown when a scan meets a knowledge trigger. */
     STUDY("You feel you should go study..."),
+    /** Under the crosshair, a normal-strength node's name. Argument: its type. */
+    NODE_NAME("%s Node"),
+    /** Under the crosshair, a node's name. Arguments: its modifier, its type. */
+    NODE_NAME_MODIFIED("%s %s Node"),
+    /** Under a node's aspect icon. Arguments: the vis it holds, its maximum. */
+    NODE_VIS("%s/%s"),
+    /** Under the crosshair, for a node with no aspects left. */
+    NODE_EMPTY("Empty"),
     ;
 
     @Getter

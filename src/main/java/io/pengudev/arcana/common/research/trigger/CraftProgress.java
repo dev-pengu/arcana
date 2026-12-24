@@ -1,7 +1,7 @@
 package io.pengudev.arcana.common.research.trigger;
 
 import io.pengudev.arcana.Constants;
-import io.pengudev.arcana.common.registry.CommandText;
+import io.pengudev.arcana.common.registry.commands.CommandText;
 import io.pengudev.arcana.server.research.TriggerManager;
 
 import net.minecraft.commands.CommandBuildContext;

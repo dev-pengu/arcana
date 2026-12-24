@@ -3,16 +3,20 @@ package io.pengudev.arcana.datagen.handlers;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.client.gui.arcanum.ArcanumGuiText;
 import io.pengudev.arcana.common.corruption.CorruptionText;
+import io.pengudev.arcana.common.item.EssenceItem;
 import io.pengudev.arcana.common.item.ScannerText;
 import io.pengudev.arcana.common.item.ScribingText;
 import io.pengudev.arcana.common.item.WandText;
+import io.pengudev.arcana.common.node.ArcanaNodeTypes;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
-import io.pengudev.arcana.common.registry.CommandText;
+import io.pengudev.arcana.common.registry.commands.CommandText;
 import io.pengudev.arcana.common.research.trigger.TriggerText;
 import io.pengudev.arcana.common.wand.ArcanaParts;
 import io.pengudev.arcana.integration.jade.JadeConfig;
 import io.pengudev.arcana.integration.recipeviewer.AspectSource;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerText;
+import io.pengudev.arcana.node.NodeModifier;
+import io.pengudev.arcana.node.NodeType;
 import io.pengudev.arcana.wand.Cap;
 import io.pengudev.arcana.wand.Core;
 import io.pengudev.arcana.wand.DeviceType;
@@ -59,6 +63,21 @@ public class LangHandler {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
         wandPartTranslations(provider);
+        provider.add("arcana.sounds.arcananodes", "Aura node hums");
+        provider.add("arcana.sounds.arcananodesnegative", "Dark aura node hums");
+        provider.add("arcana.sounds.arcana_hunger_node", "Hungry node churns");
+        provider.add("curios.identifier.monocle", "Monocle");
+        provider.add(EssenceItem.NAMED_KEY, "Essence of %s");
+        provider.add(EssenceItem.UNKNOWN_KEY, "Essence of ???");
+        provider.add("death.attack.arcana.hungry_node", "%1$s was devoured by a hungry node");
+        provider.add("death.attack.arcana.hungry_node.player",
+                "%1$s was devoured by a hungry node while fighting %2$s");
+        for (NodeType type : ArcanaNodeTypes.ALL) {
+            provider.add(type.translationKey(), RegistrateLangProvider.toEnglishName(type.id().getPath()));
+        }
+        for (NodeModifier modifier : NodeModifier.values()) {
+            provider.add(modifier.translationKey(), RegistrateLangProvider.toEnglishName(modifier.getSerializedName()));
+        }
         for (ArcanumGuiText text : ArcanumGuiText.values()) {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }

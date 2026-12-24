@@ -2,6 +2,11 @@ package io.pengudev.arcana.common.registry;
 
 import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.aspect.Aspect;
+import io.pengudev.arcana.common.registry.commands.CommandText;
+import io.pengudev.arcana.common.registry.commands.CorruptionCommands;
+import io.pengudev.arcana.common.registry.commands.NodeCommands;
+import io.pengudev.arcana.common.registry.commands.TriggerCommands;
+import io.pengudev.arcana.common.registry.commands.VisCommands;
 import io.pengudev.arcana.common.research.ResearchData;
 import io.pengudev.arcana.module.KnowledgeAPI.UnlockResult;
 import io.pengudev.arcana.module.ScanAPI;
@@ -74,6 +79,8 @@ import java.util.stream.Collectors;
  * <li>{@code /arcana scans list <target>}: lists what a player has scanned, in order
  * <li>{@code /arcana vis get|fill|empty|set ...}: the vis in the casting device players hold, see
  * {@link VisCommands}
+ * <li>{@code /arcana node create|info|refill|drain|nearest ...}: find and test aura nodes, see
+ * {@link NodeCommands}
  * </ul>
  */
 public class ArcanaCommands {
@@ -240,7 +247,8 @@ public class ArcanaCommands {
                                         .executes(ArcanaCommands::listScans))))
                 .then(TriggerCommands.build(buildContext))
                 .then(CorruptionCommands.build())
-                .then(VisCommands.build()));
+                .then(VisCommands.build())
+                .then(NodeCommands.build()));
     }
 
     /**

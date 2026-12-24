@@ -1,0 +1,49 @@
+{
+  "type": "arcana:aura_node",
+  "config": {
+    "aspect_count": {
+      "type": "minecraft:weighted_list",
+      "distribution": [
+        {
+          "data": 1,
+          "weight": 50
+        },
+        {
+          "data": 2,
+          "weight": 35
+        },
+        {
+          "data": 3,
+          "weight": 15
+        }
+      ]
+    },
+    "height": {
+      "type": "minecraft:uniform",
+      "value": {
+        "max_inclusive": 6,
+        "min_inclusive": 2
+      }
+    },
+    "max_vis": {
+      "type": "minecraft:uniform",
+      "value": {
+        "max_inclusive": 50,
+        "min_inclusive": 15
+      }
+    },
+    "modifiers": {
+      "bright": 8,
+      "fading": 5,
+      "normal": 75,
+      "pale": 12
+    },
+    "types": {
+      "arcana:hungry": 3,
+      "arcana:normal": 87,
+      "arcana:sinister": 5,
+      "arcana:tainted": 2,
+      "arcana:unstable": 1
+    }
+  }
+}
