@@ -6,12 +6,15 @@ import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.common.blockentity.AuraNodeBlockEntity;
+import io.pengudev.arcana.common.item.EssenceItem;
 import io.pengudev.arcana.common.item.ScanTargeting;
 import io.pengudev.arcana.common.node.ArcanaNodeTypes;
 import io.pengudev.arcana.common.node.NodeDrawing;
+import io.pengudev.arcana.common.node.NodeEssence;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaBlockEntities;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.common.registry.ArcanaItems;
 import io.pengudev.arcana.common.registry.ArcanaSounds;
 import io.pengudev.arcana.common.registry.ArcanaWandItems;
 import io.pengudev.arcana.common.research.trigger.ScanTrigger;
@@ -39,6 +42,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -51,6 +55,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 import com.mojang.authlib.GameProfile;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -332,12 +337,36 @@ public class AuraNodeGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 20)
-    public static void brokenNodeDropsNothing(GameTestHelper helper) {
-        place(helper, NodeModifier.NORMAL, new AspectStack(ArcanaAspects.FIRE, 20));
+    public static void brokenNodeDropsEssencesOfItsVis(GameTestHelper helper) {
+        AuraNode node = place(helper, NodeModifier.NORMAL, new AspectStack(ArcanaAspects.FIRE, 30),
+                new AspectStack(ArcanaAspects.AURA, 24), new AspectStack(ArcanaAspects.WATER, 11));
+        // Only current vis counts: drain fire from 30 to 25, still 2 essences.
+        node.drain(ArcanaAspects.FIRE, 5, false);
         helper.getLevel().destroyBlock(helper.absolutePos(NODE), true);
         helper.assertBlockNotPresent(ArcanaBlocks.AURA_NODE.get(), NODE);
-        check(helper, helper.getEntities(EntityType.ITEM, NODE, 3).isEmpty(),
-                "a broken node should drop nothing");
+        Map<Aspect, Integer> dropped = new HashMap<>();
+        for (ItemEntity item : helper.getEntities(EntityType.ITEM, NODE, 3)) {
+            ItemStack stack = item.getItem();
+            if (stack.is(ArcanaItems.ESSENCE.get())) {
+                dropped.merge(EssenceItem.getAspect(stack), stack.getCount(), Integer::sum);
+            }
+            item.discard();
+        }
+        // 1 essence per 12 vis of each aspect, rounded down: 25 fire is 2, 24 aura 2, and 11 water none.
+        checkEquals(helper, Map.of(ArcanaAspects.FIRE, 2, ArcanaAspects.AURA, 2), dropped, "essences dropped");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void theVisPerEssenceIsConfigurable(GameTestHelper helper) {
+        withConfig(config -> config.nodeVisPerEssence = 5, () -> {
+            AuraNode node = place(helper, NodeModifier.NORMAL, new AspectStack(ArcanaAspects.EARTH, 11));
+            List<ItemStack> drops = NodeEssence.drops(node);
+            checkEquals(helper, 1, drops.size(), "stacks");
+            checkEquals(helper, 2, drops.get(0).getCount(), "earth essences");
+            checkEquals(helper, ArcanaAspects.EARTH, EssenceItem.getAspect(drops.get(0)), "aspect");
+            helper.getLevel().removeBlock(helper.absolutePos(NODE), false);
+        });
         helper.succeed();
     }
 

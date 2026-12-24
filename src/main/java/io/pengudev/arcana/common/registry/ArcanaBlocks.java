@@ -82,12 +82,10 @@ public class ArcanaBlocks {
             .build()
             .register();
 
-    // TODO: add essence drops based on aspects when broken
     public static final BlockEntry<AuraNodeBlock> AURA_NODE = REGISTRATE
             .block("aura_node", AuraNodeBlock::new)
-            // TODO essence drops when a node is broken; for now it drops nothing.
             .properties(p -> p.noCollission().noOcclusion().noLootTable().strength(2.0F, 3600000.0F)
-                    .sound(SoundType.AMETHYST).pushReaction(PushReaction.BLOCK).lightLevel(state -> 3)
+                    .sound(SoundType.AMETHYST).pushReaction(PushReaction.BLOCK).lightLevel(state -> 5)
                     .isValidSpawn((state, level, pos, entity) -> false))
             .blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(), prov.models().getBuilder(ctx.getName())
                     .texture("particle", prov.mcLoc("item/barrier"))))

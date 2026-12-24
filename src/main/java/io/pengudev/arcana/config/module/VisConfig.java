@@ -160,4 +160,12 @@ public class VisConfig {
     })
     @Configurable.DecimalRange(min = 0.1, max = 1000.0)
     public double unstableOrbVis = 3;
+
+    @Configurable
+    @Configurable.Comment({
+            "How much of an aspect's current vis a broken node turns into each essence of that aspect.",
+            "Each aspect drops its whole number of essences; vis left over is lost."
+    })
+    @Configurable.Range(min = 1, max = 64)
+    public int nodeVisPerEssence = 12;
 }
