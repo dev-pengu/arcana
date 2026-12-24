@@ -1,12 +1,15 @@
 package io.pengudev.arcana.common.item;
 
 import io.pengudev.arcana.common.LocalizationText;
+import io.pengudev.arcana.wand.DeviceEffect;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
 import lombok.Getter;
 
+import java.util.List;
 import java.util.Locale;
 
 /** Text for casting devices and their parts, with English text for datagen. */
@@ -49,5 +52,13 @@ public enum WandText implements LocalizationText {
 
     public MutableComponent get(Object... args) {
         return Component.translatable(getTranslationKey(), args);
+    }
+
+    /** Adds a line for each bonus effect of a device or part to its tooltip. */
+    public static void addEffects(List<Component> tooltip, List<DeviceEffect> effects) {
+        for (DeviceEffect effect : effects) {
+            tooltip.add(Component.literal(" ").append(Component.translatable(effect.translationKey()))
+                    .withStyle(ChatFormatting.DARK_AQUA));
+        }
     }
 }

@@ -6,6 +6,7 @@ import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.aspect.PrimalAspect;
 import io.pengudev.arcana.vis.VisHandler;
+import io.pengudev.arcana.wand.DeviceProperties;
 import io.pengudev.arcana.wand.DeviceStats;
 
 import net.minecraft.core.Direction;
@@ -28,7 +29,8 @@ import java.util.List;
  * tag by aspect id, {@code {vis: {"arcana:fire": 12.5f, ...}}}, so it is saved and sent to the client with
  * the stack. Each primal has its own amount, up to the device's {@linkplain DeviceStats#visCapacity()
  * capacity}. Amounts are clamped to the capacity when read, so a device whose capacity drops loses the
- * excess.
+ * excess. A device with {@linkplain DeviceProperties#INFINITE_VIS infinite vis} is always full, and one that
+ * {@linkplain DeviceProperties#NO_VIS_DRAIN prevents vis drain} gives vis without losing it.
  */
 public final class DeviceVisHandler implements VisHandler {
 
@@ -83,6 +85,9 @@ public final class DeviceVisHandler implements VisHandler {
 
     @Override
     public float getVis(Aspect aspect) {
+        if (DeviceEffects.get(device, DeviceProperties.INFINITE_VIS)) {
+            return getCapacity(aspect);
+        }
         CompoundTag vis = tag(false);
         ResourceLocation id = aspect.id();
         if (vis == null || id == null) {
@@ -123,7 +128,8 @@ public final class DeviceVisHandler implements VisHandler {
         checkAmount(amount);
         float held = getVis(aspect);
         float taken = held + EPSILON >= amount ? amount : held;
-        if (!simulate && taken > 0) {
+        if (!simulate && taken > 0 && !DeviceEffects.get(device, DeviceProperties.NO_VIS_DRAIN) &&
+                !DeviceEffects.get(device, DeviceProperties.INFINITE_VIS)) {
             write(aspect, held - taken);
         }
         return taken;

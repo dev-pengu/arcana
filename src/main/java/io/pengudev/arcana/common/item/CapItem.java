@@ -2,7 +2,6 @@ package io.pengudev.arcana.common.item;
 
 import io.pengudev.arcana.wand.Cap;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.network.chat.Component;
@@ -15,6 +14,8 @@ import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault
@@ -33,5 +34,6 @@ public class CapItem extends Item {
         tooltip.add(WandText.TIER.get(cap.tier()).withStyle(ChatFormatting.GRAY));
         tooltip.add(WandText.VIS_STORAGE.get(cap.visStorage()).withStyle(ChatFormatting.GRAY));
         tooltip.add(WandText.COMPLEXITY.get(cap.complexity()).withStyle(ChatFormatting.GRAY));
+        WandText.addEffects(tooltip, cap.effects());
     }
 }

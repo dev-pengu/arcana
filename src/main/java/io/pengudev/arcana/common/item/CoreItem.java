@@ -52,5 +52,6 @@ public class CoreItem extends Item {
         tooltip.add(WandText.TIER.get(core.tier()).withStyle(ChatFormatting.GRAY));
         tooltip.add(WandText.VIS_STORAGE.get(core.visStorage()).withStyle(ChatFormatting.GRAY));
         tooltip.add(WandText.DIFFICULTY.get(core.difficulty()).withStyle(ChatFormatting.GRAY));
+        WandText.addEffects(tooltip, core.effects());
     }
 }

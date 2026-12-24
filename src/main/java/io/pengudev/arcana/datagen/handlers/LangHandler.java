@@ -11,6 +11,7 @@ import io.pengudev.arcana.common.node.ArcanaNodeTypes;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.commands.CommandText;
 import io.pengudev.arcana.common.research.trigger.TriggerText;
+import io.pengudev.arcana.common.wand.ArcanaDeviceEffects;
 import io.pengudev.arcana.common.wand.ArcanaParts;
 import io.pengudev.arcana.integration.jade.JadeConfig;
 import io.pengudev.arcana.integration.recipeviewer.AspectSource;
@@ -105,6 +106,7 @@ public class LangHandler {
         for (Focus focus : ArcanaParts.FOCI) {
             provider.add(focus.translationKey(), RegistrateLangProvider.toEnglishName(focus.id().getPath()));
         }
+        ArcanaDeviceEffects.english().forEach((effect, english) -> provider.add(effect.translationKey(), english));
     }
 
     private static void aspectTranslations(RegistrateLangProvider provider) {
