@@ -53,6 +53,35 @@ public class VisConfig {
 
     @Configurable
     @Configurable.Comment({
+            "How many ticks a casting device whose core regenerates a primal (sugar cane, ice, blaze,",
+            "obsidian, arcane stone, bone) takes to regenerate 1 vis of it while carried."
+    })
+    @Configurable.Range(min = 1, max = 72000)
+    public int deviceRegenTicks = 100;
+
+    @Configurable
+    @Configurable.Comment({
+            "How full, from 0 to 1 of its capacity, a regenerating casting device refills its primal to.",
+            "It never regenerates past this."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 1.0)
+    public double deviceRegenLimit = 1.0;
+
+    @Configurable
+    @Configurable.Comment("How many times faster a casting device with mechanical caps draws vis from nodes.")
+    @Configurable.DecimalRange(min = 1.0, max = 100.0)
+    public double mechanicalDrawMultiplier = 1.5;
+
+    @Configurable
+    @Configurable.Comment({
+            "Scales the chance that a casting device with silver caps harms a node when it drains an aspect",
+            "to nothing, from 0 (never) to 1 (as often as any other device)."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 1.0)
+    public double silverNodeDamageMultiplier = 0.5;
+
+    @Configurable
+    @Configurable.Comment({
             "Whether hungry nodes pull in entities and items, rip up blocks and grow from what they eat.",
             "When off, hungry nodes behave like normal nodes."
     })

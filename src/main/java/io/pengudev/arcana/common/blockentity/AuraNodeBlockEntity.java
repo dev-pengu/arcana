@@ -171,7 +171,7 @@ public class AuraNodeBlockEntity extends BlockEntity implements AuraNode {
     }
 
     @Override
-    public float drain(Aspect aspect, float amount, boolean simulate) {
+    public float drain(Aspect aspect, float amount, boolean simulate, float damageMultiplier) {
         if (amount < 0) {
             throw new IllegalArgumentException("Vis amounts can't be negative, got " + amount);
         }
@@ -186,7 +186,7 @@ public class AuraNodeBlockEntity extends BlockEntity implements AuraNode {
         pool.vis -= taken;
         if (pool.vis <= EPSILON) {
             pool.vis = 0;
-            damage(aspect, pool);
+            damage(aspect, pool, damageMultiplier);
         }
         changed();
         collapseIfEmpty();
@@ -226,8 +226,9 @@ public class AuraNodeBlockEntity extends BlockEntity implements AuraNode {
         changed();
     }
 
-    private void damage(Aspect aspect, Pool pool) {
-        if (level == null || level.random.nextDouble() >= config().drainDamageChance) {
+    private void damage(Aspect aspect, Pool pool, float damageMultiplier) {
+        double chance = config().drainDamageChance * Math.max(0, damageMultiplier);
+        if (level == null || level.random.nextDouble() >= chance) {
             return;
         }
         pool.max -= Math.max(1, (int) Math.ceil(pool.max * config().drainDamageFraction));

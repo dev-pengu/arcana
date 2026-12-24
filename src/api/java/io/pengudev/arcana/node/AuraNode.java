@@ -64,7 +64,20 @@ public interface AuraNode {
      * @param simulate if {@code true}, only works out how much would be taken
      * @return how much was, or would be, taken
      */
-    float drain(Aspect aspect, float amount, boolean simulate);
+    default float drain(Aspect aspect, float amount, boolean simulate) {
+        return drain(aspect, amount, simulate, 1);
+    }
+
+    /**
+     * Takes vis from the node like {@link #drain(Aspect, float, boolean)}, with the chance that taking the last
+     * of an aspect lowers its maximum scaled, as a silver capped device does when it draws.
+     *
+     * @param amount           how much, 0 or more
+     * @param simulate         if {@code true}, only works out how much would be taken
+     * @param damageMultiplier scales the chance of harming the node, from 0 (never) up
+     * @return how much was, or would be, taken
+     */
+    float drain(Aspect aspect, float amount, boolean simulate, float damageMultiplier);
 
     /** Fills every aspect to its maximum. */
     void refill();

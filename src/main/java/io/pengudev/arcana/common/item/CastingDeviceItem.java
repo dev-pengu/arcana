@@ -6,13 +6,17 @@ import io.pengudev.arcana.common.node.NodeDrawing;
 import io.pengudev.arcana.common.node.NodeSight;
 import io.pengudev.arcana.common.registry.ArcanaWandParts;
 import io.pengudev.arcana.common.wand.DeviceData;
+import io.pengudev.arcana.common.wand.DeviceEffects;
 import io.pengudev.arcana.common.wand.DeviceVisHandler;
+import io.pengudev.arcana.common.wand.Wrench;
 import io.pengudev.arcana.config.ConfigModules;
 import io.pengudev.arcana.config.module.VisConfig;
 import io.pengudev.arcana.node.AuraNode;
 import io.pengudev.arcana.vis.VisHandler;
 import io.pengudev.arcana.wand.Cap;
 import io.pengudev.arcana.wand.Core;
+import io.pengudev.arcana.wand.DeviceEffect;
+import io.pengudev.arcana.wand.DeviceProperties;
 import io.pengudev.arcana.wand.DeviceStats;
 import io.pengudev.arcana.wand.DeviceType;
 import io.pengudev.arcana.wand.Focus;
@@ -24,13 +28,16 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
@@ -74,7 +81,8 @@ public class CastingDeviceItem extends Item implements MagicDevice, CreativeTabV
         ItemStack stack = player.getItemInHand(hand);
         AuraNode node = NodeSight.lookedAt(player, NODE_DRAW_RANGE);
         VisHandler vis = stack.getCapability(VisHandler.CAPABILITY).resolve().orElse(null);
-        if (node == null || vis == null || !NodeDrawing.canDraw(node, vis)) {
+        if (node == null || vis == null ||
+                !NodeDrawing.canDraw(node, vis, DeviceEffects.get(stack, DeviceProperties.NODE_RESERVE))) {
             return InteractionResultHolder.pass(stack);
         }
         player.startUsingItem(hand);
@@ -88,7 +96,8 @@ public class CastingDeviceItem extends Item implements MagicDevice, CreativeTabV
         }
         AuraNodeBlockEntity node = NodeSight.lookedAt(player, NODE_DRAW_RANGE);
         VisHandler vis = stack.getCapability(VisHandler.CAPABILITY).resolve().orElse(null);
-        if (node == null || vis == null || !NodeDrawing.canDraw(node, vis)) {
+        float reserve = DeviceEffects.get(stack, DeviceProperties.NODE_RESERVE);
+        if (node == null || vis == null || !NodeDrawing.canDraw(node, vis, reserve)) {
             player.releaseUsingItem();
             return;
         }
@@ -97,9 +106,39 @@ public class CastingDeviceItem extends Item implements MagicDevice, CreativeTabV
             return;
         }
         if ((USE_DURATION - remainingUseDuration) % NODE_TICK_DRAW_INTERVAL == 0) {
-            float amount = (float) (ConfigModules.get(VisConfig.class).drawPerSecond * NODE_TICK_DRAW_INTERVAL / 20);
-            NodeDrawing.draw(node, vis, amount);
+            float amount = (float) (ConfigModules.get(VisConfig.class).drawPerSecond * NODE_TICK_DRAW_INTERVAL / 20) *
+                    DeviceEffects.get(stack, DeviceProperties.DRAW_SPEED);
+            NodeDrawing.draw(node, vis, amount, reserve, DeviceEffects.get(stack, DeviceProperties.NODE_DAMAGE));
         }
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Player player = context.getPlayer();
+        if (player == null || !player.isSecondaryUseActive() ||
+                !DeviceEffects.get(context.getItemInHand(), DeviceProperties.WRENCH)) {
+            return InteractionResult.PASS;
+        }
+        if (!Wrench.rotate(context.getLevel(), context.getClickedPos(), context.getClickedFace(), player)) {
+            return InteractionResult.PASS;
+        }
+        return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+        if (level.isClientSide || !(entity instanceof Player player)) {
+            return;
+        }
+        List<DeviceEffect> effects = DeviceEffects.of(stack);
+        if (effects.isEmpty()) {
+            return;
+        }
+        stack.getCapability(VisHandler.CAPABILITY).ifPresent(vis -> {
+            for (DeviceEffect effect : effects) {
+                effect.inventoryTick(stack, vis, player);
+            }
+        });
     }
 
     // TODO vis stream particles in each drawn aspect's color, and a drawing sound.
@@ -158,6 +197,7 @@ public class CastingDeviceItem extends Item implements MagicDevice, CreativeTabV
             tooltip.add(WandText.COMPLEXITY.get(stats.complexity()).withStyle(ChatFormatting.GRAY));
             tooltip.add(WandText.DIFFICULTY.get(stats.difficulty()).withStyle(ChatFormatting.GRAY));
         }
+        WandText.addEffects(tooltip, DeviceEffects.of(stack));
         Focus focus = DeviceData.focus(stack);
         if (focus != null) {
             tooltip.add(WandText.FOCUS.get(Component.translatable(focus.translationKey()))

@@ -2,6 +2,8 @@ package io.pengudev.arcana.module;
 
 import io.pengudev.arcana.wand.Cap;
 import io.pengudev.arcana.wand.Core;
+import io.pengudev.arcana.wand.DeviceEffect;
+import io.pengudev.arcana.wand.DeviceProperty;
 import io.pengudev.arcana.wand.DeviceStats;
 import io.pengudev.arcana.wand.Focus;
 import io.pengudev.arcana.wand.MagicDevice;
@@ -12,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
+import java.util.List;
 
 /**
  * API module for casting devices and the parts they are made from, every mod's, registered with
@@ -63,6 +66,18 @@ public interface WandAPI {
     /** Returns the device's stats, or {@code null} if it is missing its core or cap. */
     @Nullable
     DeviceStats getStats(ItemStack device);
+
+    /**
+     * Returns the device's bonus effects: its core's, then its cap's. A stack that isn't a device, or whose
+     * parts aren't registered, has none.
+     */
+    List<DeviceEffect> getEffects(ItemStack device);
+
+    /**
+     * Returns the value of the property for the device: its default, combined with every value the device's
+     * effects apply to it.
+     */
+    <T> T getProperty(ItemStack device, DeviceProperty<T> property);
 
     /**
      * Makes a device from the core and cap.

@@ -4,6 +4,8 @@ import io.pengudev.arcana.common.registry.ArcanaWandParts;
 import io.pengudev.arcana.module.WandAPI;
 import io.pengudev.arcana.wand.Cap;
 import io.pengudev.arcana.wand.Core;
+import io.pengudev.arcana.wand.DeviceEffect;
+import io.pengudev.arcana.wand.DeviceProperty;
 import io.pengudev.arcana.wand.DeviceStats;
 import io.pengudev.arcana.wand.Focus;
 import io.pengudev.arcana.wand.MagicDevice;
@@ -16,6 +18,7 @@ import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
+import java.util.List;
 
 /** Implementation of the wand API module. */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -71,6 +74,16 @@ public final class WandApiImpl implements WandAPI {
     @Override
     public @Nullable DeviceStats getStats(ItemStack device) {
         return DeviceData.stats(device);
+    }
+
+    @Override
+    public List<DeviceEffect> getEffects(ItemStack device) {
+        return List.copyOf(DeviceEffects.of(device));
+    }
+
+    @Override
+    public <T> T getProperty(ItemStack device, DeviceProperty<T> property) {
+        return DeviceEffects.get(device, property);
     }
 
     @Override
