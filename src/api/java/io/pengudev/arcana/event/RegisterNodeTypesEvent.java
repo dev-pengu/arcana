@@ -24,7 +24,8 @@ import java.util.function.Consumer;
  * }
  * }</pre>
  *
- * A registered type only generates if an {@code arcana:aura_node} configured feature lists it.
+ * A registered type generates in the world as its {@link NodeType.Generation} says; one made without a
+ * generation never does, except through a biome override in an {@code arcana:aura_node} configured feature.
  */
 public class RegisterNodeTypesEvent extends Event implements IModBusEvent {
 

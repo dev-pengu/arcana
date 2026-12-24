@@ -223,7 +223,7 @@ public final class NodeCommands {
         return node;
     }
 
-    /** E.g. "a Bright Sinister node with Perditio 12.5/30, Tenebrae 4/20". */
+    /** E.g. "a Bright Eldritch node with Perditio 12.5/30, Tenebrae 4/20". */
     static Component describe(AuraNode node) {
         List<Component> aspects = new ArrayList<>();
         for (Aspect aspect : node.getAspects()) {

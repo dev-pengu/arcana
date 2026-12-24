@@ -1,7 +1,6 @@
 package io.pengudev.arcana.common.node.behaviour;
 
 import io.pengudev.arcana.ArcanaAPI;
-import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.common.entity.AspectOrb;
@@ -43,6 +42,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+import static io.pengudev.arcana.common.recipe.CustomTags.HUNGRY_NODE_IMMUNE;
+
 /**
  * What a hungry node does each tick, the {@link NodeBehaviour} of {@link ArcanaNodeTypes#HUNGRY}, as set in
  * {@link VisConfig}'s {@code hungry} options.
@@ -64,9 +65,6 @@ import java.util.List;
 public final class HungryNode implements NodeBehaviour {
 
     public static final HungryNode INSTANCE = new HungryNode();
-
-    public static final TagKey<net.minecraft.world.level.block.Block> IMMUNE = TagKey.create(Registries.BLOCK,
-            Constants.resource("hungry_node_immune"));
 
     private static final double CORE_RADIUS = 0.6;
     private static final float MAX_BLOCK_HARDNESS = 5;
@@ -245,7 +243,8 @@ public final class HungryNode implements NodeBehaviour {
 
     public static boolean canRip(ServerLevel level, BlockPos pos, VisConfig config) {
         BlockState state = level.getBlockState(pos);
-        if (state.isAir() || !state.getFluidState().isEmpty() || state.hasBlockEntity() || state.is(IMMUNE)) {
+        if (state.isAir() || !state.getFluidState().isEmpty() || state.hasBlockEntity() ||
+                state.is(HUNGRY_NODE_IMMUNE)) {
             return false;
         }
         float hardness = state.getDestroySpeed(level, pos);

@@ -1,13 +1,16 @@
 package io.pengudev.arcana.common.recipe;
 
 import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.integration.ModIntegration;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 
@@ -17,10 +20,27 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class CustomTags {
 
+    // ---------------------------------------------------------------------
+    // Item Tags
+    // ---------------------------------------------------------------------
     public static final TagKey<Item> MAGICAL_LOGS = createModItemTag("magical_logs");
     public static final TagKey<Item> GREATWOOD_LOGS = createModItemTag("greatwood_logs");
 
+    // Integrations
+    public static final TagKey<Item> CURIOS_HEAD = createModIntegrationItemTag(ModIntegration.CURIOS, "head");
+    public static final TagKey<Item> CURIOS_MONOCLE = createModIntegrationItemTag(ModIntegration.CURIOS, "monocle");
+
+    // ---------------------------------------------------------------------
+    // Block Tags
+    // ---------------------------------------------------------------------
     public static final TagKey<Block> UNWRENCHABLE = createModBlockTag("unwrenchable");
+    public static final TagKey<Block> HUNGRY_NODE_IMMUNE = createModBlockTag("hungry_node_immune");
+    public static final TagKey<Block> NODE_REPLACEABLE = createModBlockTag("node_replaceable");
+
+    // ---------------------------------------------------------------------
+    // Biome Tags
+    // ---------------------------------------------------------------------
+    public static final TagKey<Biome> TAINTED_LANDS = createModBiomeTag("tainted_lands");
 
     public static <T> TagKey<T> optionalTag(Registry<T> registry, ResourceLocation id) {
         return TagKey.create(registry.key(), id);
@@ -122,6 +142,10 @@ public class CustomTags {
         return createModTag(BuiltInRegistries.ITEM, path);
     }
 
+    public static TagKey<Item> createModIntegrationItemTag(ModIntegration mod, String path) {
+        return optionalTag(BuiltInRegistries.ITEM, Constants.resource(mod.getModId(), path));
+    }
+
     /**
      * Generates fluid tag under Forge namespace
      *
@@ -138,5 +162,24 @@ public class CustomTags {
      */
     public static TagKey<Fluid> createModFluidTag(String path) {
         return createModTag(BuiltInRegistries.FLUID, path);
+    }
+
+    /**
+     * Generates tag under Forge namespace
+     *
+     * @param vanilla Whether to use vanilla namespace instead of Forge
+     * @return Tag #forge:path or #minecraft:path
+     */
+    public static TagKey<Biome> createBiomeTag(String path, boolean vanilla) {
+        return createTag(Registries.BIOME, path, vanilla);
+    }
+
+    /**
+     * Generates biome tag under the mod's namespace
+     *
+     * @return Biome tag #arcana:path
+     */
+    public static TagKey<Biome> createModBiomeTag(String path) {
+        return createModTag(Registries.BIOME, path);
     }
 }

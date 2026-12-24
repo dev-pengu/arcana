@@ -8,6 +8,7 @@ import io.pengudev.arcana.common.item.MonocleItem;
 import io.pengudev.arcana.common.item.ResearchNoteItem;
 import io.pengudev.arcana.common.item.ScannerItem;
 import io.pengudev.arcana.common.item.ScribingToolsItem;
+import io.pengudev.arcana.common.recipe.CustomTags;
 
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraftforge.client.model.generators.ItemModelBuilder;
@@ -36,7 +37,7 @@ public class ArcanaItems {
             .item("goggles_of_revealing", GogglesItem::new)
             .properties(p -> p.stacksTo(1))
             .model((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/research_goggles")))
-            .tag(GogglesItem.CURIOS_HEAD)
+            .tag(CustomTags.CURIOS_HEAD)
             .lang("Goggles of Revealing")
             .register();
 
@@ -48,7 +49,7 @@ public class ArcanaItems {
             .item("research_monocle", MonocleItem::new)
             .properties(p -> p.stacksTo(1))
             .model((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/research_monocle")))
-            .tag(MonocleItem.CURIOS_MONOCLE)
+            .tag(CustomTags.CURIOS_MONOCLE)
             .lang("Research Monocle")
             .register();
 

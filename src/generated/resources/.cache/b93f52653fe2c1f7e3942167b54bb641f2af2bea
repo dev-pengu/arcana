@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-24T00:13:51.779933	Registrate Provider for arcana [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
+// 1.20.1	2026-12-24T13:55:34.524266	Registrate Provider for arcana [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
 061b1871a8dc3af5a0d53ce5e77dc5d9d4387d56 assets/arcana/blockstates/aura_node.json
 6163a28a794d7978eba8752c6e3b5883b4723d40 assets/arcana/blockstates/greatwood_door.json
 ea85e0da9bfc8ed6233dccb39a480a1b68db4df7 assets/arcana/blockstates/greatwood_leaves.json
@@ -13,8 +13,8 @@ df1796e0c15608bad4d251656767a8e71162fbce assets/arcana/blockstates/greatwood_woo
 172e4e58bb5d55c76bcb9b2d3c48937772e61706 assets/arcana/blockstates/stripped_greatwood_log.json
 877ba4368512e9214fe3207932d452f40b357ea3 assets/arcana/blockstates/stripped_greatwood_wood.json
 767b3cb5b3e30ccbebb8ffb27d53db87871382c8 assets/arcana/blockstates/table.json
-589f87db561c8dd174fd38ae284117cdcf74992b assets/arcana/lang/en_ud.json
-683206eb8fcaf7e3a3f36095c3e607598e1a6576 assets/arcana/lang/en_us.json
+b75f4e8d88c3efa10c686e31d560e8523669879f assets/arcana/lang/en_ud.json
+0351fe85e2de15f57ecbc8061f8291fa719556d9 assets/arcana/lang/en_us.json
 af879fe2f1c14934ab0fecf03d903f8eb9ea06f8 assets/arcana/models/block/aura_node.json
 dc2ccf5a454c882f59de0e4a8be9f098db6e9f28 assets/arcana/models/block/greatwood_door_bottom_left.json
 10638ecc6a0b41e12ad3b213e6bc570eb184b4e4 assets/arcana/models/block/greatwood_door_bottom_left_open.json
@@ -128,6 +128,7 @@ dee124e6f9705f434ee37cde8050c55524a6a493 data/arcana/loot_tables/blocks/research
 024ae0cce1e29900d43b4ede1646d2f1ab6a26d7 data/arcana/loot_tables/blocks/stripped_greatwood_wood.json
 b5f0f4462a32f6e398879acead2e2e179fb21116 data/arcana/loot_tables/blocks/table.json
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/arcana/tags/blocks/hungry_node_immune.json
+87afe6bef4f3f78d24d1001ac9de03c6aa22437d data/arcana/tags/blocks/node_replaceable.json
 3e1bb7883991d7623fc68e5092a3ebe8943855de data/arcana/tags/items/greatwood_logs.json
 3e1bb7883991d7623fc68e5092a3ebe8943855de data/arcana/tags/items/magical_logs.json
 deed72e6473b0a23150e226554c39ae38d4e5e75 data/curios/tags/items/head.json

@@ -2,11 +2,11 @@ package io.pengudev.arcana.datagen.worldgen;
 
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.common.node.ArcanaNodeTypes;
+import io.pengudev.arcana.common.recipe.CustomTags;
 import io.pengudev.arcana.common.registry.ArcanaDamageTypes;
 import io.pengudev.arcana.common.registry.ArcanaFeatures;
 import io.pengudev.arcana.common.worldgen.AuraNodeConfiguration;
 import io.pengudev.arcana.node.NodeModifier;
-import io.pengudev.arcana.node.NodeType;
 
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
@@ -15,7 +15,6 @@ import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.worldgen.BootstapContext;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.random.SimpleWeightedRandomList;
 import net.minecraft.util.valueproviders.ConstantInt;
@@ -45,6 +44,8 @@ public class ArcanaWorldgenProvider extends DatapackBuiltinEntriesProvider {
 
     /** On average, one node in this many chunks. */
     private static final int NODE_RARITY = 24;
+    /** One node in this many is special: eldritch, hungry, tainted, unstable and so on. */
+    private static final int SPECIAL_NODE_RARITY = 60;
 
     private static final RegistrySetBuilder BUILDER = new RegistrySetBuilder()
             .add(Registries.CONFIGURED_FEATURE, ArcanaWorldgenProvider::configuredFeatures)
@@ -57,12 +58,9 @@ public class ArcanaWorldgenProvider extends DatapackBuiltinEntriesProvider {
     }
 
     private static void configuredFeatures(BootstapContext<ConfiguredFeature<?, ?>> context) {
-        Map<ResourceLocation, Integer> types = new LinkedHashMap<>();
-        type(types, ArcanaNodeTypes.NORMAL, 87);
-        type(types, ArcanaNodeTypes.SINISTER, 5);
-        type(types, ArcanaNodeTypes.HUNGRY, 3);
-        type(types, ArcanaNodeTypes.TAINTED, 2);
-        type(types, ArcanaNodeTypes.UNSTABLE, 1);
+        List<AuraNodeConfiguration.BiomeOverride> overrides = List.of(new AuraNodeConfiguration.BiomeOverride(
+                context.lookup(Registries.BIOME).getOrThrow(CustomTags.TAINTED_LANDS),
+                ArcanaNodeTypes.TAINTED.id(), 0.5F));
         Map<NodeModifier, Integer> modifiers = new LinkedHashMap<>();
         modifiers.put(NodeModifier.NORMAL, 75);
         modifiers.put(NodeModifier.PALE, 12);
@@ -74,7 +72,8 @@ public class ArcanaWorldgenProvider extends DatapackBuiltinEntriesProvider {
                 .add(ConstantInt.of(3), 15)
                 .build());
         context.register(ArcanaFeatures.AURA_NODE_CONFIGURED, new ConfiguredFeature<>(ArcanaFeatures.AURA_NODE.get(),
-                new AuraNodeConfiguration(types, modifiers, aspectCount, UniformInt.of(15, 50), UniformInt.of(2, 6))));
+                new AuraNodeConfiguration(SPECIAL_NODE_RARITY, overrides, modifiers, aspectCount,
+                        UniformInt.of(15, 50), UniformInt.of(0, 4))));
     }
 
     private static void placedFeatures(BootstapContext<PlacedFeature> context) {
@@ -83,7 +82,7 @@ public class ArcanaWorldgenProvider extends DatapackBuiltinEntriesProvider {
                 configured.getOrThrow(ArcanaFeatures.AURA_NODE_CONFIGURED), List.of(
                         RarityFilter.onAverageOnceEvery(NODE_RARITY),
                         InSquarePlacement.spread(),
-                        HeightmapPlacement.onHeightmap(Heightmap.Types.MOTION_BLOCKING),
+                        HeightmapPlacement.onHeightmap(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES),
                         BiomeFilter.biome())));
     }
 
@@ -92,9 +91,5 @@ public class ArcanaWorldgenProvider extends DatapackBuiltinEntriesProvider {
                 context.lookup(Registries.BIOME).getOrThrow(BiomeTags.IS_OVERWORLD),
                 HolderSet.direct(context.lookup(Registries.PLACED_FEATURE).getOrThrow(ArcanaFeatures.AURA_NODE_PLACED)),
                 GenerationStep.Decoration.TOP_LAYER_MODIFICATION));
-    }
-
-    private static void type(Map<ResourceLocation, Integer> types, NodeType type, int weight) {
-        types.put(type.id(), weight);
     }
 }

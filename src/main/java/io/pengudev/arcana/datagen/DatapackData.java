@@ -10,6 +10,7 @@ import io.pengudev.arcana.datagen.integration.CuriosSlotsProvider;
 import io.pengudev.arcana.datagen.recipe.CraftingRecipeProvider;
 import io.pengudev.arcana.datagen.recipe.WoodRecipesProvider;
 import io.pengudev.arcana.datagen.research.ArcanaResearchProvider;
+import io.pengudev.arcana.datagen.worldgen.ArcanaBiomeTagsProvider;
 import io.pengudev.arcana.datagen.worldgen.ArcanaWorldgenProvider;
 
 import net.minecraft.data.PackOutput;
@@ -34,5 +35,7 @@ public final class DatapackData {
         e.getGenerator().addProvider(e.includeServer(), new ArcanaResearchProvider(output));
         e.getGenerator().addProvider(e.includeServer(), new ArcanaWorldgenProvider(output, e.getLookupProvider()));
         e.getGenerator().addProvider(e.includeServer(), new CuriosSlotsProvider(output));
+        e.getGenerator().addProvider(e.includeServer(),
+                new ArcanaBiomeTagsProvider(output, e.getLookupProvider(), e.getExistingFileHelper()));
     }
 }

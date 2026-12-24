@@ -12,7 +12,7 @@ import static io.pengudev.arcana.common.registry.ArcanaAspects.*;
 
 /**
  * Arcana's node aspect weights. Every node can get any primal. Biomes lean toward the aspects that suit them,
- * deserts toward fire, oceans toward water, and node types toward their own nature: sinister nodes toward
+ * deserts toward fire, oceans toward water, and node types toward their own nature: eldritch nodes toward
  * chaos and darkness.
  */
 public class ArcanaNodeAspectProvider extends NodeAspectProvider {
@@ -86,11 +86,11 @@ public class ArcanaNodeAspectProvider extends NodeAspectProvider {
                 .biome(BiomeTags.IS_END, VACUUM, 10)
                 .biome(BiomeTags.IS_END, ELDRITCH, 5);
 
-        file.type(ArcanaNodeTypes.SINISTER, CHAOS, 40)
-                .type(ArcanaNodeTypes.SINISTER, DARKNESS, 15)
-                .type(ArcanaNodeTypes.SINISTER, DEATH, 10)
-                .type(ArcanaNodeTypes.SINISTER, VACUUM, 5)
-                .type(ArcanaNodeTypes.SINISTER, ORDER, -5)
+        file.type(ArcanaNodeTypes.ELDRITCH, CHAOS, 40)
+                .type(ArcanaNodeTypes.ELDRITCH, DARKNESS, 15)
+                .type(ArcanaNodeTypes.ELDRITCH, DEATH, 10)
+                .type(ArcanaNodeTypes.ELDRITCH, VACUUM, 5)
+                .type(ArcanaNodeTypes.ELDRITCH, ORDER, -5)
 
                 .type(ArcanaNodeTypes.TAINTED, TAINT, 30)
                 .type(ArcanaNodeTypes.TAINTED, CHAOS, 15)
