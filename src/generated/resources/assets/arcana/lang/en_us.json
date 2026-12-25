@@ -74,6 +74,7 @@
   "arcana.command.knowledge_unknown": "Unknown knowledge: %s",
   "arcana.command.knowledge_unlock_cancelled": "Unlocking %s for %s was cancelled",
   "arcana.command.knowledge_unlocked": "Unlocked %s for %s",
+  "arcana.command.knowledge_unlocked_all": "%s now has every knowledge (%s new)",
   "arcana.command.node_aspect": "%s %s/%s",
   "arcana.command.node_aspects_none": "no aspects",
   "arcana.command.node_create_failed": "Couldn't create an aura node at %s",

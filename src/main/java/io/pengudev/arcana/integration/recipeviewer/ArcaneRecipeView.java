@@ -185,7 +185,7 @@ public record ArcaneRecipeView(ArcaneRecipe recipe, List<Ingredient> grid, ItemS
     private void drawLocked(GuiGraphics graphics) {
         graphics.blit(BACKDROP_TEXTURE, RESULT_X - RESULT_FRAME_INSET, RESULT_Y - RESULT_FRAME_INSET, RESULT_X -
                 RESULT_FRAME_INSET, RESULT_Y - RESULT_FRAME_INSET, RESULT_FRAME_SIZE, RESULT_FRAME_SIZE,
-            BACKDROP_TEXTURE_SIZE, BACKDROP_TEXTURE_SIZE);
+                BACKDROP_TEXTURE_SIZE, BACKDROP_TEXTURE_SIZE);
         Font font = Minecraft.getInstance().font;
         List<FormattedCharSequence> lines = new ArrayList<>(font.split(RecipeViewerText.REQUIRES_RESEARCH.text(),
                 LOCKED_TEXT_WIDTH));
@@ -208,7 +208,7 @@ public record ArcaneRecipeView(ArcaneRecipe recipe, List<Ingredient> grid, ItemS
     /** Draws the backdrop, for viewers that draw it themselves. */
     public static void drawBackdrop(GuiGraphics graphics) {
         graphics.blit(BACKDROP_TEXTURE, 0, 0, 0, 0, WIDTH, HEIGHT, BACKDROP_TEXTURE_SIZE,
-            BACKDROP_TEXTURE_SIZE);
+                BACKDROP_TEXTURE_SIZE);
     }
 
     /** Draws every amount label, above the icons, for viewers that draw text themselves. */

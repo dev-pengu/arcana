@@ -10,7 +10,6 @@ import me.shedaniel.rei.api.client.registry.transfer.simple.SimpleTransferHandle
 
 import java.util.List;
 
-
 public class ArcaneCraftingTransferHandler implements TransferHandler {
 
     private final TransferHandler items = SimpleTransferHandler.create(ArcaneCraftingTableMenu.class,
