@@ -36,6 +36,7 @@ import io.pengudev.arcana.common.research.trigger.KnowledgeTriggers;
 import io.pengudev.arcana.common.research.trigger.TriggerProgress;
 import io.pengudev.arcana.common.wand.WornDiscounts;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerAspects;
+import io.pengudev.arcana.integration.recipeviewer.RecipeViewerKnowledge;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -86,7 +87,10 @@ public class ClientPacketHandler {
             }
         });
         on(SyncResearchDataPacket.class, researchAccumulator::accumulate);
-        on(SyncKnowledgePacket.class, packet -> ClientKnowledge.set(packet.unlocked()));
+        on(SyncKnowledgePacket.class, packet -> {
+            ClientKnowledge.set(packet.unlocked());
+            RecipeViewerKnowledge.refresh();
+        });
         on(ResearchPointsPacket.class, packet -> ClientResearchPoints.apply(packet.points(), packet.replace()));
         on(DiscoveredAspectsPacket.class, packet -> {
             ClientResearchPoints.applyDiscovered(packet.aspects(), packet.replace());
@@ -121,6 +125,8 @@ public class ClientPacketHandler {
             if (result == ClientKnowledge.DeltaResult.REQUEST_SYNC) {
                 ArcanaMod.log().warn("Knowledge out of sync with the server, asking for a full sync");
                 NetworkService.sendToServer(new RequestKnowledgeSyncPacket());
+            } else {
+                RecipeViewerKnowledge.refresh();
             }
         });
     }

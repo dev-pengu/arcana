@@ -47,6 +47,11 @@ public enum WandText implements LocalizationText {
     ARCANE_NO_DEVICE("Place a wand or scepter in the device slot"),
     /** Under the faded result of an arcane recipe the device can't pay for. */
     ARCANE_NOT_ENOUGH_VIS("Not enough vis"),
+    /**
+     * Under {@link #ARCANE_NOT_ENOUGH_VIS} on a recipe viewer's fill button, for each primal the device is short of.
+     * Arguments: the primal, how much more vis it needs.
+     */
+    ARCANE_VIS_SHORT("%1$s: %2$s more needed"),
     /** Under {@link #ARCANE_COST} when the device's discounts lower it: the full cost. */
     ARCANE_DISCOUNTED("%s before discounts"),
     /** On worn gear that lowers vis costs. Argument: the percentage off, e.g. 5. */

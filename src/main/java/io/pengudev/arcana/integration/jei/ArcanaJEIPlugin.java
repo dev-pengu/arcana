@@ -3,22 +3,31 @@ package io.pengudev.arcana.integration.jei;
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectStack;
+import io.pengudev.arcana.common.menu.ArcaneCraftingTableMenu;
+import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.common.registry.ArcanaMenus;
 import io.pengudev.arcana.integration.ModIntegration;
+import io.pengudev.arcana.integration.recipeviewer.ArcaneRecipeView;
 import io.pengudev.arcana.integration.recipeviewer.AspectSource;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerAspects;
+import io.pengudev.arcana.integration.recipeviewer.RecipeViewerKnowledge;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.registration.IModIngredientRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.IRecipeTransferRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
 import mezz.jei.api.runtime.IIngredientManager;
 import mezz.jei.api.runtime.IJeiRuntime;
@@ -37,6 +46,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class ArcanaJEIPlugin implements IModPlugin {
 
     private static @Nullable IIngredientManager ingredients;
+    private static @Nullable IRecipeManager recipes;
+    private static List<ArcaneRecipeView> arcane = List.of();
     private static boolean refresherAdded;
 
     /**
@@ -74,7 +85,22 @@ public class ArcanaJEIPlugin implements IModPlugin {
             return;
         }
         registration.addRecipeCategories(new AspectSourceCategory(
-                registration.getJeiHelpers().getGuiHelper(), AspectSource.maxRows(AspectSource.all())));
+                registration.getJeiHelpers().getGuiHelper(), AspectSource.maxRows(AspectSource.all())),
+                new ArcaneCraftingCategory(registration.getJeiHelpers().getGuiHelper()));
+    }
+
+    @Override
+    public void registerRecipeTransferHandlers(IRecipeTransferRegistration registration) {
+        if (inactive()) {
+            return;
+        }
+        registration.addRecipeTransferHandler(new ArcaneCraftingTransferHandler(registration.getTransferHelper()),
+                ArcaneCraftingCategory.TYPE);
+        registration.addRecipeTransferHandler(ArcaneCraftingTableMenu.class, ArcanaMenus.ARCANE_CRAFTING_TABLE.get(),
+                RecipeTypes.CRAFTING, ArcaneCraftingTableMenu.GRID_START,
+                ArcaneCraftingTableMenu.GRID_END - ArcaneCraftingTableMenu.GRID_START,
+                ArcaneCraftingTableMenu.INVENTORY_START,
+                ArcaneCraftingTableMenu.HOTBAR_END - ArcaneCraftingTableMenu.INVENTORY_START);
     }
 
     @Override
@@ -82,6 +108,8 @@ public class ArcanaJEIPlugin implements IModPlugin {
         if (inactive()) {
             return;
         }
+        ItemStack table = new ItemStack(ArcanaBlocks.ARCANE_CRAFTING_TABLE.get());
+        registration.addRecipeCatalyst(table, ArcaneCraftingCategory.TYPE, RecipeTypes.CRAFTING);
     }
 
     @Override
@@ -92,6 +120,8 @@ public class ArcanaJEIPlugin implements IModPlugin {
         }
         RegistryAccess access = level.registryAccess();
         registration.addRecipes(AspectSourceCategory.TYPE, AspectSource.all());
+        arcane = ArcaneRecipeView.all(level.getRecipeManager(), access);
+        registration.addRecipes(ArcaneCraftingCategory.TYPE, arcane);
     }
 
     @Override
@@ -100,16 +130,38 @@ public class ArcanaJEIPlugin implements IModPlugin {
             return;
         }
         ingredients = jeiRuntime.getIngredientManager();
+        recipes = jeiRuntime.getRecipeManager();
         if (!refresherAdded) {
             refresherAdded = true;
             RecipeViewerAspects.onDiscoveriesChanged(ArcanaJEIPlugin::refreshAspects);
+            RecipeViewerKnowledge.onKnowledgeChanged(ArcanaJEIPlugin::refreshArcane);
         }
         refreshAspects();
+        refreshArcane();
     }
 
     @Override
     public void onRuntimeUnavailable() {
         ingredients = null;
+        recipes = null;
+    }
+
+    private static void refreshArcane() {
+        IRecipeManager manager = recipes;
+        if (manager == null) {
+            return;
+        }
+        List<ArcaneRecipeView> hide = new ArrayList<>();
+        List<ArcaneRecipeView> show = new ArrayList<>();
+        for (ArcaneRecipeView view : arcane) {
+            (view.isShown() ? show : hide).add(view);
+        }
+        if (!hide.isEmpty()) {
+            manager.hideRecipes(ArcaneCraftingCategory.TYPE, hide);
+        }
+        if (!show.isEmpty()) {
+            manager.unhideRecipes(ArcaneCraftingCategory.TYPE, show);
+        }
     }
 
     /** Takes undiscovered aspects out of JEI's list, and puts newly discovered ones in. */

@@ -1,8 +1,6 @@
 package io.pengudev.arcana.common.registry;
 
 import io.pengudev.arcana.Constants;
-import io.pengudev.arcana.aspect.AspectList;
-import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.common.block.ArcaneCraftingTableBlock;
 import io.pengudev.arcana.common.block.ResearchTableBlock;
 import io.pengudev.arcana.common.blockentity.ArcaneCraftingTableBlockEntity;
