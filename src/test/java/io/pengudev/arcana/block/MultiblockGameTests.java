@@ -251,4 +251,30 @@ public class MultiblockGameTests {
         }
         helper.succeed();
     }
+
+    /** One stone, clicked with a wand, that needs the test knowledge and turns into glass. */
+    private static final Multiblock LOCKED = Multiblock.builder(Constants.resource("test_locked"))
+            .layers(List.of(List.of("S")))
+            .key('S', MultiblockKey.block(() -> Blocks.STONE))
+            .activator(ArcanaWandItems.WAND, stack -> stack.is(ArcanaWandItems.WAND.get()))
+            .knowledge(new ResourceLocation("arcana_test", "arcane_recipe"))
+            .name(() -> Component.literal("Glass"))
+            .former((level, match, clicked, player, item) -> level.setBlockAndUpdate(clicked,
+                    Blocks.GLASS.defaultBlockState()))
+            .build();
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void onlyPlayersWithTheKnowledgeAssembleIt(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        helper.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        ServerPlayer player = player(helper);
+        MultiblockAssembly.assemble(helper.getLevel(), pos, player, wandWithFire(0), List.of(LOCKED));
+        checkEquals(helper, Blocks.STONE, helper.getLevel().getBlockState(pos).getBlock(), "not without it");
+
+        ArcanaAPI.get().knowledge().forceUnlock(player, Objects.requireNonNull(
+                ArcanaAPI.get().knowledge().get(new ResourceLocation("arcana_test", "arcane_recipe"))));
+        MultiblockAssembly.assemble(helper.getLevel(), pos, player, wandWithFire(0), List.of(LOCKED));
+        checkEquals(helper, Blocks.GLASS, helper.getLevel().getBlockState(pos).getBlock(), "assembled with it");
+        helper.succeed();
+    }
 }

@@ -1,0 +1,21 @@
+{
+  "aspects": [
+    {
+      "amount": 3.0,
+      "aspect": "arcana:senses"
+    },
+    {
+      "amount": 2.0,
+      "aspect": "arcana:aura"
+    },
+    {
+      "amount": 2.0,
+      "aspect": "arcana:light"
+    }
+  ],
+  "complexity": 2,
+  "prerequisites": [
+    "arcana:arcane_crafting"
+  ],
+  "unlock": "research"
+}

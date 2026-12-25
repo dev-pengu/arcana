@@ -2,6 +2,7 @@ package io.pengudev.arcana.datagen.research;
 
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.common.registry.ArcanaItems;
 import io.pengudev.arcana.common.registry.ArcanaMultiblocks;
 import io.pengudev.arcana.common.research.trigger.AdvancementTrigger;
 import io.pengudev.arcana.common.research.trigger.AnyOfTrigger;
@@ -42,6 +43,11 @@ public class ArcanaResearchProvider extends ResearchProvider {
                 .aspects(aspect(ORDER, 4), aspect(EARTH, 2), aspect(FIRE, 2))
                 .complexity(2)
                 .milestone()
+                .build();
+        ResourceLocation goggles = knowledge("goggles_of_revealing")
+                .prerequisites(arcaneCrafting)
+                .aspects(aspect(SENSES, 3), aspect(AURA, 2), aspect(LIGHT, 2))
+                .complexity(2)
                 .build();
         ResourceLocation elementalAttunement = knowledge("elemental_attunement")
                 .prerequisites(aspectTheory)
@@ -129,20 +135,38 @@ public class ArcanaResearchProvider extends ResearchProvider {
                                 "Six aspects are primal; the rest combine two others.",
                                 "Aspects can be read, drawn out and stored."))
                 .build();
-        entry("arcane_crafting", basics)
+        ResourceLocation arcaneCraftingEntry = entry("arcane_crafting", basics)
                 .knowledge(arcaneCrafting)
                 .parents(aspectTheoryEntry)
                 .at(2, 0)
-                .icon(Items.CRAFTING_TABLE)
+                .icon(ArcanaBlocks.ARCANE_CRAFTING_TABLE.get())
                 .name(Component.literal("Arcane Crafting"))
                 .description(Component.literal("Crafting, with a little more magic."))
                 .hidden()
                 .page(textPage("Arcane Crafting",
-                        "With a grasp of aspects, ordinary crafting can be bent to arcane ends."),
-                        recipePage(new ResourceLocation("crafting_table"),
-                                "A placeholder until the arcane workbench has a recipe."),
-                        summaryPage("In short", "Arcane crafting needs an arcane workbench.",
-                                "Some recipes take aspects as well as items."))
+                        "With a grasp of aspects, ordinary crafting can be bent to arcane ends. Some recipes " +
+                                "take vis as well as items, drawn from a wand or scepter as the work is done."),
+                        multiblockPage(ArcanaMultiblocks.ARCANE_CRAFTING_TABLE,
+                                "Strike a table with a wand to make it an arcane crafting table. Set the wand in " +
+                                        "the table to pay for arcane recipes; it still crafts as an ordinary " +
+                                        "table, too."),
+                        summaryPage("In short", "Arcane crafting needs an arcane crafting table.",
+                                "Some recipes cost vis as well as items.",
+                                "The vis comes from the wand or scepter in the table."))
+                .build();
+        entry("goggles_of_revealing", basics)
+                .knowledge(goggles)
+                .parents(arcaneCraftingEntry)
+                .at(4, -2)
+                .icon(ArcanaItems.GOGGLES_OF_REVEALING.get())
+                .name(Component.literal("Goggles of Revealing"))
+                .description(Component.literal("See what the eye alone cannot."))
+                .page(textPage("Goggles of Revealing",
+                        "Lenses taken from a pair of scanners show the aura as it truly is. Worn, they " +
+                                "reveal nodes in full, with their aspects and vis, and ease the strain of " +
+                                "working vis: everything costs a little less."),
+                        recipePage(Constants.resource("goggles_of_revealing"),
+                                "Made at the arcane crafting table, with a little of every primal vis."))
                 .build();
         entry("elemental_attunement", basics)
                 .knowledge(elementalAttunement)

@@ -1,6 +1,8 @@
 package io.pengudev.arcana.common.registry;
 
 import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.aspect.AspectList;
+import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.common.block.ArcaneCraftingTableBlock;
 import io.pengudev.arcana.common.block.ResearchTableBlock;
 import io.pengudev.arcana.common.blockentity.ArcaneCraftingTableBlockEntity;
@@ -50,6 +52,7 @@ public final class ArcanaMultiblocks {
             .layers(List.of(List.of("T")))
             .key('T', MultiblockKey.block(ArcanaBlocks.TABLE))
             .activator(ArcanaWandItems.WAND, ArcaneCraftingTableBlockEntity::isCraftingDevice)
+            .knowledge(Constants.resource("arcane_crafting"))
             .name(() -> ArcanaBlocks.ARCANE_CRAFTING_TABLE.get().getName())
             .former(ArcaneCraftingTableBlock::formFromTable)
             .build();

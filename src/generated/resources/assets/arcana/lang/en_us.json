@@ -1,4 +1,5 @@
 {
+  "arcana.arcanum.gui.aspect_amount": "%1$s: %2$s",
   "arcana.arcanum.gui.back_to_tabs": "Back to research",
   "arcana.arcanum.gui.bookmark_recipe": "Recipe",
   "arcana.arcanum.gui.bookmark_summary": "Summary",
@@ -247,6 +248,7 @@
   "arcana.wand.missing_parts": "Missing its core or cap",
   "arcana.wand.not_enough_vis_to_assemble": "Not enough vis to assemble %s",
   "arcana.wand.tier": "Tier %s",
+  "arcana.wand.unknown_multiblock": "You don't know how to make %s yet",
   "arcana.wand.vis_amount": "%s: %s / %s",
   "arcana.wand.vis_capacity": "Vis capacity: %s",
   "arcana.wand.vis_storage": "Vis storage: %s",

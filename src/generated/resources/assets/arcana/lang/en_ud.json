@@ -1,4 +1,5 @@
 {
+  "arcana.arcanum.gui.aspect_amount": "%2$s :%1$s",
   "arcana.arcanum.gui.back_to_tabs": "ɥɔɹɐǝsǝɹ oʇ ʞɔɐᗺ",
   "arcana.arcanum.gui.bookmark_recipe": "ǝdıɔǝᴚ",
   "arcana.arcanum.gui.bookmark_summary": "ʎɹɐɯɯnS",
@@ -247,6 +248,7 @@
   "arcana.wand.missing_parts": "dɐɔ ɹo ǝɹoɔ sʇı buıssıW",
   "arcana.wand.not_enough_vis_to_assemble": "%s ǝןqɯǝssɐ oʇ sıʌ ɥbnouǝ ʇoN",
   "arcana.wand.tier": "%s ɹǝı⟘",
+  "arcana.wand.unknown_multiblock": "ʇǝʎ %s ǝʞɐɯ oʇ ʍoɥ ʍouʞ ʇ,uop noʎ",
   "arcana.wand.vis_amount": "%s / %s :%s",
   "arcana.wand.vis_capacity": "%s :ʎʇıɔɐdɐɔ sıΛ",
   "arcana.wand.vis_storage": "%s :ǝbɐɹoʇs sıΛ",

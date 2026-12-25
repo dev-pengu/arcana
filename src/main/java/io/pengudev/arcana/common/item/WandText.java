@@ -35,6 +35,8 @@ public enum WandText implements LocalizationText {
     CANT_CRAFT("Can't be used for arcane crafting"),
     /** On a device that can't cast spells. */
     CANT_CAST("Can't cast spells"),
+    /** Clicking a multiblock whose knowledge the player lacks. Argument: what it makes. */
+    UNKNOWN_MULTIBLOCK("You don't know how to make %s yet"),
     /** Shown when a device lacks the vis to assemble a multiblock. Argument: what the multiblock makes. */
     NOT_ENOUGH_VIS_TO_ASSEMBLE("Not enough vis to assemble %s"),
     /** A primal hex's tooltip at the arcane crafting table. Arguments: the primal, the vis the recipe costs. */

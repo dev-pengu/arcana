@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-25T11:53:53.125616	Registrate Provider for arcana [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
+// 1.20.1	2026-12-25T12:18:35.594338	Registrate Provider for arcana [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
 5cf136bb67176eaffaa1242d9df239d5b3dbc7ad assets/arcana/blockstates/arcane_crafting_table.json
 061b1871a8dc3af5a0d53ce5e77dc5d9d4387d56 assets/arcana/blockstates/aura_node.json
 6163a28a794d7978eba8752c6e3b5883b4723d40 assets/arcana/blockstates/greatwood_door.json
@@ -14,8 +14,8 @@ df1796e0c15608bad4d251656767a8e71162fbce assets/arcana/blockstates/greatwood_woo
 172e4e58bb5d55c76bcb9b2d3c48937772e61706 assets/arcana/blockstates/stripped_greatwood_log.json
 877ba4368512e9214fe3207932d452f40b357ea3 assets/arcana/blockstates/stripped_greatwood_wood.json
 767b3cb5b3e30ccbebb8ffb27d53db87871382c8 assets/arcana/blockstates/table.json
-35cb8d47532c0cf773c3104e108cfdcd80f9b8fb assets/arcana/lang/en_ud.json
-8a6ac83057235c32d73a4f76042d7e7363035c0d assets/arcana/lang/en_us.json
+cf0ed2b53dc04a764bf6b35bcbce51e3beb28370 assets/arcana/lang/en_ud.json
+55d2e5720aba073876093be946b862742f7fa69e assets/arcana/lang/en_us.json
 af879fe2f1c14934ab0fecf03d903f8eb9ea06f8 assets/arcana/models/block/aura_node.json
 dc2ccf5a454c882f59de0e4a8be9f098db6e9f28 assets/arcana/models/block/greatwood_door_bottom_left.json
 10638ecc6a0b41e12ad3b213e6bc570eb184b4e4 assets/arcana/models/block/greatwood_door_bottom_left_open.json

@@ -55,6 +55,7 @@ public final class Multiblock {
     private final Supplier<? extends Item> activator;
     private final Predicate<ItemStack> activates;
     private final AspectList visCost;
+    private final List<ResourceLocation> knowledge;
     private final Supplier<Component> name;
     private final Former former;
     private final @Nullable Supplier<Component> incomplete;
@@ -91,6 +92,7 @@ public final class Multiblock {
         Former former = Objects.requireNonNull(builder.former, "former");
         Supplier<Component> incomplete = builder.incomplete;
         this.visCost = builder.visCost;
+        this.knowledge = List.copyOf(builder.knowledge);
         this.activates = activates != null ? activates : stack -> stack.is(activator.get());
         this.id = id;
         this.layers = layers.stream().map(List::copyOf).toList();
@@ -126,6 +128,13 @@ public final class Multiblock {
      */
     public AspectList visCost() {
         return visCost;
+    }
+
+    /**
+     * Returns the knowledge a player needs, every piece of it, to assemble the structure. Empty if anyone can.
+     */
+    public List<ResourceLocation> knowledge() {
+        return knowledge;
     }
 
     /** Returns whether clicking the structure with this stack assembles it. */
@@ -245,6 +254,7 @@ public final class Multiblock {
      *         .key('P', MultiblockKey.block(MyBlocks.PEDESTAL))
      *         .activator(MyItems.WAND, stack -> stack.getItem() instanceof MagicDevice)
      *         .visCost(AspectList.of(new AspectStack(ArcanaAspects.ORDER, 20)))
+     *         .knowledge(new ResourceLocation("mymod", "altars"))
      *         .name(() -> Component.translatable("block.mymod.altar"))
      *         .former(MyAltar::form)
      *         .build();
@@ -258,6 +268,7 @@ public final class Multiblock {
         private @Nullable Supplier<? extends Item> activator;
         private @Nullable Predicate<ItemStack> activates;
         private AspectList visCost = AspectList.EMPTY;
+        private final List<ResourceLocation> knowledge = new ArrayList<>();
         private @Nullable Supplier<Component> name;
         private @Nullable Former former;
         private @Nullable Supplier<Component> incomplete;
@@ -307,6 +318,15 @@ public final class Multiblock {
          */
         public Builder visCost(AspectList cost) {
             this.visCost = Objects.requireNonNull(cost, "cost");
+            return this;
+        }
+
+        /**
+         * Knowledge a player needs to assemble it; call again for more, all of which are needed. A player
+         * without it who clicks the finished structure is told they don't know how to make it yet.
+         */
+        public Builder knowledge(ResourceLocation knowledge) {
+            this.knowledge.add(Objects.requireNonNull(knowledge, "knowledge"));
             return this;
         }
 

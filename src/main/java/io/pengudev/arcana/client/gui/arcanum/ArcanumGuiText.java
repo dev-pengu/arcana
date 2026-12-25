@@ -32,6 +32,8 @@ public enum ArcanumGuiText implements LocalizationText {
     UNKNOWN_MULTIBLOCK("Unknown multiblock: %s"),
     /** A line of a multiblock's tooltip. Arguments: how many, and the block. */
     MULTIBLOCK_NEEDS("%s × %s"),
+    /** Hovering an aspect on a recipe or multiblock page. Arguments: the aspect, how much of it. */
+    ASPECT_AMOUNT("%1$s: %2$s"),
     /** Heads a locked entry's knowledge trigger in its tooltip. */
     DISCOVER("Discover:"),
     /** Stands for a knowledge trigger that doesn't describe itself. */

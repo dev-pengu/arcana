@@ -1,7 +1,9 @@
 package io.pengudev.arcana.client.gui.arcanum.page;
 
+import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.client.arcanum.PageElement;
 import io.pengudev.arcana.client.arcanum.PageLayout;
+import io.pengudev.arcana.client.arcanum.RecipeDisplay.AspectSlot;
 import io.pengudev.arcana.client.gui.arcanum.ArcanumGuiText;
 import io.pengudev.arcana.client.gui.arcanum.ArcanumTextures;
 import io.pengudev.arcana.multiblock.Multiblock;
@@ -10,6 +12,7 @@ import io.pengudev.arcana.multiblock.MultiblockKey;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
@@ -32,7 +35,8 @@ import java.util.Map;
  * Draws a multiblock page's picture: the item to click the structure with, in the spiked circle,
  * above the structure standing on the isometric grid. The grid is three blocks square; a structure
  * wider than that is drawn smaller to fit, and one too tall for the page is drawn smaller still.
- * A key that is a tag shows each of its blocks in turn.
+ * A key that is a tag shows each of its blocks in turn. A multiblock that costs vis to assemble shows the cost
+ * in a row under the grid.
  */
 public final class MultiblockRenderer implements PageElement.Renderer {
 
@@ -52,6 +56,7 @@ public final class MultiblockRenderer implements PageElement.Renderer {
     private static final int GRID_CELLS = 3;
 
     private static final int GAP = 2;
+    private static final int ASPECT_SIZE = 12;
     private static final int TITLE_ROOM = 19;
     private static final int MAX_HEIGHT = PageLayout.PAGE_HEIGHT - TITLE_ROOM;
     private static final float ELEVATION = 30;
@@ -64,6 +69,7 @@ public final class MultiblockRenderer implements PageElement.Renderer {
     private final float zoom;
     private final float blockSize;
     private final float rise;
+    private final List<AspectSlot> cost;
 
     public MultiblockRenderer(Multiblock multiblock) {
         this.multiblock = multiblock;
@@ -71,14 +77,29 @@ public final class MultiblockRenderer implements PageElement.Renderer {
         this.cells = Math.max(GRID_CELLS, Math.max(multiblock.width(), multiblock.depth()));
         float fullBlock = (float) (GRID_WIDTH / GRID_CELLS / Math.sqrt(2)) * GRID_CELLS / cells;
         float fullRise = multiblock.height() * fullBlock * (float) Math.cos(Math.toRadians(ELEVATION));
-        float room = MAX_HEIGHT - CIRCLE_HEIGHT - GAP;
+        List<AspectStack> vis = new ArrayList<>();
+        multiblock.visCost().forEach(vis::add);
+        this.cost = AspectSlot.row(vis, PageLayout.PAGE_WIDTH, 0, ASPECT_SIZE);
+        float room = MAX_HEIGHT - CIRCLE_HEIGHT - GAP - costHeight();
         this.zoom = Math.min(1, room / (fullRise + GRID_HEIGHT));
         this.blockSize = fullBlock * zoom;
         this.rise = fullRise * zoom;
     }
 
     public int height() {
+        return structureBottom() + costHeight();
+    }
+
+    private int structureBottom() {
         return CIRCLE_HEIGHT + GAP + (int) Math.ceil(rise + GRID_HEIGHT * zoom);
+    }
+
+    private int costHeight() {
+        return cost.isEmpty() ? 0 : GAP + ASPECT_SIZE + AspectSlot.AMOUNT_HEIGHT;
+    }
+
+    private int costTop(int y) {
+        return y + structureBottom() + GAP;
     }
 
     private int gridTop(int y) {
@@ -109,6 +130,11 @@ public final class MultiblockRenderer implements PageElement.Renderer {
         graphics.pose().popPose();
 
         renderStructure(graphics, centreX, gridTop + GRID_HEIGHT * zoom / 2);
+
+        Font font = Minecraft.getInstance().font;
+        for (AspectSlot aspect : cost) {
+            RecipeDisplayRenderer.renderAspect(graphics, font, aspect, x + aspect.x(), costTop(y) + aspect.y());
+        }
     }
 
     private void renderStructure(GuiGraphics graphics, float centreX, float centreY) {
@@ -144,12 +170,18 @@ public final class MultiblockRenderer implements PageElement.Renderer {
     public void renderTooltip(GuiGraphics graphics, int x, int y, int mouseX, int mouseY) {
         int itemLeft = circleLeft(x) + CIRCLE_CENTRE_X - ITEM_SIZE / 2;
         int itemTop = y + CIRCLE_CENTRE_Y - ITEM_SIZE / 2;
-        if (mouseX >= itemLeft && mouseX < itemLeft + ITEM_SIZE && mouseY >= itemTop
-                && mouseY < itemTop + ITEM_SIZE) {
+        if (mouseX >= itemLeft && mouseX < itemLeft + ITEM_SIZE && mouseY >= itemTop && mouseY < itemTop + ITEM_SIZE) {
             graphics.renderTooltip(Minecraft.getInstance().font, activator, mouseX, mouseY);
             return;
         }
-        if (mouseY >= y + CIRCLE_HEIGHT && mouseY < y + height()) {
+        for (AspectSlot aspect : cost) {
+            if (RecipeDisplayRenderer.over(aspect, x + aspect.x(), costTop(y) + aspect.y(), mouseX, mouseY)) {
+                RecipeDisplayRenderer.renderAspectTooltip(graphics, Minecraft.getInstance().font, aspect, mouseX,
+                        mouseY);
+                return;
+            }
+        }
+        if (mouseY >= y + CIRCLE_HEIGHT && mouseY < y + structureBottom()) {
             graphics.renderComponentTooltip(Minecraft.getInstance().font, needs(), mouseX, mouseY);
         }
     }

@@ -1,12 +1,17 @@
 package io.pengudev.arcana.client.gui.arcanum.page;
 
 import io.pengudev.arcana.ArcanaMod;
+import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.client.arcanum.RecipeDisplay;
+import io.pengudev.arcana.client.arcanum.RecipeDisplay.AspectSlot;
 import io.pengudev.arcana.client.arcanum.RecipeDisplay.Backdrop;
 import io.pengudev.arcana.client.arcanum.RecipeDisplay.Factory;
 import io.pengudev.arcana.client.arcanum.RecipeDisplay.Slot;
 import io.pengudev.arcana.client.event.RegisterRecipeDisplaysEvent;
 import io.pengudev.arcana.client.gui.arcanum.ArcanumTextures;
+import io.pengudev.arcana.common.recipe.arcane.ArcaneCrafting;
+import io.pengudev.arcana.common.registry.ArcanaRecipes;
+import io.pengudev.arcana.recipe.ArcaneRecipe;
 
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
@@ -28,7 +33,7 @@ import java.util.Map;
 
 /**
  * How each recipe type is drawn on a recipe page. Crafting and the cooking types (smelting,
- * blasting, smoking and campfire cooking) are drawn on their backdrops from the overlay texture;
+ * blasting, smoking and campfire cooking) and arcane crafting are drawn on their backdrops from the overlay texture;
  * any other type shows its ingredients in rows. Other mods register displays for their own types
  * with {@link RegisterRecipeDisplaysEvent}.
  */
@@ -39,6 +44,12 @@ public final class RecipeDisplays {
     private static final int SLOT_STEP = 24;
     private static final int FALLBACK_PER_ROW = 4;
     private static final int FALLBACK_STEP = 20;
+    private static final int ARCANE_SIZE = 84;
+    private static final int ARCANE_GRID_INSET = 10;
+    private static final int ASPECT_GAP = 2;
+    private static final int ARCANE_ASPECT_SIZE = 12;
+    private static final int ARCANE_ASPECT_SPACING = 6;
+    private static final float ARCANE_SCALE = 0.85F;
 
     static {
         FACTORIES.put(RecipeType.CRAFTING, (Factory<Recipe<?>>) (recipe, registries) -> crafting(recipe));
@@ -49,8 +60,10 @@ public final class RecipeDisplays {
         FACTORIES.put(RecipeType.CAMPFIRE_COOKING, cooking);
     }
 
-    /** Lets other mods register their displays. Called once, during client setup. */
+    /** Registers Arcana's own displays, then lets other mods register theirs. Called once, during client setup. */
     public static void postRegisterEvent() {
+        FACTORIES.put(ArcanaRecipes.ARCANE_CRAFTING.get(),
+                (Factory<ArcaneRecipe>) (recipe, registries) -> arcane(recipe));
         ModLoader.get().postEventWrapContainerInModOrder(new RegisterRecipeDisplaysEvent(FACTORIES::put));
     }
 
@@ -82,6 +95,31 @@ public final class RecipeDisplays {
             slots.add(Slot.of(4 + i % columns * SLOT_STEP, 4 + i / columns * SLOT_STEP, ingredients.get(i)));
         }
         return new RecipeDisplay(new Backdrop(ArcanumTextures.BACKDROPS, 0, 0, 145, 1, 72, 72), 72, 72, slots);
+    }
+
+    /**
+     * The 3x3 grid on the arcane rune circle, as in a crafting table, with the vis it costs in a row of ink icons
+     * with their amounts under it, in the arcane crafting table's order; drawn a little small to leave room for the
+     * page's title.
+     */
+    public static RecipeDisplay arcane(ArcaneRecipe recipe) {
+        NonNullList<Ingredient> ingredients = recipe.getIngredients();
+        int columns = recipe instanceof IShapedRecipe<?> shaped ? shaped.getRecipeWidth() : 3;
+        List<Slot> slots = new ArrayList<>();
+        for (int i = 0; i < ingredients.size() && i < 9; i++) {
+            slots.add(Slot.of(ARCANE_GRID_INSET + i % columns * SLOT_STEP,
+                    ARCANE_GRID_INSET + i / columns * SLOT_STEP, ingredients.get(i)));
+        }
+        List<AspectStack> vis = ArcaneCrafting.PRIMALS.get().stream()
+                .filter(primal -> recipe.visCost().get(primal) > 0)
+                .map(primal -> new AspectStack(primal, recipe.visCost().get(primal)))
+                .toList();
+        int height = vis.isEmpty() ? ARCANE_SIZE :
+                ARCANE_SIZE + ASPECT_GAP + ARCANE_ASPECT_SIZE + AspectSlot.AMOUNT_HEIGHT;
+        return new RecipeDisplay(new Backdrop(ArcanumTextures.BACKDROPS, 0, 0, 73, 75, ARCANE_SIZE, ARCANE_SIZE),
+                ARCANE_SIZE, height, slots,
+                AspectSlot.row(vis, ARCANE_SIZE, ARCANE_SIZE + ASPECT_GAP, ARCANE_ASPECT_SIZE, ARCANE_ASPECT_SPACING),
+                ARCANE_SCALE);
     }
 
     /** The input in the furnace's frame, over the flames. */

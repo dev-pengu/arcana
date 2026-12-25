@@ -1,8 +1,8 @@
-package io.pengudev.arcana.datagen.recipe.builder;
+package io.pengudev.arcana.datagen.recipe;
 
+import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaItems;
-import io.pengudev.arcana.datagen.recipe.ArcanaRecipeProvider;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.data.PackOutput;
@@ -36,6 +36,7 @@ public class MagicalDeviceRecipeProvider extends ArcanaRecipeProvider {
                 .define('L', Items.LEATHER)
                 .define('G', Items.INGOTS_GOLD)
                 .define('S', ArcanaItems.SCANNER)
+                .knowledge(Constants.resource("goggles_of_revealing"))
                 .save(consumer);
     }
 

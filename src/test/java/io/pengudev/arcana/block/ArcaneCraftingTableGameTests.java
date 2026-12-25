@@ -32,6 +32,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import com.mojang.authlib.GameProfile;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -60,10 +61,20 @@ public class ArcaneCraftingTableGameTests {
         return device.getCapability(VisHandler.CAPABILITY).resolve().orElseThrow().getVis();
     }
 
-    /** Has a player right-click the top of the block at the position with the stack. */
+    /**
+     * Has a player who knows arcane crafting right-click the top of the block at the position with the stack.
+     */
     private static ItemStack click(GameTestHelper helper, BlockPos pos, ItemStack stack) {
+        return click(helper, pos, stack, true);
+    }
+
+    private static ItemStack click(GameTestHelper helper, BlockPos pos, ItemStack stack, boolean knowsCrafting) {
         ServerPlayer player = FakePlayerFactory.get(helper.getLevel(),
                 new GameProfile(UUID.randomUUID(), "arcana_test"));
+        if (knowsCrafting) {
+            ArcanaAPI.get().knowledge().forceUnlock(player, Objects.requireNonNull(
+                    ArcanaAPI.get().knowledge().get(Constants.resource("arcane_crafting"))));
+        }
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         BlockPos absolute = helper.absolutePos(pos);
         player.gameMode.useItemOn(player, helper.getLevel(), stack, InteractionHand.MAIN_HAND,
@@ -80,6 +91,17 @@ public class ArcaneCraftingTableGameTests {
         helper.assertBlockPresent(ArcanaBlocks.ARCANE_CRAFTING_TABLE.get(), TABLE);
         checkEquals(helper, 1, after.getCount(), "the wand is kept");
         checkEquals(helper, before, vis(after), "no vis is spent");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void convertingATableNeedsArcaneCraftingKnowledge(GameTestHelper helper) {
+        helper.setBlock(TABLE, ArcanaBlocks.TABLE.get());
+        ItemStack after = click(helper, TABLE, device(ArcanaWandItems.WAND.get()), false);
+        helper.assertBlockPresent(ArcanaBlocks.TABLE.get(), TABLE);
+        checkEquals(helper, 1, after.getCount(), "the wand is kept");
+        checkEquals(helper, List.of(Constants.resource("arcane_crafting")),
+                ArcanaMultiblocks.ARCANE_CRAFTING_TABLE.knowledge(), "the table's knowledge");
         helper.succeed();
     }
 

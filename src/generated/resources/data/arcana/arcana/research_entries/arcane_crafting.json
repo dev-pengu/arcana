@@ -3,7 +3,7 @@
     "text": "Crafting, with a little more magic."
   },
   "hidden": true,
-  "icon": "minecraft:crafting_table",
+  "icon": "arcana:arcane_crafting_table",
   "knowledge": "arcana:arcane_crafting",
   "name": {
     "text": "Arcane Crafting"
@@ -12,20 +12,21 @@
     {
       "type": "arcana:text",
       "show_title_separator": true,
-      "text": "With a grasp of aspects, ordinary crafting can be bent to arcane ends.",
+      "text": "With a grasp of aspects, ordinary crafting can be bent to arcane ends. Some recipes take vis as well as items, drawn from a wand or scepter as the work is done.",
       "title": "Arcane Crafting",
       "use_markdown_in_title": false
     },
     {
-      "type": "arcana:recipe",
-      "recipe_id": "minecraft:crafting_table",
-      "text": "A placeholder until the arcane workbench has a recipe."
+      "type": "arcana:multiblock",
+      "multiblock": "arcana:arcane_crafting_table",
+      "text": "Strike a table with a wand to make it an arcane crafting table. Set the wand in the table to pay for arcane recipes; it still crafts as an ordinary table, too."
     },
     {
       "type": "arcana:summary",
       "points": [
-        "Arcane crafting needs an arcane workbench.",
-        "Some recipes take aspects as well as items."
+        "Arcane crafting needs an arcane crafting table.",
+        "Some recipes cost vis as well as items.",
+        "The vis comes from the wand or scepter in the table."
       ],
       "title": "In short"
     }

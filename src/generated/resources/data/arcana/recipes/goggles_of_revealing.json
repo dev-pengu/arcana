@@ -12,6 +12,9 @@
       "item": "arcana:scanner"
     }
   },
+  "knowledge": [
+    "arcana:goggles_of_revealing"
+  ],
   "pattern": [
     "LGL",
     "L L",
