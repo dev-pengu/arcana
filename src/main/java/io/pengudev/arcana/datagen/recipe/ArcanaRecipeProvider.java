@@ -2,6 +2,7 @@ package io.pengudev.arcana.datagen.recipe;
 
 import io.pengudev.arcana.datagen.recipe.builder.ArcaneShapedRecipeBuilder;
 import io.pengudev.arcana.datagen.recipe.builder.ArcaneShapelessRecipeBuilder;
+
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.ItemPredicate;

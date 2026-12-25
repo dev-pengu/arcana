@@ -45,6 +45,8 @@ public enum WandText implements LocalizationText {
     ARCANE_NO_DEVICE("Place a wand or scepter in the device slot"),
     /** Under the faded result of an arcane recipe the device can't pay for. */
     ARCANE_NOT_ENOUGH_VIS("Not enough vis"),
+    /** Under {@link #ARCANE_COST} when the device's discounts lower it: the full cost. */
+    ARCANE_DISCOUNTED("%s before discounts"),
     /** On a device whose core or cap is missing or no longer registered. */
     MISSING_PARTS("Missing its core or cap"),
     ;

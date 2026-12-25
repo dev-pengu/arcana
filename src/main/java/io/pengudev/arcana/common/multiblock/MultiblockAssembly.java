@@ -4,6 +4,7 @@ import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.common.item.WandText;
 import io.pengudev.arcana.common.registry.ArcanaMultiblocks;
+import io.pengudev.arcana.common.wand.VisCosts;
 import io.pengudev.arcana.multiblock.Multiblock;
 import io.pengudev.arcana.multiblock.MultiblockMatch;
 import io.pengudev.arcana.vis.VisHandler;
@@ -80,11 +81,15 @@ public final class MultiblockAssembly {
         }
     }
 
+    /**
+     * Takes the multiblock's vis cost, less the device's general and primal discounts, from the held device.
+     * Free in creative. Returns false if the device can't pay.
+     */
     private static boolean pay(Multiblock multiblock, Player player, ItemStack held) {
-        AspectList cost = multiblock.visCost();
-        if (cost.isEmpty() || player.getAbilities().instabuild) {
+        if (multiblock.visCost().isEmpty() || player.getAbilities().instabuild) {
             return true;
         }
+        AspectList cost = VisCosts.discounted(held, player, multiblock.visCost(), false);
         return held.getCapability(VisHandler.CAPABILITY).map(vis -> vis.consume(cost)).orElse(false);
     }
 }

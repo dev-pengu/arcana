@@ -2,17 +2,23 @@ package io.pengudev.arcana.block;
 
 import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.aspect.AspectList;
+import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.common.blockentity.ArcaneCraftingTableBlockEntity;
 import io.pengudev.arcana.common.menu.ArcaneCraftingTableMenu;
+import io.pengudev.arcana.common.recipe.arcane.ArcaneCrafting;
 import io.pengudev.arcana.common.recipe.arcane.ArcaneShapedRecipe;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaRecipes;
 import io.pengudev.arcana.common.registry.ArcanaWandItems;
 import io.pengudev.arcana.common.wand.ArcanaParts;
+import io.pengudev.arcana.common.wand.VisCosts;
 import io.pengudev.arcana.recipe.ArcaneRecipe;
 import io.pengudev.arcana.research.Knowledge;
 import io.pengudev.arcana.vis.VisHandler;
+import io.pengudev.arcana.wand.Cap;
+import io.pengudev.arcana.wand.Core;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -69,9 +75,13 @@ public class ArcaneRecipeGameTests {
         return player;
     }
 
+    /** A wand of hawthorn and gold, which have no discounts, holding this fire and order. */
     private static ItemStack wand(float fire, float order) {
-        ItemStack wand = ArcanaAPI.get().wand().createDevice(ArcanaWandItems.WAND.get(), ArcanaParts.GREATWOOD,
-                ArcanaParts.GOLD);
+        return wand(ArcanaParts.HAWTHORN, ArcanaParts.GOLD, fire, order);
+    }
+
+    private static ItemStack wand(Core core, Cap cap, float fire, float order) {
+        ItemStack wand = ArcanaAPI.get().wand().createDevice(ArcanaWandItems.WAND.get(), core, cap);
         VisHandler vis = vis(wand);
         vis.extract(ArcanaAspects.FIRE, vis.getVis(ArcanaAspects.FIRE), false);
         vis.extract(ArcanaAspects.ORDER, vis.getVis(ArcanaAspects.ORDER), false);
@@ -95,6 +105,10 @@ public class ArcaneRecipeGameTests {
             menu.getSlot(ArcaneCraftingTableMenu.GRID_START + slot).set(new ItemStack(Items.DIRT, dirt));
         }
         return menu;
+    }
+
+    private static void checkClose(GameTestHelper helper, float expected, float actual, String what) {
+        check(helper, Math.abs(expected - actual) < 1e-4F, what + ": expected " + expected + ", got " + actual);
     }
 
     private static ItemStack result(ArcaneCraftingTableMenu menu) {
@@ -242,6 +256,64 @@ public class ArcaneRecipeGameTests {
         checkEquals(helper, 3F, recipe.visCost().get(ArcanaAspects.WATER), "water");
         checkEquals(helper, 3F, recipe.visCost().get(ArcanaAspects.CHAOS), "chaos");
         checkEquals(helper, 0F, recipe.visCost().get(ArcanaAspects.LIGHT), "nothing else");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void discountsMultiplyTogether(GameTestHelper helper) {
+        // Silverwood takes 10% off all vis, leather caps 10% off crafting: 0.9 x 0.9 of each cost.
+        ServerPlayer player = player(helper, true);
+        ArcaneCraftingTableMenu menu = open(helper, player, 1,
+                wand(ArcanaParts.SILVERWOOD, ArcanaParts.LEATHER, 10, 10));
+        ArcaneRecipe recipe = Objects.requireNonNull(menu.arcaneRecipe());
+        var cost = ArcaneCrafting.cost(player, menu.device(), recipe);
+        checkClose(helper, 4.05F, cost.get(ArcanaAspects.FIRE), "fire cost");
+        checkClose(helper, 1.62F, cost.get(ArcanaAspects.ORDER), "order cost");
+        checkEquals(helper, 5F, recipe.visCost().get(ArcanaAspects.FIRE), "the recipe's own cost is unchanged");
+
+        menu.clicked(ArcaneCraftingTableMenu.RESULT_SLOT, 0, ClickType.PICKUP, player);
+        check(helper, menu.getCarried().is(Items.DIAMOND), "took the diamond");
+        checkClose(helper, 5.95F, vis(menu.device()).getVis(ArcanaAspects.FIRE), "fire left");
+        checkClose(helper, 8.38F, vis(menu.device()).getVis(ArcanaAspects.ORDER), "order left");
+        menu.removed(player);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void aPrimalDiscountOnlyLowersItsPrimal(GameTestHelper helper) {
+        // Quartz caps take 20% off fire: 4 fire pays the 5 fire it would otherwise cost.
+        ServerPlayer player = player(helper, true);
+        ArcaneCraftingTableMenu menu = open(helper, player, 1,
+                wand(ArcanaParts.ICE, ArcanaParts.QUARTZ, 4, 10));
+        var cost = ArcaneCrafting.cost(player, menu.device(), Objects.requireNonNull(menu.arcaneRecipe()));
+        checkClose(helper, 4F, cost.get(ArcanaAspects.FIRE), "fire cost");
+        checkClose(helper, 2F, cost.get(ArcanaAspects.ORDER), "order cost");
+        check(helper, result(menu).is(Items.DIAMOND), "the discount makes it affordable, got " + result(menu));
+        menu.clicked(ArcaneCraftingTableMenu.RESULT_SLOT, 0, ClickType.PICKUP, player);
+        checkClose(helper, 0F, vis(menu.device()).getVis(ArcanaAspects.FIRE), "fire left");
+        checkClose(helper, 8F, vis(menu.device()).getVis(ArcanaAspects.ORDER), "order left");
+        menu.removed(player);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void withoutADeviceTheFullCostShows(GameTestHelper helper) {
+        ServerPlayer player = player(helper, true);
+        ArcaneCraftingTableMenu menu = open(helper, player, 1, ItemStack.EMPTY);
+        ArcaneRecipe recipe = Objects.requireNonNull(menu.arcaneRecipe());
+        checkEquals(helper, recipe.visCost(), ArcaneCrafting.cost(player, menu.device(), recipe), "full cost");
+        menu.removed(player);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void aBoneCoreLowersPerditio(GameTestHelper helper) {
+        ItemStack device = wand(ArcanaParts.BONE, ArcanaParts.GOLD, 0, 0);
+        AspectList cost = AspectList.of(List.of(new AspectStack(ArcanaAspects.CHAOS, 10),
+                new AspectStack(ArcanaAspects.FIRE, 10)));
+        AspectList paid = VisCosts.discounted(device, null, cost, true);
+        checkClose(helper, 8F, paid.get(ArcanaAspects.CHAOS), "perditio cost");
+        checkClose(helper, 10F, paid.get(ArcanaAspects.FIRE), "ignis cost");
         helper.succeed();
     }
 }

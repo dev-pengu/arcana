@@ -82,6 +82,38 @@ public class VisConfig {
 
     @Configurable
     @Configurable.Comment({
+            "How much less vis, from 0 to 1, a casting device with a minor vis discount (greatwood core)",
+            "spends. Discounts multiply together."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 1.0)
+    public double minorVisDiscount = 0.05;
+
+    @Configurable
+    @Configurable.Comment({
+            "How much less vis, from 0 to 1, a casting device with a vis discount (silverwood core) spends.",
+            "Discounts multiply together."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 1.0)
+    public double visDiscount = 0.10;
+
+    @Configurable
+    @Configurable.Comment({
+            "How much less vis, from 0 to 1, a casting device with a crafting discount (eucalyptus or sugar",
+            "cane core, leather caps) spends on arcane crafting. Discounts multiply together."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 1.0)
+    public double craftingDiscount = 0.10;
+
+    @Configurable
+    @Configurable.Comment({
+            "How much less of one primal, from 0 to 1, a casting device with that primal's discount (bamboo,",
+            "prismarine, quartz, amber or honey caps, bone core) spends. Discounts multiply together."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 1.0)
+    public double primalDiscount = 0.20;
+
+    @Configurable
+    @Configurable.Comment({
             "Whether hungry nodes pull in entities and items, rip up blocks and grow from what they eat.",
             "When off, hungry nodes behave like normal nodes."
     })

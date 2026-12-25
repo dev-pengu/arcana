@@ -87,7 +87,7 @@ public final class ArcanaParts {
     public static final Cap AMBER = new Cap(Constants.resource("amber"), 2, 50, 30)
             .withEffects(ArcanaDeviceEffects.EARTH_DISCOUNT);
     public static final Cap HONEY = new Cap(Constants.resource("honey"), 2, 50, 30)
-            .withEffects(ArcanaDeviceEffects.ORDER_DISCOUNT);
+            .withEffects(ArcanaDeviceEffects.ORDER_DISCOUNT, ArcanaDeviceEffects.CHAOS_DISCOUNT);
     // Tier 3
     public static final Cap NETHERITE = new Cap(Constants.resource("netherite"), 3, 65, 40);
     public static final Cap MECHANICAL_CAP = new Cap(Constants.resource("mechanical"), 3, 60, 40)

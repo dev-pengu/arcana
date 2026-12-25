@@ -6,6 +6,7 @@ import io.pengudev.arcana.aspect.PrimalAspect;
 import io.pengudev.arcana.common.blockentity.ArcaneCraftingTableBlockEntity;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaRecipes;
+import io.pengudev.arcana.common.wand.VisCosts;
 import io.pengudev.arcana.recipe.ArcaneRecipe;
 import io.pengudev.arcana.research.Knowledge;
 import io.pengudev.arcana.vis.VisHandler;
@@ -49,6 +50,13 @@ public final class ArcaneCrafting {
             }
         }
         return true;
+    }
+
+    public static AspectList cost(Player player, ItemStack device, ArcaneRecipe recipe) {
+        if (!ArcaneCraftingTableBlockEntity.isCraftingDevice(device)) {
+            return recipe.visCost();
+        }
+        return VisCosts.discounted(device, player, recipe.visCost(), true);
     }
 
     public static AspectList held(ItemStack device) {

@@ -143,7 +143,7 @@ public class ArcaneCraftingTableMenu extends RecipeBookMenu<CraftingContainer> {
     private ItemStack craft(Level level) {
         ArcaneRecipe arcane = arcaneRecipe();
         if (arcane != null) {
-            if (!ArcaneCrafting.canPay(player, device(), arcane.visCost())) {
+            if (!ArcaneCrafting.canPay(player, device(), ArcaneCrafting.cost(player, device(), arcane))) {
                 return ItemStack.EMPTY;
             }
             result.setRecipeUsed(null);
@@ -289,7 +289,7 @@ public class ArcaneCraftingTableMenu extends RecipeBookMenu<CraftingContainer> {
             checkTakeAchievements(stack);
             if (!player.level().isClientSide) {
                 ItemStack device = device().copy();
-                ArcaneCrafting.pay(player, device, recipe.visCost());
+                ArcaneCrafting.pay(player, device, ArcaneCrafting.cost(player, device, recipe));
                 tableSlots.setStackInSlot(ArcaneCraftingTableBlockEntity.DEVICE_SLOT, device);
             }
             ForgeHooks.setCraftingPlayer(taker);

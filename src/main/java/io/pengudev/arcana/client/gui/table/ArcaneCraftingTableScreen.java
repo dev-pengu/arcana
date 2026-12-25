@@ -144,7 +144,7 @@ public class ArcaneCraftingTableScreen extends AbstractContainerScreen<ArcaneCra
     private ItemStack unpaidResult() {
         ArcaneRecipe recipe = menu.arcaneRecipe();
         if (recipe == null || minecraft == null || minecraft.level == null || minecraft.player == null ||
-                ArcaneCrafting.canPay(minecraft.player, menu.device(), recipe.visCost())) {
+                ArcaneCrafting.canPay(minecraft.player, menu.device(), cost(recipe))) {
             return ItemStack.EMPTY;
         }
         return recipe.assemble(menu.getGrid(), minecraft.level.registryAccess());
@@ -175,11 +175,12 @@ public class ArcaneCraftingTableScreen extends AbstractContainerScreen<ArcaneCra
             return;
         }
         AspectList held = ArcaneCrafting.held(menu.device());
+        AspectList costs = cost(recipe);
         boolean free = minecraft != null && minecraft.player != null && minecraft.player.getAbilities().instabuild;
         List<PrimalAspect> primals = ArcaneCrafting.PRIMALS.get();
         for (int i = 0; i < primals.size(); i++) {
             PrimalAspect primal = primals.get(i);
-            float cost = recipe.visCost().get(primal);
+            float cost = costs.get(primal);
             if (cost <= 0) {
                 continue;
             }
@@ -202,21 +203,35 @@ public class ArcaneCraftingTableScreen extends AbstractContainerScreen<ArcaneCra
         if (recipe == null) {
             return;
         }
+        AspectList costs = cost(recipe);
         List<PrimalAspect> primals = ArcaneCrafting.PRIMALS.get();
         for (int i = 0; i < primals.size(); i++) {
             PrimalAspect primal = primals.get(i);
-            float cost = recipe.visCost().get(primal);
+            float cost = costs.get(primal);
+            float full = recipe.visCost().get(primal);
             if (cost <= 0 || !isHovering(HEXES[i][0], HEXES[i][1], HEX_SIZE, HEX_SIZE, mouseX, mouseY)) {
                 continue;
             }
             Component holds = ArcaneCraftingTableBlockEntity.isCraftingDevice(menu.device()) ?
                     WandText.ARCANE_DEVICE_HOLDS.get(amount(ArcaneCrafting.held(menu.device()).get(primal))) :
                     WandText.ARCANE_NO_DEVICE.get();
-            graphics.renderComponentTooltip(font, List.of(
-                    WandText.ARCANE_COST.get(AspectDisplay.name(primal), amount(cost)),
-                    holds.copy().withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
+            List<Component> lines = new ArrayList<>();
+            lines.add(WandText.ARCANE_COST.get(AspectDisplay.name(primal), amount(cost)));
+            if (!amount(cost).equals(amount(full))) {
+                lines.add(WandText.ARCANE_DISCOUNTED.get(amount(full)).withStyle(ChatFormatting.DARK_AQUA));
+            }
+            lines.add(holds.copy().withStyle(ChatFormatting.GRAY));
+            graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
             return;
         }
+    }
+
+    /** What the recipe costs the player with the device in the table, after its discounts. */
+    private AspectList cost(ArcaneRecipe recipe) {
+        if (minecraft == null || minecraft.player == null) {
+            return recipe.visCost();
+        }
+        return ArcaneCrafting.cost(minecraft.player, menu.device(), recipe);
     }
 
     private static String amount(float vis) {

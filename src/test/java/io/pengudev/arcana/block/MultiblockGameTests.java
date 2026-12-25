@@ -19,6 +19,8 @@ import io.pengudev.arcana.multiblock.MultiblockMatch;
 import io.pengudev.arcana.research.arcanum.ArcanumText;
 import io.pengudev.arcana.research.arcanum.EntryPage;
 import io.pengudev.arcana.vis.VisHandler;
+import io.pengudev.arcana.wand.Cap;
+import io.pengudev.arcana.wand.Core;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -175,9 +177,13 @@ public class MultiblockGameTests {
                     Blocks.GLASS.defaultBlockState()))
             .build();
 
+    /** A wand of hawthorn and gold, which have no discounts, holding this fire. */
     private static ItemStack wandWithFire(float fire) {
-        ItemStack wand = ArcanaAPI.get().wand().createDevice(ArcanaWandItems.WAND.get(), ArcanaParts.GREATWOOD,
-                ArcanaParts.GOLD);
+        return wandWithFire(ArcanaParts.HAWTHORN, ArcanaParts.GOLD, fire);
+    }
+
+    private static ItemStack wandWithFire(Core core, Cap cap, float fire) {
+        ItemStack wand = ArcanaAPI.get().wand().createDevice(ArcanaWandItems.WAND.get(), core, cap);
         VisHandler vis = wand.getCapability(VisHandler.CAPABILITY).resolve().orElseThrow();
         vis.extract(ArcanaAspects.FIRE, vis.getVis(ArcanaAspects.FIRE), false);
         vis.insert(ArcanaAspects.FIRE, fire, false);
@@ -228,6 +234,21 @@ public class MultiblockGameTests {
         }
         checkEquals(helper, Blocks.GLASS, helper.getLevel().getBlockState(pos).getBlock(), "assembled");
         checkEquals(helper, 0F, fire(wand), "nothing taken");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void assemblingUsesVisDiscountsButNotCraftingOnes(GameTestHelper helper) {
+        // Silverwood takes 10% off all vis; the leather caps' crafting discount is only for arcane crafting.
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        helper.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        ItemStack wand = wandWithFire(ArcanaParts.SILVERWOOD, ArcanaParts.LEATHER, 8);
+        MultiblockAssembly.assemble(helper.getLevel(), pos, player(helper), wand, List.of(COSTLY));
+        checkEquals(helper, Blocks.GLASS, helper.getLevel().getBlockState(pos).getBlock(), "assembled");
+        float left = fire(wand);
+        if (Math.abs(left - 3.5F) > 1e-4F) {
+            helper.fail("fire left: expected 3.5, got " + left);
+        }
         helper.succeed();
     }
 }
