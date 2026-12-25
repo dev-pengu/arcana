@@ -1,10 +1,13 @@
 package io.pengudev.arcana.common.menu;
 
 import io.pengudev.arcana.common.blockentity.ArcaneCraftingTableBlockEntity;
+import io.pengudev.arcana.common.recipe.arcane.ArcaneCrafting;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaMenus;
+import io.pengudev.arcana.recipe.ArcaneRecipe;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.NonNullList;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,6 +28,7 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.ItemStackHandler;
 import net.minecraftforge.items.SlotItemHandler;
@@ -39,7 +43,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 /**
  * The arcane crafting table's screen: the 3x3 grid, the device slot, the result and the player's inventory.
  * Ordinary crafting recipes work in it as at a crafting table, including the recipe book, which places
- * recipes in the grid as it does there.
+ * recipes in the grid as it does there. {@linkplain ArcaneRecipe Arcane recipes} the player knows come first:
+ * one shows its result only while the device can pay its vis, and taking the result takes the vis.
  */
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
@@ -62,6 +67,7 @@ public class ArcaneCraftingTableMenu extends RecipeBookMenu<CraftingContainer> {
     @Getter
     private final ArcaneCraftingGrid grid;
     private final ResultContainer result = new ResultContainer();
+    private final IItemHandlerModifiable tableSlots;
     private final @Nullable ArcaneCraftingTableBlockEntity table;
 
     /** On the client, from the opening packet. */
@@ -84,8 +90,9 @@ public class ArcaneCraftingTableMenu extends RecipeBookMenu<CraftingContainer> {
         this.access = access;
         this.player = playerInventory.player;
         this.table = table;
+        this.tableSlots = slots;
         this.grid = new ArcaneCraftingGrid(slots, () -> slotsChanged(null));
-        addSlot(new ResultSlot(player, grid, result, 0, RESULT_X, RESULT_Y));
+        addSlot(new ArcaneResultSlot(player, grid, result, RESULT_X, RESULT_Y));
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 3; column++) {
                 addSlot(new Slot(grid, row * 3 + column, GRID_X + column * GRID_STEP, GRID_Y + row * GRID_STEP));
@@ -125,7 +132,23 @@ public class ArcaneCraftingTableMenu extends RecipeBookMenu<CraftingContainer> {
         });
     }
 
+    public ItemStack device() {
+        return tableSlots.getStackInSlot(ArcaneCraftingTableBlockEntity.DEVICE_SLOT);
+    }
+
+    public @Nullable ArcaneRecipe arcaneRecipe() {
+        return ArcaneCrafting.find(grid, player.level(), player);
+    }
+
     private ItemStack craft(Level level) {
+        ArcaneRecipe arcane = arcaneRecipe();
+        if (arcane != null) {
+            if (!ArcaneCrafting.canPay(player, device(), arcane.visCost())) {
+                return ItemStack.EMPTY;
+            }
+            result.setRecipeUsed(null);
+            return arcane.assemble(grid, level.registryAccess());
+        }
         Optional<CraftingRecipe> recipe = level.getServer() == null ? Optional.empty() :
                 level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, level);
         if (recipe.isEmpty() || !result.setRecipeUsed(level, (ServerPlayer) player, recipe.get())) {
@@ -245,5 +268,52 @@ public class ArcaneCraftingTableMenu extends RecipeBookMenu<CraftingContainer> {
             player.drop(stack, false);
         }
         return original;
+    }
+
+    private class ArcaneResultSlot extends ResultSlot {
+
+        private final Player player;
+
+        ArcaneResultSlot(Player player, CraftingContainer grid, ResultContainer result, int x, int y) {
+            super(player, grid, result, 0, x, y);
+            this.player = player;
+        }
+
+        @Override
+        public void onTake(Player taker, ItemStack stack) {
+            ArcaneRecipe recipe = arcaneRecipe();
+            if (recipe == null) {
+                super.onTake(taker, stack);
+                return;
+            }
+            checkTakeAchievements(stack);
+            if (!player.level().isClientSide) {
+                ItemStack device = device().copy();
+                ArcaneCrafting.pay(player, device, recipe.visCost());
+                tableSlots.setStackInSlot(ArcaneCraftingTableBlockEntity.DEVICE_SLOT, device);
+            }
+            ForgeHooks.setCraftingPlayer(taker);
+            NonNullList<ItemStack> remaining = recipe.getRemainingItems(grid);
+            ForgeHooks.setCraftingPlayer(null);
+            for (int slot = 0; slot < remaining.size(); slot++) {
+                ItemStack inGrid = grid.getItem(slot);
+                ItemStack left = remaining.get(slot);
+                if (!inGrid.isEmpty()) {
+                    grid.removeItem(slot, 1);
+                    inGrid = grid.getItem(slot);
+                }
+                if (left.isEmpty()) {
+                    continue;
+                }
+                if (inGrid.isEmpty()) {
+                    grid.setItem(slot, left);
+                } else if (ItemStack.isSameItemSameTags(inGrid, left)) {
+                    left.grow(inGrid.getCount());
+                    grid.setItem(slot, left);
+                } else if (!taker.getInventory().add(left)) {
+                    taker.drop(left, false);
+                }
+            }
+        }
     }
 }

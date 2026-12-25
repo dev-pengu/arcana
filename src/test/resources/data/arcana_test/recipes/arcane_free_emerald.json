@@ -1,0 +1,5 @@
+{
+  "type": "arcana:arcane_crafting_shapeless",
+  "ingredients": [{"item": "minecraft:cobblestone"}, {"item": "minecraft:dirt"}],
+  "result": {"item": "minecraft:emerald"}
+}

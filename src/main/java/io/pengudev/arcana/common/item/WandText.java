@@ -37,6 +37,14 @@ public enum WandText implements LocalizationText {
     CANT_CAST("Can't cast spells"),
     /** Shown when a device lacks the vis to assemble a multiblock. Argument: what the multiblock makes. */
     NOT_ENOUGH_VIS_TO_ASSEMBLE("Not enough vis to assemble %s"),
+    /** A primal hex's tooltip at the arcane crafting table. Arguments: the primal, the vis the recipe costs. */
+    ARCANE_COST("%1$s: %2$s vis"),
+    /** Under {@link #ARCANE_COST}. Argument: how much of the primal the device holds. */
+    ARCANE_DEVICE_HOLDS("The device holds %s"),
+    /** Under {@link #ARCANE_COST} when the device slot is empty. */
+    ARCANE_NO_DEVICE("Place a wand or scepter in the device slot"),
+    /** Under the faded result of an arcane recipe the device can't pay for. */
+    ARCANE_NOT_ENOUGH_VIS("Not enough vis"),
     /** On a device whose core or cap is missing or no longer registered. */
     MISSING_PARTS("Missing its core or cap"),
     ;

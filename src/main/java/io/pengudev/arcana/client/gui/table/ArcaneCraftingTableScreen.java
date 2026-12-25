@@ -1,10 +1,19 @@
 package io.pengudev.arcana.client.gui.table;
 
 import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.aspect.AspectList;
+import io.pengudev.arcana.aspect.PrimalAspect;
+import io.pengudev.arcana.client.gui.AspectDisplay;
+import io.pengudev.arcana.client.gui.GhostItemRenderer;
+import io.pengudev.arcana.common.blockentity.ArcaneCraftingTableBlockEntity;
+import io.pengudev.arcana.common.item.WandText;
 import io.pengudev.arcana.common.menu.ArcaneCraftingTableMenu;
+import io.pengudev.arcana.common.recipe.arcane.ArcaneCrafting;
 import io.pengudev.arcana.config.ConfigModules;
 import io.pengudev.arcana.config.module.ClientConfig;
+import io.pengudev.arcana.recipe.ArcaneRecipe;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ImageButton;
@@ -16,8 +25,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 
 import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -36,6 +49,13 @@ public class ArcaneCraftingTableScreen extends AbstractContainerScreen<ArcaneCra
     private static final int[] INVENTORY = { 8, 144, 176, 89 };
     private static final int[] BOOK_BUTTON = { 193, 17, 20, 20 };
     private static final int BOOK_HOVER_OFFSET = 21;
+    private static final int HEX_SIZE = 16;
+    private static final int ASPECT_ICON_SIZE = 12, ASPECT_ICON_INSET = (HEX_SIZE - ASPECT_ICON_SIZE) / 2;
+    private static final int ENOUGH_VIS_COLOR = 0x55FF55, SHORT_VIS_COLOR = 0xFF5555;
+    private static final float UNPAID_RESULT_ALPHA = 0.5F;
+    /** The top left of each primal's hex on the screen, in the order of {@link ArcaneCrafting#PRIMALS}. */
+    private static final int[][] HEXES = { { 60, 11 }, { 103, 35 }, { 103, 85 }, { 60, 109 }, { 17, 85 },
+            { 17, 35 } };
 
     private static final int DEVICE_FRAME_X = ArcaneCraftingTableMenu.DEVICE_X - 9,
             DEVICE_FRAME_Y = ArcaneCraftingTableMenu.DEVICE_Y - 9;
@@ -104,6 +124,8 @@ public class ArcaneCraftingTableScreen extends AbstractContainerScreen<ArcaneCra
             }
         }
         renderTooltip(graphics, mouseX, mouseY);
+        renderCostTooltip(graphics, mouseX, mouseY);
+        renderUnpaidTooltip(graphics, mouseX, mouseY);
         if (useRecipeBook) {
             recipeBook.renderTooltip(graphics, leftPos, topPos, mouseX, mouseY);
         }
@@ -115,6 +137,31 @@ public class ArcaneCraftingTableScreen extends AbstractContainerScreen<ArcaneCra
         piece(graphics, DEVICE_FRAME, DEVICE_FRAME_X, DEVICE_FRAME_Y);
         piece(graphics, RESULT_FRAME, RESULT_FRAME_X, RESULT_FRAME_Y);
         piece(graphics, INVENTORY, 0, INVENTORY_Y);
+        GhostItemRenderer.render(graphics, unpaidResult(), leftPos + ArcaneCraftingTableMenu.RESULT_X,
+                topPos + ArcaneCraftingTableMenu.RESULT_Y, UNPAID_RESULT_ALPHA);
+    }
+
+    private ItemStack unpaidResult() {
+        ArcaneRecipe recipe = menu.arcaneRecipe();
+        if (recipe == null || minecraft == null || minecraft.level == null || minecraft.player == null ||
+                ArcaneCrafting.canPay(minecraft.player, menu.device(), recipe.visCost())) {
+            return ItemStack.EMPTY;
+        }
+        return recipe.assemble(menu.getGrid(), minecraft.level.registryAccess());
+    }
+
+    private void renderUnpaidTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        if (!isHovering(ArcaneCraftingTableMenu.RESULT_X, ArcaneCraftingTableMenu.RESULT_Y, 16, 16, mouseX,
+                mouseY) || !menu.getCarried().isEmpty()) {
+            return;
+        }
+        ItemStack result = unpaidResult();
+        if (result.isEmpty()) {
+            return;
+        }
+        List<Component> lines = new ArrayList<>(getTooltipFromContainerItem(result));
+        lines.add(WandText.ARCANE_NOT_ENOUGH_VIS.get().withStyle(ChatFormatting.RED));
+        graphics.renderComponentTooltip(font, lines, mouseX, mouseY);
     }
 
     private void piece(GuiGraphics graphics, int[] piece, int x, int y) {
@@ -123,7 +170,57 @@ public class ArcaneCraftingTableScreen extends AbstractContainerScreen<ArcaneCra
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        // The panel's art has no room for the title or the inventory label.
+        ArcaneRecipe recipe = menu.arcaneRecipe();
+        if (recipe == null) {
+            return;
+        }
+        AspectList held = ArcaneCrafting.held(menu.device());
+        boolean free = minecraft != null && minecraft.player != null && minecraft.player.getAbilities().instabuild;
+        List<PrimalAspect> primals = ArcaneCrafting.PRIMALS.get();
+        for (int i = 0; i < primals.size(); i++) {
+            PrimalAspect primal = primals.get(i);
+            float cost = recipe.visCost().get(primal);
+            if (cost <= 0) {
+                continue;
+            }
+            int x = HEXES[i][0], y = HEXES[i][1];
+            graphics.blit(AspectDisplay.icon(primal), x + ASPECT_ICON_INSET, y + ASPECT_ICON_INSET, 0, 0,
+                ASPECT_ICON_SIZE, ASPECT_ICON_SIZE,
+                ASPECT_ICON_SIZE, ASPECT_ICON_SIZE);
+            boolean enough = free || held.get(primal) >= cost;
+            String text = amount(cost);
+            graphics.pose().pushPose();
+            graphics.pose().translate(0, 0, 200);
+            graphics.drawString(font, text, x - 2, y + HEX_SIZE - font.lineHeight + 2,
+                    enough ? ENOUGH_VIS_COLOR : SHORT_VIS_COLOR, true);
+            graphics.pose().popPose();
+        }
+    }
+
+    private void renderCostTooltip(GuiGraphics graphics, int mouseX, int mouseY) {
+        ArcaneRecipe recipe = menu.arcaneRecipe();
+        if (recipe == null) {
+            return;
+        }
+        List<PrimalAspect> primals = ArcaneCrafting.PRIMALS.get();
+        for (int i = 0; i < primals.size(); i++) {
+            PrimalAspect primal = primals.get(i);
+            float cost = recipe.visCost().get(primal);
+            if (cost <= 0 || !isHovering(HEXES[i][0], HEXES[i][1], HEX_SIZE, HEX_SIZE, mouseX, mouseY)) {
+                continue;
+            }
+            Component holds = ArcaneCraftingTableBlockEntity.isCraftingDevice(menu.device()) ?
+                    WandText.ARCANE_DEVICE_HOLDS.get(amount(ArcaneCrafting.held(menu.device()).get(primal))) :
+                    WandText.ARCANE_NO_DEVICE.get();
+            graphics.renderComponentTooltip(font, List.of(
+                    WandText.ARCANE_COST.get(AspectDisplay.name(primal), amount(cost)),
+                    holds.copy().withStyle(ChatFormatting.GRAY)), mouseX, mouseY);
+            return;
+        }
+    }
+
+    private static String amount(float vis) {
+        return vis == Math.floor(vis) ? Integer.toString((int) vis) : String.format("%.1f", vis);
     }
 
     @Override

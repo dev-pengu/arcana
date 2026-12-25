@@ -1,0 +1,8 @@
+{
+  "type": "arcana:arcane_crafting_shaped",
+  "pattern": ["DD", "DD"],
+  "key": {"D": {"item": "minecraft:dirt"}},
+  "result": {"item": "minecraft:diamond"},
+  "vis": [{"aspect": "arcana:fire", "amount": 5}, {"aspect": "arcana:order", "amount": 2}],
+  "knowledge": ["arcana_test:arcane_recipe"]
+}

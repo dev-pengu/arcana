@@ -17,8 +17,10 @@ import io.pengudev.arcana.common.item.EssenceItem;
 import io.pengudev.arcana.common.item.ScannerItem;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaItems;
+import io.pengudev.arcana.common.registry.ArcanaRecipes;
 import io.pengudev.arcana.integration.ModIntegration;
 
+import net.minecraft.client.RecipeBookCategories;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -27,6 +29,7 @@ import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
+import net.minecraftforge.client.event.RegisterRecipeBookCategoriesEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -51,6 +54,11 @@ public class ClientProxy {
             RecipeDisplays.postRegisterEvent();
             PageLayouts.postRegisterEvent();
         });
+    }
+
+    @SubscribeEvent
+    public void registerRecipeBookCategories(RegisterRecipeBookCategoriesEvent e) {
+        e.registerRecipeCategoryFinder(ArcanaRecipes.ARCANE_CRAFTING.get(), recipe -> RecipeBookCategories.UNKNOWN);
     }
 
     @SubscribeEvent
