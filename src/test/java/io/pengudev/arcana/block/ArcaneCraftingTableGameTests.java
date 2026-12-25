@@ -4,6 +4,7 @@ import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.common.blockentity.ArcaneCraftingTableBlockEntity;
+import io.pengudev.arcana.common.menu.ArcaneCraftingTableMenu;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaMultiblocks;
 import io.pengudev.arcana.common.registry.ArcanaWandItems;
@@ -16,10 +17,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayerFactory;
@@ -126,6 +130,117 @@ public class ArcaneCraftingTableGameTests {
         helper.assertItemEntityPresent(Items.DIAMOND, TABLE, 2);
         helper.assertItemEntityPresent(ArcanaWandItems.WAND.get(), TABLE, 2);
         helper.assertItemEntityPresent(ArcanaBlocks.ARCANE_CRAFTING_TABLE.get().asItem(), TABLE, 2);
+        helper.succeed();
+    }
+
+    private static ServerPlayer player(GameTestHelper helper) {
+        return FakePlayerFactory.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "arcana_test"));
+    }
+
+    private static ArcaneCraftingTableBlockEntity placeTable(GameTestHelper helper) {
+        helper.setBlock(TABLE, ArcanaBlocks.ARCANE_CRAFTING_TABLE.get());
+        return (ArcaneCraftingTableBlockEntity) helper.getBlockEntity(TABLE);
+    }
+
+    private static ArcaneCraftingTableMenu open(ServerPlayer player, ArcaneCraftingTableBlockEntity table) {
+        player.getInventory().clearContent();
+        return new ArcaneCraftingTableMenu(1, player.getInventory(), table);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void ordinaryRecipesWorkInTheGrid(GameTestHelper helper) {
+        ArcaneCraftingTableBlockEntity table = placeTable(helper);
+        ServerPlayer player = player(helper);
+        ArcaneCraftingTableMenu menu = open(player, table);
+        menu.getSlot(ArcaneCraftingTableMenu.GRID_START + 4).set(new ItemStack(Items.OAK_LOG, 2));
+        ItemStack made = menu.getSlot(ArcaneCraftingTableMenu.RESULT_SLOT).getItem();
+        check(helper, made.is(Items.OAK_PLANKS) && made.getCount() == 4, "a log makes 4 planks, got " + made);
+
+        menu.clicked(ArcaneCraftingTableMenu.RESULT_SLOT, 0, ClickType.PICKUP, player);
+        check(helper, menu.getCarried().is(Items.OAK_PLANKS), "picked up the planks");
+        checkEquals(helper, 1, table.getInventory().getStackInSlot(4).getCount(), "one log used");
+        menu.removed(player);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void shiftClickingTheResultCraftsAllItCan(GameTestHelper helper) {
+        ArcaneCraftingTableBlockEntity table = placeTable(helper);
+        ServerPlayer player = player(helper);
+        ArcaneCraftingTableMenu menu = open(player, table);
+        menu.getSlot(ArcaneCraftingTableMenu.GRID_START).set(new ItemStack(Items.OAK_LOG, 3));
+        menu.clicked(ArcaneCraftingTableMenu.RESULT_SLOT, 0, ClickType.QUICK_MOVE, player);
+        checkEquals(helper, 12, player.getInventory().countItem(Items.OAK_PLANKS), "planks crafted");
+        check(helper, table.getInventory().getStackInSlot(0).isEmpty(), "every log used");
+        check(helper, menu.getSlot(ArcaneCraftingTableMenu.RESULT_SLOT).getItem().isEmpty(), "nothing left to make");
+        menu.removed(player);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void everyoneAtTheTableSeesTheSameResult(GameTestHelper helper) {
+        ArcaneCraftingTableBlockEntity table = placeTable(helper);
+        ServerPlayer first = player(helper);
+        ServerPlayer second = player(helper);
+        ArcaneCraftingTableMenu firstMenu = open(first, table);
+        ArcaneCraftingTableMenu secondMenu = open(second, table);
+        firstMenu.getSlot(ArcaneCraftingTableMenu.GRID_START).set(new ItemStack(Items.OAK_LOG));
+        check(helper, secondMenu.getSlot(ArcaneCraftingTableMenu.RESULT_SLOT).getItem().is(Items.OAK_PLANKS),
+                "the other player's result updates");
+        firstMenu.removed(first);
+        secondMenu.removed(second);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void theGridStaysInTheTableAfterClosing(GameTestHelper helper) {
+        ArcaneCraftingTableBlockEntity table = placeTable(helper);
+        ServerPlayer player = player(helper);
+        ArcaneCraftingTableMenu menu = open(player, table);
+        menu.getSlot(ArcaneCraftingTableMenu.GRID_START + 2).set(new ItemStack(Items.DIAMOND));
+        menu.getSlot(ArcaneCraftingTableMenu.DEVICE_SLOT).set(device(ArcanaWandItems.WAND.get()));
+        menu.removed(player);
+        check(helper, table.getInventory().getStackInSlot(2).is(Items.DIAMOND), "the diamond stays");
+        check(helper, table.getInventory().getStackInSlot(ArcaneCraftingTableBlockEntity.DEVICE_SLOT)
+                .is(ArcanaWandItems.WAND.get()), "the wand stays");
+        checkEquals(helper, 0, player.getInventory().countItem(Items.DIAMOND), "nothing given back");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void shiftClickingADeviceFillsTheDeviceSlot(GameTestHelper helper) {
+        ArcaneCraftingTableBlockEntity table = placeTable(helper);
+        ServerPlayer player = player(helper);
+        ArcaneCraftingTableMenu menu = open(player, table);
+        player.getInventory().setItem(0, device(ArcanaWandItems.WAND.get()));
+        menu.quickMoveStack(player, ArcaneCraftingTableMenu.HOTBAR_START);
+        check(helper, table.getInventory().getStackInSlot(ArcaneCraftingTableBlockEntity.DEVICE_SLOT)
+                .is(ArcanaWandItems.WAND.get()), "the wand went to the device slot");
+        menu.removed(player);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void theRecipeBookPlacesRecipesAndLeavesTheDevice(GameTestHelper helper) {
+        ArcaneCraftingTableBlockEntity table = placeTable(helper);
+        ServerPlayer player = player(helper);
+        ArcaneCraftingTableMenu menu = open(player, table);
+        menu.getSlot(ArcaneCraftingTableMenu.DEVICE_SLOT).set(device(ArcanaWandItems.WAND.get()));
+        menu.getSlot(ArcaneCraftingTableMenu.GRID_START + 8).set(new ItemStack(Items.DIRT));
+        player.getInventory().setItem(5, new ItemStack(Items.OAK_LOG, 4));
+        Recipe<?> planks = helper.getLevel().getRecipeManager().byKey(new ResourceLocation("oak_planks"))
+                .orElseThrow();
+        player.getRecipeBook().add(planks);
+        menu.handlePlacement(false, planks, player);
+        check(helper, menu.getSlot(ArcaneCraftingTableMenu.RESULT_SLOT).getItem().is(Items.OAK_PLANKS),
+                "the recipe was placed: grid " + menu.getGrid().getItems() + ", inventory logs " +
+                        player.getInventory().countItem(Items.OAK_LOG) + ", dirt " +
+                        player.getInventory().countItem(Items.DIRT));
+        checkEquals(helper, 1, player.getInventory().countItem(Items.DIRT), "the dirt went back");
+        checkEquals(helper, 3, player.getInventory().countItem(Items.OAK_LOG), "one log placed");
+        check(helper, table.getInventory().getStackInSlot(ArcaneCraftingTableBlockEntity.DEVICE_SLOT)
+                .is(ArcanaWandItems.WAND.get()), "the wand stays");
+        menu.removed(player);
         helper.succeed();
     }
 }

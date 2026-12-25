@@ -18,4 +18,11 @@ public class ClientConfig {
             "in an inventory. When off, they only show while holding the scanner over them."
     })
     public boolean showScannedAspectsInTooltips = true;
+
+    @Configurable
+    @Configurable.Comment({
+            "Show the recipe book button at the arcane crafting table. When off, the table has no",
+            "recipe book, though crafting tables keep theirs."
+    })
+    public boolean arcaneTableRecipeBook = true;
 }
