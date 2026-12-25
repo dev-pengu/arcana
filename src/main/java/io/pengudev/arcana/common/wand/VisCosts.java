@@ -3,6 +3,9 @@ package io.pengudev.arcana.common.wand;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.aspect.PrimalAspect;
+import io.pengudev.arcana.config.ConfigModules;
+import io.pengudev.arcana.config.module.VisConfig;
+import io.pengudev.arcana.vis.VisDiscount;
 import io.pengudev.arcana.wand.DeviceProperties;
 
 import net.minecraft.world.entity.player.Player;
@@ -21,7 +24,8 @@ public final class VisCosts {
     /**
      * Returns the cost the device pays.
      *
-     * @param holder   whose knowledge adds research effects; null for the device's own parts only
+     * @param holder   whose knowledge adds research effects, and whose worn gear adds its discounts; null for the
+     *                 device's own parts only
      * @param crafting whether it is spent on arcane crafting
      */
     public static AspectList discounted(ItemStack device, @Nullable Player holder, AspectList cost,
@@ -29,17 +33,21 @@ public final class VisCosts {
         if (cost.isEmpty()) {
             return cost;
         }
-        float general = DeviceEffects.get(device, holder, DeviceProperties.VIS_COST);
+        VisDiscount general = DeviceEffects.get(device, holder, DeviceProperties.VIS_DISCOUNT);
         if (crafting) {
-            general *= DeviceEffects.get(device, holder, DeviceProperties.CRAFTING_VIS_COST);
+            general = general.and(DeviceEffects.get(device, holder, DeviceProperties.CRAFTING_VIS_DISCOUNT));
         }
+        float floor = (float) ConfigModules.get(VisConfig.class).minimumVisCost;
         List<AspectStack> stacks = new ArrayList<>();
         for (AspectStack stack : cost) {
-            float scale = general;
+            VisDiscount discount = general;
             if (stack.getAspect() instanceof PrimalAspect primal) {
-                scale *= DeviceEffects.get(device, holder, DeviceProperties.primalCost(primal));
+                discount = discount.and(DeviceEffects.get(device, holder, DeviceProperties.primalDiscount(primal)));
+                if (holder != null) {
+                    discount = discount.and(WornDiscounts.get(holder, primal));
+                }
             }
-            stacks.add(new AspectStack(stack.getAspect(), stack.getAmount() * scale));
+            stacks.add(new AspectStack(stack.getAspect(), stack.getAmount() * discount.scale(floor)));
         }
         return AspectList.of(stacks);
     }

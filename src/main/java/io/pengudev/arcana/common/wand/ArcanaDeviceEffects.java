@@ -5,6 +5,7 @@ import io.pengudev.arcana.aspect.PrimalAspect;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.config.ConfigModules;
 import io.pengudev.arcana.config.module.VisConfig;
+import io.pengudev.arcana.vis.VisDiscount;
 import io.pengudev.arcana.vis.VisHandler;
 import io.pengudev.arcana.wand.DeviceEffect;
 import io.pengudev.arcana.wand.DeviceModifiers;
@@ -61,14 +62,14 @@ public final class ArcanaDeviceEffects {
             m -> m.enable(DeviceProperties.NO_VIS_DRAIN));
 
     public static final DeviceEffect MINOR_VIS_DISCOUNT = modifier("minor_vis_discount", "-5% vis cost",
-            m -> m.apply(DeviceProperties.VIS_COST, discount(config().minorVisDiscount)));
+            m -> m.apply(DeviceProperties.VIS_DISCOUNT, discount(config().minorVisDiscount)));
 
     public static final DeviceEffect VIS_DISCOUNT = modifier("vis_discount", "-10% vis cost",
-            m -> m.apply(DeviceProperties.VIS_COST, discount(config().visDiscount)));
+            m -> m.apply(DeviceProperties.VIS_DISCOUNT, discount(config().visDiscount)));
 
     public static final DeviceEffect CRAFTING_DISCOUNT = modifier("crafting_discount",
             "Arcane crafting costs less vis",
-            m -> m.apply(DeviceProperties.CRAFTING_VIS_COST, discount(config().craftingDiscount)));
+            m -> m.apply(DeviceProperties.CRAFTING_VIS_DISCOUNT, discount(config().craftingDiscount)));
 
     public static final DeviceEffect AIR_DISCOUNT = primalDiscount("air_discount", ArcanaAspects.AIR,
             "Costs less Aer");
@@ -132,13 +133,14 @@ public final class ArcanaDeviceEffects {
         return add(english, new Modifier(Constants.resource(name), replaces, modify));
     }
 
-    private static float discount(double off) {
-        return (float) (1 - off);
+    /** Arcana's discounts are additive: they add up with each other. */
+    private static VisDiscount discount(double off) {
+        return VisDiscount.additive((float) off);
     }
 
     private static DeviceEffect primalDiscount(String name, PrimalAspect primal, String english) {
         return modifier(name, english,
-                m -> m.apply(DeviceProperties.primalCost(primal), discount(config().primalDiscount)));
+                m -> m.apply(DeviceProperties.primalDiscount(primal), discount(config().primalDiscount)));
     }
 
     private static DeviceEffect regen(String name, PrimalAspect aspect, String english) {

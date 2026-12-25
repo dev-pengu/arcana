@@ -3,6 +3,7 @@ package io.pengudev.arcana;
 import io.pengudev.arcana.client.ClientProxy;
 import io.pengudev.arcana.common.ArcanaAPIImpl;
 import io.pengudev.arcana.common.CommonProxy;
+import io.pengudev.arcana.common.wand.WornDiscounts;
 import io.pengudev.arcana.config.ConfigModules;
 
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -22,6 +23,7 @@ public class ArcanaMod {
         log().info("{} is initializing...", Constants.MOD_NAME);
         ArcanaAPIImpl.install();
         ConfigModules.registerAll();
+        WornDiscounts.updateOnConfigReload();
         IEventBus bus = context.getModEventBus();
         new CommonProxy(bus);
         if (FMLEnvironment.dist.isClient()) {

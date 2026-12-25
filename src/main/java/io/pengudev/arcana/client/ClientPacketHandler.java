@@ -30,9 +30,11 @@ import io.pengudev.arcana.common.network.packet.SyncRegistryAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket;
 import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket.File;
 import io.pengudev.arcana.common.network.packet.TriggerProgressPacket;
+import io.pengudev.arcana.common.network.packet.WornDiscountsPacket;
 import io.pengudev.arcana.common.research.ResearchData;
 import io.pengudev.arcana.common.research.trigger.KnowledgeTriggers;
 import io.pengudev.arcana.common.research.trigger.TriggerProgress;
+import io.pengudev.arcana.common.wand.WornDiscounts;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerAspects;
 
 import net.minecraft.resources.ResourceLocation;
@@ -96,6 +98,7 @@ public class ClientPacketHandler {
         });
         on(ScansPacket.class, packet -> ClientScans.apply(packet.targets(), packet.replace()));
         on(CorruptionPacket.class, packet -> ClientCorruption.set(packet.corruption()));
+        on(WornDiscountsPacket.class, packet -> WornDiscounts.setClient(packet.discounts()));
         on(TriggerProgressPacket.class, packet -> {
             TriggerProgress<?> progress = KnowledgeTriggers.progress(packet.type());
             if (progress != null) {

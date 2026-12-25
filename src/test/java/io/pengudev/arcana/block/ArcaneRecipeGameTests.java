@@ -10,12 +10,16 @@ import io.pengudev.arcana.common.recipe.arcane.ArcaneCrafting;
 import io.pengudev.arcana.common.recipe.arcane.ArcaneShapedRecipe;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.common.registry.ArcanaItems;
 import io.pengudev.arcana.common.registry.ArcanaRecipes;
 import io.pengudev.arcana.common.registry.ArcanaWandItems;
 import io.pengudev.arcana.common.wand.ArcanaParts;
 import io.pengudev.arcana.common.wand.VisCosts;
+import io.pengudev.arcana.config.ConfigModules;
+import io.pengudev.arcana.config.module.VisConfig;
 import io.pengudev.arcana.recipe.ArcaneRecipe;
 import io.pengudev.arcana.research.Knowledge;
+import io.pengudev.arcana.vis.VisDiscount;
 import io.pengudev.arcana.vis.VisHandler;
 import io.pengudev.arcana.wand.Cap;
 import io.pengudev.arcana.wand.Core;
@@ -26,6 +30,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -260,21 +266,21 @@ public class ArcaneRecipeGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 20)
-    public static void discountsMultiplyTogether(GameTestHelper helper) {
-        // Silverwood takes 10% off all vis, leather caps 10% off crafting: 0.9 x 0.9 of each cost.
+    public static void arcanasDiscountsAddUp(GameTestHelper helper) {
+        // Silverwood takes 10% off all vis, leather caps 10% off crafting: 20% off each cost.
         ServerPlayer player = player(helper, true);
         ArcaneCraftingTableMenu menu = open(helper, player, 1,
                 wand(ArcanaParts.SILVERWOOD, ArcanaParts.LEATHER, 10, 10));
         ArcaneRecipe recipe = Objects.requireNonNull(menu.arcaneRecipe());
         var cost = ArcaneCrafting.cost(player, menu.device(), recipe);
-        checkClose(helper, 4.05F, cost.get(ArcanaAspects.FIRE), "fire cost");
-        checkClose(helper, 1.62F, cost.get(ArcanaAspects.ORDER), "order cost");
+        checkClose(helper, 4F, cost.get(ArcanaAspects.FIRE), "fire cost");
+        checkClose(helper, 1.6F, cost.get(ArcanaAspects.ORDER), "order cost");
         checkEquals(helper, 5F, recipe.visCost().get(ArcanaAspects.FIRE), "the recipe's own cost is unchanged");
 
         menu.clicked(ArcaneCraftingTableMenu.RESULT_SLOT, 0, ClickType.PICKUP, player);
         check(helper, menu.getCarried().is(Items.DIAMOND), "took the diamond");
-        checkClose(helper, 5.95F, vis(menu.device()).getVis(ArcanaAspects.FIRE), "fire left");
-        checkClose(helper, 8.38F, vis(menu.device()).getVis(ArcanaAspects.ORDER), "order left");
+        checkClose(helper, 6F, vis(menu.device()).getVis(ArcanaAspects.FIRE), "fire left");
+        checkClose(helper, 8.4F, vis(menu.device()).getVis(ArcanaAspects.ORDER), "order left");
         menu.removed(player);
         helper.succeed();
     }
@@ -307,13 +313,87 @@ public class ArcaneRecipeGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 20)
-    public static void aBoneCoreLowersPerditio(GameTestHelper helper) {
-        ItemStack device = wand(ArcanaParts.BONE, ArcanaParts.GOLD, 0, 0);
+    public static void honeyCapsLowerOrdoAndPerditio(GameTestHelper helper) {
+        ItemStack device = wand(ArcanaParts.ICE, ArcanaParts.HONEY, 0, 0);
         AspectList cost = AspectList.of(List.of(new AspectStack(ArcanaAspects.CHAOS, 10),
-                new AspectStack(ArcanaAspects.FIRE, 10)));
+                new AspectStack(ArcanaAspects.ORDER, 10), new AspectStack(ArcanaAspects.FIRE, 10)));
         AspectList paid = VisCosts.discounted(device, null, cost, true);
         checkClose(helper, 8F, paid.get(ArcanaAspects.CHAOS), "perditio cost");
+        checkClose(helper, 8F, paid.get(ArcanaAspects.ORDER), "ordo cost");
         checkClose(helper, 10F, paid.get(ArcanaAspects.FIRE), "ignis cost");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void wornGogglesLowerVisCosts(GameTestHelper helper) {
+        ServerPlayer player = player(helper, true);
+        ItemStack goggles = new ItemStack(ArcanaItems.GOGGLES_OF_REVEALING.get());
+        ItemStack device = wand(10, 10);
+        AspectList cost = AspectList.of(List.of(new AspectStack(ArcanaAspects.FIRE, 10)));
+        try {
+            player.setItemInHand(InteractionHand.MAIN_HAND, goggles.copy());
+            checkClose(helper, 10F, VisCosts.discounted(device, player, cost, true).get(ArcanaAspects.FIRE),
+                    "held goggles don't count");
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+
+            player.setItemSlot(EquipmentSlot.HEAD, goggles.copy());
+            checkClose(helper, 9.5F, VisCosts.discounted(device, player, cost, true).get(ArcanaAspects.FIRE),
+                    "worn goggles take 5% off");
+            checkClose(helper, 10F, VisCosts.discounted(device, null, cost, true).get(ArcanaAspects.FIRE),
+                    "without a holder there is no gear");
+
+            ItemStack silverwood = wand(ArcanaParts.SILVERWOOD, ArcanaParts.LEATHER, 10, 10);
+            checkClose(helper, 7.5F, VisCosts.discounted(silverwood, player, cost, true).get(ArcanaAspects.FIRE),
+                    "they add up with the device's discounts");
+        } finally {
+            player.getInventory().clearContent();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void wornGogglesLetTheTablePayLess(GameTestHelper helper) {
+        // 4.75 fire pays the diamond's 5 fire with goggles on.
+        ServerPlayer player = player(helper, true);
+        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ArcanaItems.GOGGLES_OF_REVEALING.get()));
+        try {
+            ArcaneCraftingTableMenu menu = open(helper, player, 1, wand(4.75F, 10));
+            check(helper, result(menu).is(Items.DIAMOND), "affordable with goggles, got " + result(menu));
+            menu.clicked(ArcaneCraftingTableMenu.RESULT_SLOT, 0, ClickType.PICKUP, player);
+            checkClose(helper, 0F, vis(menu.device()).getVis(ArcanaAspects.FIRE), "fire left");
+            checkClose(helper, 8.1F, vis(menu.device()).getVis(ArcanaAspects.ORDER), "order left");
+            menu.removed(player);
+        } finally {
+            player.getInventory().clearContent();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void discountsNeverGoBelowTheFloor(GameTestHelper helper) {
+        // Silverwood at 95% off, with leather caps' 10% off crafting, would be free; the floor keeps a tenth.
+        VisConfig config = ConfigModules.get(VisConfig.class);
+        double visDiscount = config.visDiscount;
+        config.visDiscount = 0.95;
+        try {
+            ItemStack device = wand(ArcanaParts.SILVERWOOD, ArcanaParts.LEATHER, 0, 0);
+            AspectList cost = AspectList.of(List.of(new AspectStack(ArcanaAspects.FIRE, 10)));
+            checkClose(helper, (float) config.minimumVisCost * 10,
+                    VisCosts.discounted(device, null, cost, true).get(ArcanaAspects.FIRE), "fire cost");
+        } finally {
+            config.visDiscount = visDiscount;
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void multiplicativeDiscountsComeOffWhatAdditiveOnesLeave(GameTestHelper helper) {
+        VisDiscount discount = VisDiscount.additive(0.1F).and(VisDiscount.additive(0.1F))
+                .and(VisDiscount.multiplicative(0.1F)).and(VisDiscount.multiplicative(0.5F));
+        checkClose(helper, 0.8F * 0.9F * 0.5F, discount.scale(0.1F), "two additive 10%, then 10% and 50%");
+        checkClose(helper, 0.1F, VisDiscount.additive(0.7F).and(VisDiscount.additive(0.7F)).scale(0.1F),
+                "past 100% stops at the floor");
+        checkClose(helper, 1F, VisDiscount.NONE.scale(0.1F), "none");
         helper.succeed();
     }
 }

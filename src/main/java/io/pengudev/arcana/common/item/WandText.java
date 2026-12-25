@@ -47,6 +47,21 @@ public enum WandText implements LocalizationText {
     ARCANE_NOT_ENOUGH_VIS("Not enough vis"),
     /** Under {@link #ARCANE_COST} when the device's discounts lower it: the full cost. */
     ARCANE_DISCOUNTED("%s before discounts"),
+    /** On worn gear that lowers vis costs. Argument: the percentage off, e.g. 5. */
+    GEAR_VIS_DISCOUNT("-%s%% vis cost while worn"),
+    /** Under the wand HUD while sneaking, when every primal has the same discount. Argument: the percentage off. */
+    HUD_VIS_DISCOUNT("Vis discount: %s%%"),
+    /** Under {@link #HUD_VIS_DISCOUNT} when arcane crafting gets more. Argument: the percentage off. */
+    HUD_CRAFTING_DISCOUNT("Arcane crafting: %s%%"),
+    /** Under the wand HUD while sneaking, above a line per primal, when the primals' discounts differ. */
+    HUD_VIS_DISCOUNT_BY_PRIMAL("Vis discount:"),
+    /** A primal's line under {@link #HUD_VIS_DISCOUNT_BY_PRIMAL}. Arguments: the primal, the percentage off. */
+    HUD_PRIMAL_DISCOUNT(" %1$s: %2$s%%"),
+    /**
+     * A primal's line under {@link #HUD_VIS_DISCOUNT_BY_PRIMAL} when arcane crafting gets more. Arguments: the
+     * primal, the percentage off, the percentage off arcane crafting.
+     */
+    HUD_PRIMAL_CRAFTING_DISCOUNT(" %1$s: %2$s%% (%3$s%% crafting)"),
     /** On a device whose core or cap is missing or no longer registered. */
     MISSING_PARTS("Missing its core or cap"),
     ;
@@ -64,6 +79,16 @@ public enum WandText implements LocalizationText {
 
     public MutableComponent get(Object... args) {
         return Component.translatable(getTranslationKey(), args);
+    }
+
+    /** Adds the line of worn gear that takes {@code discount} (e.g. 0.05) off vis costs, unless it's 0. */
+    public static void addVisDiscount(List<Component> tooltip, float discount) {
+        if (discount <= 0) {
+            return;
+        }
+        float percent = Math.round(discount * 1000) / 10F;
+        String shown = percent == Math.floor(percent) ? Integer.toString((int) percent) : Float.toString(percent);
+        tooltip.add(GEAR_VIS_DISCOUNT.get(shown).withStyle(ChatFormatting.DARK_AQUA));
     }
 
     /** Adds a line for each bonus effect of a device or part to its tooltip. */

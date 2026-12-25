@@ -8,6 +8,7 @@ import net.minecraftforge.forgespi.language.ModFileScanData;
 
 import dev.toma.configuration.Configuration;
 import dev.toma.configuration.config.Config;
+import dev.toma.configuration.config.ConfigHolder;
 import dev.toma.configuration.config.format.ConfigFormats;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -30,6 +31,7 @@ public final class ConfigModules {
 
     private static final Type CONFIG_ANNOTATION = Type.getType(Config.class);
     private static final Map<Class<?>, Object> INSTANCES = new LinkedHashMap<>();
+    private static final Map<Class<?>, ConfigHolder<?>> HOLDERS = new LinkedHashMap<>();
     private static boolean registered = false;
 
     /**
@@ -61,8 +63,9 @@ public final class ConfigModules {
         } catch (ClassNotFoundException e) {
             throw new IllegalStateException("Config module class not found: " + className, e);
         }
-        Object instance = Configuration.registerConfig(configClass, ConfigFormats.yaml()).getConfigInstance();
-        INSTANCES.put(configClass, instance);
+        ConfigHolder<?> holder = Configuration.registerConfig(configClass, ConfigFormats.yaml());
+        INSTANCES.put(configClass, holder.getConfigInstance());
+        HOLDERS.put(configClass, holder);
     }
 
     /**
@@ -76,6 +79,20 @@ public final class ConfigModules {
                     " is not registered. Is it annotated with @Config, and has ConfigModules.registerAll() run?");
         }
         return configClass.cast(instance);
+    }
+
+    /**
+     * Runs {@code listener} each time the module's file changes on disk, by hand or from the config screen. It
+     * runs on the library's file watching thread, after the module's fields are updated: hand anything that
+     * touches the game to its thread.
+     */
+    @SuppressWarnings("unchecked")
+    public static <T> void onReload(Class<T> configClass, Runnable listener) {
+        ConfigHolder<T> holder = (ConfigHolder<T>) HOLDERS.get(configClass);
+        if (holder == null) {
+            throw new IllegalStateException("Config module " + configClass.getName() + " is not registered");
+        }
+        holder.addFileRefreshListener(refreshed -> listener.run());
     }
 
     /** All registered config modules, keyed by class. */
