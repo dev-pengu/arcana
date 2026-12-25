@@ -3,13 +3,14 @@ package io.pengudev.arcana.common.recipe.arcane;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.common.registry.ArcanaRecipes;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 
 import java.util.List;
+
+import javax.annotation.ParametersAreNonnullByDefault;
 
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault

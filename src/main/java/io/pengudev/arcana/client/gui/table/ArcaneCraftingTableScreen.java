@@ -185,8 +185,8 @@ public class ArcaneCraftingTableScreen extends AbstractContainerScreen<ArcaneCra
             }
             int x = HEXES[i][0], y = HEXES[i][1];
             graphics.blit(AspectDisplay.icon(primal), x + ASPECT_ICON_INSET, y + ASPECT_ICON_INSET, 0, 0,
-                ASPECT_ICON_SIZE, ASPECT_ICON_SIZE,
-                ASPECT_ICON_SIZE, ASPECT_ICON_SIZE);
+                    ASPECT_ICON_SIZE, ASPECT_ICON_SIZE,
+                    ASPECT_ICON_SIZE, ASPECT_ICON_SIZE);
             boolean enough = free || held.get(primal) >= cost;
             String text = amount(cost);
             graphics.pose().pushPose();
