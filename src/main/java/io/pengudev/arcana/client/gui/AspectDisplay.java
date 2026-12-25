@@ -46,6 +46,10 @@ public final class AspectDisplay {
         return isKnown(aspect) ? texture(aspect) : UNKNOWN_ICON;
     }
 
+    public static ResourceLocation paperIcon(Aspect aspect) {
+        return isKnown(aspect) ? paperTexture(aspect) : UNKNOWN_ICON;
+    }
+
     public static Component name(Aspect aspect) {
         return isKnown(aspect) ? aspect.getDescription() : ScribingText.ASPECT_UNKNOWN.get();
     }

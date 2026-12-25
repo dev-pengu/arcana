@@ -1,0 +1,36 @@
+{
+  "description": {
+    "text": "See what the eye alone cannot."
+  },
+  "icon": {
+    "Count": 1,
+    "id": "arcana:goggles_of_revealing",
+    "tag": {
+      "Damage": 0
+    }
+  },
+  "knowledge": "arcana:goggles_of_revealing",
+  "name": {
+    "text": "Goggles of Revealing"
+  },
+  "pages": [
+    {
+      "type": "arcana:text",
+      "show_title_separator": true,
+      "text": "Lenses taken from a pair of scanners show the aura as it truly is. Worn, they reveal nodes in full, with their aspects and vis, and ease the strain of working vis: everything costs a little less.",
+      "title": "Goggles of Revealing",
+      "use_markdown_in_title": false
+    },
+    {
+      "type": "arcana:recipe",
+      "recipe_id": "arcana:goggles_of_revealing",
+      "text": "Made at the arcane crafting table, with a little of every primal vis."
+    }
+  ],
+  "parents": [
+    "arcana:arcane_crafting"
+  ],
+  "tab": "arcana:basics",
+  "x": 4,
+  "y": -2
+}

@@ -82,6 +82,54 @@ public class VisConfig {
 
     @Configurable
     @Configurable.Comment({
+            "The least, from 0 to 1, that discounts can bring a vis cost down to: 0.1 is never less than a",
+            "tenth of the cost, however many discounts apply."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 1.0)
+    public double minimumVisCost = 0.1;
+
+    @Configurable
+    @Configurable.Comment({
+            "How much less vis, from 0 to 1, a casting device with a minor vis discount (greatwood core)",
+            "spends. Discounts add up."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 1.0)
+    public double minorVisDiscount = 0.05;
+
+    @Configurable
+    @Configurable.Comment({
+            "How much less vis, from 0 to 1, a casting device with a vis discount (silverwood core) spends.",
+            "Discounts add up."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 1.0)
+    public double visDiscount = 0.10;
+
+    @Configurable
+    @Configurable.Comment({
+            "How much less vis, from 0 to 1, a casting device with a crafting discount (eucalyptus or sugar",
+            "cane core, leather caps) spends on arcane crafting. Discounts add up."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 1.0)
+    public double craftingDiscount = 0.10;
+
+    @Configurable
+    @Configurable.Comment({
+            "How much less of one primal, from 0 to 1, a casting device with that primal's discount (bamboo,",
+            "prismarine, quartz, amber or honey caps) spends. Discounts add up."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 1.0)
+    public double primalDiscount = 0.20;
+
+    @Configurable
+    @Configurable.Comment({
+            "How much less vis, from 0 to 1, a player wearing the Goggles of Revealing spends with a casting",
+            "device. Discounts add up."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 1.0)
+    public double gogglesVisDiscount = 0.05;
+
+    @Configurable
+    @Configurable.Comment({
             "Whether hungry nodes pull in entities and items, rip up blocks and grow from what they eat.",
             "When off, hungry nodes behave like normal nodes."
     })

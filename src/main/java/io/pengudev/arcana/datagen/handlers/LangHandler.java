@@ -14,6 +14,7 @@ import io.pengudev.arcana.common.research.trigger.TriggerText;
 import io.pengudev.arcana.common.wand.ArcanaDeviceEffects;
 import io.pengudev.arcana.common.wand.ArcanaParts;
 import io.pengudev.arcana.integration.jade.JadeConfig;
+import io.pengudev.arcana.integration.recipeviewer.ArcaneRecipeView;
 import io.pengudev.arcana.integration.recipeviewer.AspectSource;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerText;
 import io.pengudev.arcana.node.NodeModifier;
@@ -90,6 +91,8 @@ public class LangHandler {
         // EMI names categories from "emi.category.<namespace>.<path>"
         provider.add("emi.category.%s.%s".formatted(AspectSource.CATEGORY_ID.getNamespace(),
                 AspectSource.CATEGORY_ID.getPath()), RecipeViewerText.ASPECT_SOURCES.getEnglishText());
+        provider.add("emi.category.%s.%s".formatted(ArcaneRecipeView.CATEGORY_ID.getNamespace(),
+                ArcaneRecipeView.CATEGORY_ID.getPath()), RecipeViewerText.ARCANE_CRAFTING.getEnglishText());
         aspectTranslations(provider);
     }
 

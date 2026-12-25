@@ -1,6 +1,8 @@
 package io.pengudev.arcana.common.registry;
 
+import io.pengudev.arcana.client.gui.table.ArcaneCraftingTableScreen;
 import io.pengudev.arcana.client.gui.table.ResearchTableScreen;
+import io.pengudev.arcana.common.menu.ArcaneCraftingTableMenu;
 import io.pengudev.arcana.common.menu.ResearchTableMenu;
 
 import com.tterrag.registrate.util.entry.MenuEntry;
@@ -11,6 +13,12 @@ public class ArcanaMenus {
 
     public static final MenuEntry<ResearchTableMenu> RESEARCH_TABLE = REGISTRATE
             .menu("research_table", ResearchTableMenu::new, () -> ResearchTableScreen::new)
+            .register();
+
+    public static final MenuEntry<ArcaneCraftingTableMenu> ARCANE_CRAFTING_TABLE = REGISTRATE
+            .<ArcaneCraftingTableMenu, ArcaneCraftingTableScreen>menu("arcane_crafting_table",
+                    (type, id, inventory, buf) -> new ArcaneCraftingTableMenu(type, id, inventory, buf),
+                    () -> ArcaneCraftingTableScreen::new)
             .register();
 
     public static void init() {}

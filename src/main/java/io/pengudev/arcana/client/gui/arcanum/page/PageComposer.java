@@ -301,12 +301,12 @@ public final class PageComposer {
     private record DisplayBlock(RecipeDisplay display) implements Block {
 
         private int left(int x) {
-            return x + (BookPage.WIDTH - display.width()) / 2;
+            return x + (BookPage.WIDTH - display.drawnWidth()) / 2;
         }
 
         @Override
         public int height() {
-            return display.height();
+            return display.drawnHeight();
         }
 
         @Override
@@ -318,7 +318,10 @@ public final class PageComposer {
         @Override
         public void renderTooltip(GuiGraphics graphics, Font font, int x, int y, int mouseX, int mouseY) {
             ItemStack hovered = RecipeDisplayRenderer.itemAt(display, left(x), y, mouseX, mouseY);
-            if (!hovered.isEmpty()) {
+            RecipeDisplay.AspectSlot aspect = RecipeDisplayRenderer.aspectAt(display, left(x), y, mouseX, mouseY);
+            if (aspect != null) {
+                RecipeDisplayRenderer.renderAspectTooltip(graphics, font, aspect, mouseX, mouseY);
+            } else if (!hovered.isEmpty()) {
                 graphics.renderTooltip(font, hovered, mouseX, mouseY);
             }
         }
@@ -332,12 +335,12 @@ public final class PageComposer {
         }
 
         private int displayX(int x) {
-            return x + (BookPage.WIDTH - display.width()) / 2;
+            return x + (BookPage.WIDTH - display.drawnWidth()) / 2;
         }
 
         @Override
         public int height() {
-            return RESULT_HEIGHT + GAP + display.height();
+            return RESULT_HEIGHT + GAP + display.drawnHeight();
         }
 
         @Override
@@ -357,7 +360,11 @@ public final class PageComposer {
             if (hovered.isEmpty() && overSlot(resultX(x), y + RESULT_ITEM_Y, mouseX, mouseY)) {
                 hovered = result;
             }
-            if (!hovered.isEmpty()) {
+            RecipeDisplay.AspectSlot aspect = RecipeDisplayRenderer.aspectAt(display, displayX(x),
+                    y + RESULT_HEIGHT + GAP, mouseX, mouseY);
+            if (aspect != null) {
+                RecipeDisplayRenderer.renderAspectTooltip(graphics, font, aspect, mouseX, mouseY);
+            } else if (!hovered.isEmpty()) {
                 graphics.renderTooltip(font, hovered, mouseX, mouseY);
             }
         }

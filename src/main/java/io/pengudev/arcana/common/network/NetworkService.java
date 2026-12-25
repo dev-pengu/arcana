@@ -20,6 +20,7 @@ import io.pengudev.arcana.common.network.packet.SyncKnowledgePacket;
 import io.pengudev.arcana.common.network.packet.SyncRegistryAspectsPacket;
 import io.pengudev.arcana.common.network.packet.SyncResearchDataPacket;
 import io.pengudev.arcana.common.network.packet.TriggerProgressPacket;
+import io.pengudev.arcana.common.network.packet.WornDiscountsPacket;
 import io.pengudev.arcana.common.network.packet.WriteResearchNotePacket;
 
 import net.minecraft.network.FriendlyByteBuf;
@@ -141,6 +142,7 @@ public class NetworkService {
         register(ScanLackingPacket.class, ScanLackingPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(TriggerProgressPacket.class, TriggerProgressPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(CorruptionPacket.class, CorruptionPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
+        register(WornDiscountsPacket.class, WornDiscountsPacket::decode, NetworkDirection.PLAY_TO_CLIENT);
         register(RequestKnowledgeSyncPacket.class, RequestKnowledgeSyncPacket::decode,
                 NetworkDirection.PLAY_TO_SERVER);
         register(CloseArcanumPacket.class, CloseArcanumPacket::decode, NetworkDirection.PLAY_TO_SERVER);

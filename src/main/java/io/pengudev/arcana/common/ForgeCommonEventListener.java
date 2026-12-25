@@ -16,6 +16,7 @@ import io.pengudev.arcana.common.node.NodeAspectWeights;
 import io.pengudev.arcana.common.registry.ArcanaCommands;
 import io.pengudev.arcana.common.research.ResearchData;
 import io.pengudev.arcana.common.research.ResearchDataLoader;
+import io.pengudev.arcana.common.wand.WornDiscounts;
 import io.pengudev.arcana.server.corruption.CorruptionManager;
 import io.pengudev.arcana.server.research.KnowledgeManager;
 import io.pengudev.arcana.server.research.ResearchPointsManager;
@@ -24,10 +25,12 @@ import io.pengudev.arcana.server.research.ScannerTracker;
 import io.pengudev.arcana.server.research.TriggerManager;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraftforge.event.AddReloadListenerEvent;
 import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TagsUpdatedEvent;
+import net.minecraftforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -92,6 +95,7 @@ public class ForgeCommonEventListener {
             ScanManager.sync(player);
             TriggerManager.sync(player);
             CorruptionManager.sync(player);
+            WornDiscounts.update(player);
             KnowledgeManager.unlockAutomatic(player);
         }
     }
@@ -102,6 +106,21 @@ public class ForgeCommonEventListener {
             KnowledgeManager.playerLoggedOut(player);
             ScannerTracker.stop(player);
             ArcanumItem.closeHeld(player);
+            WornDiscounts.remove(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void equipmentChanged(LivingEquipmentChangeEvent event) {
+        if (event.getSlot().getType() == EquipmentSlot.Type.ARMOR && event.getEntity() instanceof ServerPlayer player) {
+            WornDiscounts.update(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void playerRespawned(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            WornDiscounts.update(player);
         }
     }
 

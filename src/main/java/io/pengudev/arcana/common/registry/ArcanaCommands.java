@@ -53,6 +53,8 @@ import java.util.stream.Collectors;
  * missing prerequisites
  * <li>{@code /arcana knowledge unlock <targets> <knowledge> strict}: unlocks it only if the player
  * has its prerequisites, as researching it would, letting event listeners stop it
+ * <li>{@code /arcana knowledge unlock <targets> all}: unlocks every knowledge for players, including what
+ * research would never unlock on its own
  * <li>{@code /arcana knowledge revoke <targets> <knowledge>}: takes it away, with everything that
  * depends on it
  * <li>{@code /arcana knowledge reset <targets>}: takes all knowledge away
@@ -139,6 +141,8 @@ public class ArcanaCommands {
                         .requires(source -> source.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("unlock")
                                 .then(Commands.argument("targets", EntityArgument.players())
+                                        .then(Commands.literal("all")
+                                                .executes(ArcanaCommands::unlockAll))
                                         .then(Commands.argument("knowledge", ResourceLocationArgument.id())
                                                 .suggests(SUGGEST_KNOWLEDGE)
                                                 .executes(context -> unlock(context, false))
@@ -349,6 +353,16 @@ public class ArcanaCommands {
             int found = ResearchPointsManager.discoverEverything(player).size();
             context.getSource().sendSuccess(
                     () -> CommandText.ASPECTS_DISCOVERED_ALL.get(player.getDisplayName(), found), true);
+        }
+        return players.size();
+    }
+
+    private static int unlockAll(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        Collection<ServerPlayer> players = EntityArgument.getPlayers(context, "targets");
+        for (ServerPlayer player : players) {
+            int added = KnowledgeManager.forceUnlockAll(player).size();
+            context.getSource().sendSuccess(
+                    () -> CommandText.KNOWLEDGE_UNLOCKED_ALL.get(player.getDisplayName(), added), true);
         }
         return players.size();
     }

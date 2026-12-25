@@ -5,6 +5,7 @@ import io.pengudev.arcana.aspect.PrimalAspect;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.config.ConfigModules;
 import io.pengudev.arcana.config.module.VisConfig;
+import io.pengudev.arcana.vis.VisDiscount;
 import io.pengudev.arcana.vis.VisHandler;
 import io.pengudev.arcana.wand.DeviceEffect;
 import io.pengudev.arcana.wand.DeviceModifiers;
@@ -60,29 +61,42 @@ public final class ArcanaDeviceEffects {
     public static final DeviceEffect NO_VIS_DRAIN = modifier("no_vis_drain", "Vis is never used up",
             m -> m.enable(DeviceProperties.NO_VIS_DRAIN));
 
+    public static final DeviceEffect MINOR_VIS_DISCOUNT = modifier("minor_vis_discount", "-5% vis cost",
+            m -> m.apply(DeviceProperties.VIS_DISCOUNT, discount(config().minorVisDiscount)));
+
+    public static final DeviceEffect VIS_DISCOUNT = modifier("vis_discount", "-10% vis cost",
+            m -> m.apply(DeviceProperties.VIS_DISCOUNT, discount(config().visDiscount)));
+
+    public static final DeviceEffect CRAFTING_DISCOUNT = modifier("crafting_discount",
+            "Arcane crafting costs less vis",
+            m -> m.apply(DeviceProperties.CRAFTING_VIS_DISCOUNT, discount(config().craftingDiscount)));
+
+    public static final DeviceEffect AIR_DISCOUNT = primalDiscount("air_discount", ArcanaAspects.AIR,
+            "Costs less Aer");
+    public static final DeviceEffect WATER_DISCOUNT = primalDiscount("water_discount", ArcanaAspects.WATER,
+            "Costs less Aqua");
+    public static final DeviceEffect FIRE_DISCOUNT = primalDiscount("fire_discount", ArcanaAspects.FIRE,
+            "Costs less Ignis");
+    public static final DeviceEffect EARTH_DISCOUNT = primalDiscount("earth_discount", ArcanaAspects.EARTH,
+            "Costs less Terra");
+    public static final DeviceEffect ORDER_DISCOUNT = primalDiscount("order_discount", ArcanaAspects.ORDER,
+            "Costs less Ordo");
+    public static final DeviceEffect CHAOS_DISCOUNT = primalDiscount("chaos_discount", ArcanaAspects.CHAOS,
+            "Costs less Perditio");
+
     // From research
 
     public static final DeviceEffect DOUBLE_DRAW = modifier("double_draw", "Draws vis from nodes twice as fast",
-        Set.of(), m -> m.apply(DeviceProperties.DRAW_SPEED, 2F));
+            Set.of(), m -> m.apply(DeviceProperties.DRAW_SPEED, 2F));
 
     public static final DeviceEffect TRIPLE_DRAW = modifier("triple_draw", "Draws vis from nodes three times as fast",
-        Set.of(Constants.resource("double_draw")), m -> m.apply(DeviceProperties.DRAW_SPEED, 3F));
+            Set.of(Constants.resource("double_draw")), m -> m.apply(DeviceProperties.DRAW_SPEED, 3F));
 
     public static final DeviceEffect NODE_PRESERVATION = modifier("node_preservation",
-        "Stops drawing before harming nodes", Set.of(),
-        m -> m.apply(DeviceProperties.NODE_RESERVE, NODE_SAFEGUARD_RESERVE));
+            "Stops drawing before harming nodes", Set.of(),
+            m -> m.apply(DeviceProperties.NODE_RESERVE, NODE_SAFEGUARD_RESERVE));
 
     // Placeholders
-
-    // TODO Vis cost discounts need arcane crafting and spell casting to spend vis.
-    public static final DeviceEffect MINOR_VIS_DISCOUNT = placeholder("minor_vis_discount", "-5% vis cost");
-    public static final DeviceEffect VIS_DISCOUNT = placeholder("vis_discount", "-10% vis cost");
-    public static final DeviceEffect CRAFTING_DISCOUNT = placeholder("crafting_discount", "Crafting discount");
-    public static final DeviceEffect AIR_DISCOUNT = placeholder("air_discount", "Aer discount");
-    public static final DeviceEffect WATER_DISCOUNT = placeholder("water_discount", "Aqua discount");
-    public static final DeviceEffect FIRE_DISCOUNT = placeholder("fire_discount", "Ignis discount");
-    public static final DeviceEffect EARTH_DISCOUNT = placeholder("earth_discount", "Terra discount");
-    public static final DeviceEffect ORDER_DISCOUNT = placeholder("order_discount", "Ordo discount");
 
     // TODO The mechanical core's extras need spell casting, arcane crafting and the focus hotkey.
     public static final DeviceEffect FASTER_CASTING = placeholder("faster_casting", "Casts faster");
@@ -117,6 +131,16 @@ public final class ArcanaDeviceEffects {
     private static DeviceEffect modifier(String name, String english, Set<ResourceLocation> replaces,
                                          Consumer<DeviceModifiers> modify) {
         return add(english, new Modifier(Constants.resource(name), replaces, modify));
+    }
+
+    /** Arcana's discounts are additive: they add up with each other. */
+    private static VisDiscount discount(double off) {
+        return VisDiscount.additive((float) off);
+    }
+
+    private static DeviceEffect primalDiscount(String name, PrimalAspect primal, String english) {
+        return modifier(name, english,
+                m -> m.apply(DeviceProperties.primalDiscount(primal), discount(config().primalDiscount)));
     }
 
     private static DeviceEffect regen(String name, PrimalAspect aspect, String english) {

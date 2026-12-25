@@ -1,0 +1,53 @@
+{
+  "type": "arcana:arcane_crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": {
+      "tag": "forge:ingots/gold"
+    },
+    "L": {
+      "tag": "forge:leather"
+    },
+    "S": {
+      "item": "arcana:scanner"
+    }
+  },
+  "knowledge": [
+    "arcana:goggles_of_revealing"
+  ],
+  "pattern": [
+    "LGL",
+    "L L",
+    "SGS"
+  ],
+  "result": {
+    "item": "arcana:goggles_of_revealing"
+  },
+  "show_notification": true,
+  "vis": [
+    {
+      "amount": 5.0,
+      "aspect": "arcana:air"
+    },
+    {
+      "amount": 5.0,
+      "aspect": "arcana:water"
+    },
+    {
+      "amount": 3.0,
+      "aspect": "arcana:order"
+    },
+    {
+      "amount": 3.0,
+      "aspect": "arcana:chaos"
+    },
+    {
+      "amount": 5.0,
+      "aspect": "arcana:earth"
+    },
+    {
+      "amount": 5.0,
+      "aspect": "arcana:fire"
+    }
+  ]
+}

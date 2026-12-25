@@ -1,5 +1,7 @@
 package io.pengudev.arcana.multiblock;
 
+import io.pengudev.arcana.aspect.AspectList;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -16,7 +18,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 /**
@@ -49,6 +53,9 @@ public final class Multiblock {
     private final List<List<String>> layers;
     private final Map<Character, MultiblockKey> key;
     private final Supplier<? extends Item> activator;
+    private final Predicate<ItemStack> activates;
+    private final AspectList visCost;
+    private final List<ResourceLocation> knowledge;
     private final Supplier<Component> name;
     private final Former former;
     private final @Nullable Supplier<Component> incomplete;
@@ -66,6 +73,27 @@ public final class Multiblock {
     public Multiblock(ResourceLocation id, List<List<String>> layers, Map<Character, MultiblockKey> key,
                       Supplier<? extends Item> activator, Supplier<Component> name, Former former,
                       @Nullable Supplier<Component> incomplete) {
+        this(builder(id).layers(layers).key(key).activator(activator).name(name).former(former)
+                .incomplete(incomplete));
+    }
+
+    /** Starts a multiblock with the given id, which arcanum pages name it by. */
+    public static Builder builder(ResourceLocation id) {
+        return new Builder(id);
+    }
+
+    private Multiblock(Builder builder) {
+        ResourceLocation id = Objects.requireNonNull(builder.id, "id");
+        Supplier<? extends Item> activator = Objects.requireNonNull(builder.activator, "activator");
+        Predicate<ItemStack> activates = builder.activates;
+        List<List<String>> layers = Objects.requireNonNull(builder.layers, "layers");
+        Map<Character, MultiblockKey> key = builder.key;
+        Supplier<Component> name = Objects.requireNonNull(builder.name, "name");
+        Former former = Objects.requireNonNull(builder.former, "former");
+        Supplier<Component> incomplete = builder.incomplete;
+        this.visCost = builder.visCost;
+        this.knowledge = List.copyOf(builder.knowledge);
+        this.activates = activates != null ? activates : stack -> stack.is(activator.get());
         this.id = id;
         this.layers = layers.stream().map(List::copyOf).toList();
         this.key = Map.copyOf(key);
@@ -89,8 +117,29 @@ public final class Multiblock {
         return id;
     }
 
+    /** Returns the item shown as the one to click the structure with. */
     public Item activator() {
         return activator.get();
+    }
+
+    /**
+     * Returns the vis assembling the structure takes from the activator, which must be a casting device
+     * holding it. Empty if assembling it is free.
+     */
+    public AspectList visCost() {
+        return visCost;
+    }
+
+    /**
+     * Returns the knowledge a player needs, every piece of it, to assemble the structure. Empty if anyone can.
+     */
+    public List<ResourceLocation> knowledge() {
+        return knowledge;
+    }
+
+    /** Returns whether clicking the structure with this stack assembles it. */
+    public boolean isActivator(ItemStack stack) {
+        return activates.test(stack);
     }
 
     public Component name() {
@@ -192,5 +241,115 @@ public final class Multiblock {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * Builds a {@link Multiblock}. The layers, key, activator, name and former are required.
+     *
+     * <pre>{@code
+     * 
+     * Multiblock altar = Multiblock.builder(new ResourceLocation("mymod", "altar"))
+     *         .layers(List.of(List.of("SSS", "S S", "SSS"), List.of("    ", " P ")))
+     *         .key('S', MultiblockKey.block(() -> Blocks.STONE_BRICKS))
+     *         .key('P', MultiblockKey.block(MyBlocks.PEDESTAL))
+     *         .activator(MyItems.WAND, stack -> stack.getItem() instanceof MagicDevice)
+     *         .visCost(AspectList.of(new AspectStack(ArcanaAspects.ORDER, 20)))
+     *         .knowledge(new ResourceLocation("mymod", "altars"))
+     *         .name(() -> Component.translatable("block.mymod.altar"))
+     *         .former(MyAltar::form)
+     *         .build();
+     * }</pre>
+     */
+    public static final class Builder {
+
+        private final ResourceLocation id;
+        private @Nullable List<List<String>> layers;
+        private final Map<Character, MultiblockKey> key = new LinkedHashMap<>();
+        private @Nullable Supplier<? extends Item> activator;
+        private @Nullable Predicate<ItemStack> activates;
+        private AspectList visCost = AspectList.EMPTY;
+        private final List<ResourceLocation> knowledge = new ArrayList<>();
+        private @Nullable Supplier<Component> name;
+        private @Nullable Former former;
+        private @Nullable Supplier<Component> incomplete;
+
+        private Builder(ResourceLocation id) {
+            this.id = id;
+        }
+
+        /** The pattern, bottom layer first; see {@link Multiblock}. */
+        public Builder layers(List<List<String>> layers) {
+            this.layers = layers;
+            return this;
+        }
+
+        /** What a character in the pattern stands for. */
+        public Builder key(char character, MultiblockKey block) {
+            key.put(character, block);
+            return this;
+        }
+
+        /** What each character in the pattern stands for. */
+        public Builder key(Map<Character, MultiblockKey> keys) {
+            key.putAll(keys);
+            return this;
+        }
+
+        /** The item to click the structure with, the only one that assembles it. */
+        public Builder activator(Supplier<? extends Item> item) {
+            return activator(item, null);
+        }
+
+        /**
+         * The item shown on the arcanum page as the one to click the structure with, and which stacks
+         * assemble it, e.g. any casting device that can craft.
+         *
+         * @param activates which stacks assemble it; null for {@code item} only
+         */
+        public Builder activator(Supplier<? extends Item> item, @Nullable Predicate<ItemStack> activates) {
+            this.activator = item;
+            this.activates = activates;
+            return this;
+        }
+
+        /**
+         * The vis assembling it takes from the casting device the player clicks with. A player without
+         * that much vis is told so, and nothing happens. Players in creative mode pay nothing.
+         */
+        public Builder visCost(AspectList cost) {
+            this.visCost = Objects.requireNonNull(cost, "cost");
+            return this;
+        }
+
+        /**
+         * Knowledge a player needs to assemble it; call again for more, all of which are needed. A player
+         * without it who clicks the finished structure is told they don't know how to make it yet.
+         */
+        public Builder knowledge(ResourceLocation knowledge) {
+            this.knowledge.add(Objects.requireNonNull(knowledge, "knowledge"));
+            return this;
+        }
+
+        /** What the structure makes, e.g. the research table's name. */
+        public Builder name(Supplier<Component> name) {
+            this.name = name;
+            return this;
+        }
+
+        /** Assembles it once it has been found. */
+        public Builder former(Former former) {
+            this.former = former;
+            return this;
+        }
+
+        /** Shown to a player who clicks part of an incomplete structure with an activator; null for nothing. */
+        public Builder incomplete(@Nullable Supplier<Component> incomplete) {
+            this.incomplete = incomplete;
+            return this;
+        }
+
+        public Multiblock build() {
+            return new Multiblock(this);
+        }
     }
 }

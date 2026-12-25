@@ -20,6 +20,8 @@ public enum CommandText implements LocalizationText {
     KNOWLEDGE_UNLOCKED("Unlocked %s for %s"),
     /** Arguments: player, knowledge. */
     KNOWLEDGE_ALREADY_UNLOCKED("%s already has %s"),
+    /** Arguments: the player, how many knowledge they newly unlocked. */
+    KNOWLEDGE_UNLOCKED_ALL("%s now has every knowledge (%s new)"),
     /** Arguments: player, knowledge, the missing prerequisites. */
     KNOWLEDGE_MISSING_PREREQUISITES("%s can't unlock %s yet, missing: %s"),
     /** Arguments: player, knowledge. */

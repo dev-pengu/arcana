@@ -1,9 +1,13 @@
 package io.pengudev.arcana.client.gui;
 
+import io.pengudev.arcana.aspect.AspectList;
+import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.aspect.PrimalAspect;
 import io.pengudev.arcana.common.item.WandText;
+import io.pengudev.arcana.common.recipe.arcane.ArcaneCrafting;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.wand.DeviceData;
+import io.pengudev.arcana.common.wand.VisCosts;
 import io.pengudev.arcana.vis.VisHandler;
 import io.pengudev.arcana.wand.Core;
 import io.pengudev.arcana.wand.MagicDevice;
@@ -12,6 +16,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
@@ -20,6 +25,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -27,7 +33,8 @@ import java.util.List;
  * core's {@linkplain Core#hud() vis meter}, with a bar for each of Arcana's six primals filled to how full
  * it is. Each bar fills from the end nearest the core: air, chaos and earth fill their
  * tubes under the frame's box downwards, fire, order and water fill theirs beside it rightwards. While sneaking, the
- * amounts are written out beside it too.
+ * amounts are written out beside it too, and the player's vis discount with the device, from it and their worn
+ * gear, under it.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class WandHudOverlay {
@@ -46,6 +53,8 @@ public final class WandHudOverlay {
     private static final int TEXT_X = X + FRAME_SIZE + 4;
     private static final int TEXT_LINE = 10;
     private static final int TEXT_COLOR = 0xFFFFFFFF;
+    private static final int DISCOUNT_Y = Y + FRAME_SIZE + 2;
+    private static final int DISCOUNT_COLOR = 0xFF55FFFF;
 
     private static final List<PrimalAspect> BELOW = List.of(ArcanaAspects.AIR, ArcanaAspects.CHAOS,
             ArcanaAspects.EARTH);
@@ -85,7 +94,52 @@ public final class WandHudOverlay {
                         format(vis.getVis(aspect)), vis.getCapacity(aspect)), TEXT_X, y, TEXT_COLOR, true);
                 y += TEXT_LINE;
             }
+            renderDiscounts(graphics, font, player, device, y);
         }
+    }
+
+    /**
+     * Writes the player's vis discount with the device under the frame: one line, and one for arcane crafting if it
+     * gets more, when every primal has the same; otherwise a line for each primal.
+     */
+    private static void renderDiscounts(GuiGraphics graphics, Font font, LocalPlayer player, ItemStack device, int y) {
+        List<PrimalAspect> primals = ArcaneCrafting.PRIMALS.get();
+        AspectList one = AspectList.of(primals.stream().map(primal -> new AspectStack(primal, 1)).toList());
+        AspectList spending = VisCosts.discounted(device, player, one, false);
+        // Only devices that can craft get the arcane crafting discount.
+        AspectList crafting = device.getItem() instanceof MagicDevice magic && magic.canCraft() ?
+                VisCosts.discounted(device, player, one, true) : spending;
+        List<Component> lines = new ArrayList<>();
+        boolean same = primals.stream().allMatch(primal -> percent(spending, primal).equals(
+                percent(spending, primals.get(0))) &&
+                percent(crafting, primal).equals(
+                        percent(crafting, primals.get(0))));
+        if (same) {
+            String general = percent(spending, primals.get(0));
+            String craft = percent(crafting, primals.get(0));
+            lines.add(WandText.HUD_VIS_DISCOUNT.get(general));
+            if (!craft.equals(general)) {
+                lines.add(WandText.HUD_CRAFTING_DISCOUNT.get(craft));
+            }
+        } else {
+            lines.add(WandText.HUD_VIS_DISCOUNT_BY_PRIMAL.get());
+            for (PrimalAspect primal : primals) {
+                String general = percent(spending, primal);
+                String craft = percent(crafting, primal);
+                lines.add(craft.equals(general) ?
+                        WandText.HUD_PRIMAL_DISCOUNT.get(primal.getDescription(), general) :
+                        WandText.HUD_PRIMAL_CRAFTING_DISCOUNT.get(primal.getDescription(), general, craft));
+            }
+        }
+        for (Component line : lines) {
+            graphics.drawString(font, line, TEXT_X, y, DISCOUNT_COLOR, true);
+            y += TEXT_LINE;
+        }
+    }
+
+    /** How much of a cost of 1 the discount took off, as a percentage, e.g. "12.5". */
+    private static String percent(AspectList discounted, PrimalAspect primal) {
+        return format(Math.round((1 - discounted.get(primal)) * 1000) / 10F);
     }
 
     private static @Nullable ItemStack heldDevice(LocalPlayer player) {

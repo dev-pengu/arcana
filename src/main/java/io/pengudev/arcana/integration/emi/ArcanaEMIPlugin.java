@@ -1,11 +1,19 @@
 package io.pengudev.arcana.integration.emi;
 
+import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.common.registry.ArcanaMenus;
+import io.pengudev.arcana.integration.recipeviewer.ArcaneRecipeView;
 import io.pengudev.arcana.integration.recipeviewer.AspectSource;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerAspects;
+import io.pengudev.arcana.integration.recipeviewer.RecipeViewerKnowledge;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
+import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.registry.EmiStackList;
 import dev.emi.emi.runtime.EmiReloadManager;
@@ -14,7 +22,8 @@ import dev.emi.emi.search.EmiSearch;
 /**
  * Arcana's EMI plugin. Undiscovered aspects are kept out of EMI's list by
  * {@link io.pengudev.arcana.mixins.compat.emi.EmiStackListMixin}, which this refreshes when
- * discoveries change.
+ * discoveries change. Arcane recipes are added in full once researched, and until then locked, showing only
+ * the result and the research that unlocks them; it reloads when the player's knowledge changes.
  */
 @EmiEntrypoint
 public class ArcanaEMIPlugin implements EmiPlugin {
@@ -36,10 +45,29 @@ public class ArcanaEMIPlugin implements EmiPlugin {
                     EmiSearch.update();
                 }
             });
+            // EMI can't hide a recipe once added, so it reloads with the newly known ones. Before it has
+            // started loading there's nothing to redo; a reload already running starts again.
+            RecipeViewerKnowledge.onKnowledgeChanged(() -> {
+                if (EmiReloadManager.getStatus() != 0) {
+                    EmiReloadManager.reload();
+                }
+            });
         }
         RecipeViewerAspects.stacks().forEach(stack -> emiRegistry.addEmiStack(new AspectEmiStack(stack)));
 
         emiRegistry.addCategory(AspectSourceEmiRecipe.CATEGORY);
         AspectSource.all().forEach(source -> emiRegistry.addRecipe(new AspectSourceEmiRecipe(source)));
+
+        EmiStack table = EmiStack.of(ArcanaBlocks.ARCANE_CRAFTING_TABLE.get());
+        emiRegistry.addCategory(ArcaneCraftingEmiRecipe.CATEGORY);
+        emiRegistry.addWorkstation(ArcaneCraftingEmiRecipe.CATEGORY, table);
+        emiRegistry.addWorkstation(VanillaEmiRecipeCategories.CRAFTING, table);
+        emiRegistry.addRecipeHandler(ArcanaMenus.ARCANE_CRAFTING_TABLE.get(), new ArcaneCraftingRecipeHandler());
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level != null) {
+            ArcaneRecipeView.all(level.getRecipeManager(), level.registryAccess()).stream()
+                    .filter(ArcaneRecipeView::isShown)
+                    .forEach(view -> emiRegistry.addRecipe(new ArcaneCraftingEmiRecipe(view)));
+        }
     }
 }

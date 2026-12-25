@@ -1,5 +1,8 @@
 package io.pengudev.arcana.datagen.recipe;
 
+import io.pengudev.arcana.datagen.recipe.builder.ArcaneShapedRecipeBuilder;
+import io.pengudev.arcana.datagen.recipe.builder.ArcaneShapelessRecipeBuilder;
+
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.advancements.critereon.ItemPredicate;
@@ -94,6 +97,37 @@ public abstract class ArcanaRecipeProvider implements DataProvider {
     protected static ShapelessRecipeBuilder shapeless(ItemLike result, int count, TagKey<Item> unlock) {
         return ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, result, count)
                 .unlockedBy(hasName(unlock), has(unlock));
+    }
+
+    /**
+     * An arcane shaped recipe, with its vis and knowledge set on the builder.
+     *
+     * <pre>{@code
+     * arcaneShaped(ArcanaItems.GOGGLES.get())
+     *         .pattern("lll").pattern("lcl").pattern("pgp")
+     *         .define('l', Items.LEATHER)
+     *         .vis(ArcanaAspects.ORDER, 10)
+     *         .knowledge(GOGGLES_KNOWLEDGE)
+     *         .save(consumer);
+     * }</pre>
+     */
+    protected static ArcaneShapedRecipeBuilder arcaneShaped(ItemLike result) {
+        return arcaneShaped(result, 1);
+    }
+
+    /** An arcane shaped recipe making {@code count} of the result; see {@link #arcaneShaped(ItemLike)}. */
+    protected static ArcaneShapedRecipeBuilder arcaneShaped(ItemLike result, int count) {
+        return new ArcaneShapedRecipeBuilder(result, count);
+    }
+
+    /** An arcane shapeless recipe, with its vis and knowledge set on the builder. */
+    protected static ArcaneShapelessRecipeBuilder arcaneShapeless(ItemLike result) {
+        return arcaneShapeless(result, 1);
+    }
+
+    /** An arcane shapeless recipe making {@code count} of the result. */
+    protected static ArcaneShapelessRecipeBuilder arcaneShapeless(ItemLike result, int count) {
+        return new ArcaneShapelessRecipeBuilder(result, count);
     }
 
     protected static InventoryChangeTrigger.TriggerInstance has(ItemLike item) {

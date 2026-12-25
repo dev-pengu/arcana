@@ -154,6 +154,25 @@ public final class KnowledgeManager {
         return added;
     }
 
+    /**
+     * Unlocks every loaded knowledge the player lacks, as {@link #forceUnlock} would each, sending them one change.
+     *
+     * @return the knowledge newly unlocked
+     */
+    public static List<Knowledge> forceUnlockAll(ServerPlayer player) {
+        PlayerKnowledge unlocked = knowledgeOf(player);
+        List<Knowledge> added = new ArrayList<>();
+        for (Knowledge knowledge : ResearchData.server().knowledge().values()) {
+            addWithPrerequisites(knowledge, unlocked, added);
+        }
+        if (!added.isEmpty()) {
+            changed(player, added, List.of());
+            added.forEach(k -> MinecraftForge.EVENT_BUS.post(new KnowledgeEvent.Unlocked(player, k)));
+            unlockAutomatic(player);
+        }
+        return added;
+    }
+
     /** Unlocks the knowledge's missing prerequisites depth first, then the knowledge itself. */
     private static void addWithPrerequisites(
                                              Knowledge knowledge, PlayerKnowledge unlocked, List<Knowledge> added) {
