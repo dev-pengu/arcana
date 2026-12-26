@@ -1,6 +1,7 @@
 package io.pengudev.arcana.aspect;
 
 import io.pengudev.arcana.ArcanaAPI;
+import io.pengudev.arcana.taint.GooForm;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -96,4 +97,15 @@ public interface Aspect {
      * @return the aspect's colors, or {@code null} for {@link #EMPTY}
      */
     ColorRange colors();
+
+    /**
+     * Returns the form of tainted goo this aspect turns into when wasted. Air, fire, order and chaos rise as gas;
+     * earth and water sink as liquid; a combination takes the form most of its primals do. Override it to choose
+     * another.
+     *
+     * @return the goo form; gas by default
+     */
+    default GooForm gooForm() {
+        return GooForm.GAS;
+    }
 }

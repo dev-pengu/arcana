@@ -8,6 +8,7 @@ import io.pengudev.arcana.common.aspect.AspectApiImpl;
 import io.pengudev.arcana.common.aspect.CombinationAspect;
 import io.pengudev.arcana.common.aspect.PrimalAspect;
 import io.pengudev.arcana.common.aspect.TickingCombinationAspect;
+import io.pengudev.arcana.taint.GooForm;
 
 import it.unimi.dsi.fastutil.Pair;
 
@@ -35,13 +36,13 @@ public class ArcanaAspects {
             new PrimalAspect(ColorRange.create(0x972015, 0xd73d21, 0xed8a50, 0xf2c66c, 0xf4f2c6)),
             AspectTextures.standardPrimal(Constants.MOD_ID, "fire"));
     public static final PrimalAspect EARTH = register("earth",
-            new PrimalAspect(ColorRange.create(0x1d6861, 0x2ba24e, 0x58dd5f, 0xb4f87e, 0xfdffe5)),
+            new PrimalAspect(ColorRange.create(0x1d6861, 0x2ba24e, 0x58dd5f, 0xb4f87e, 0xfdffe5), GooForm.LIQUID),
             AspectTextures.standardPrimal(Constants.MOD_ID, "earth"));
     public static final PrimalAspect ORDER = register("order",
             new PrimalAspect(ColorRange.create(0x6a686c, 0x9a979c, 0xb7b7b7, 0xd9d9d4, 0xfefff7)),
             AspectTextures.standardPrimal(Constants.MOD_ID, "order"));
     public static final PrimalAspect WATER = register("water",
-            new PrimalAspect(ColorRange.create(0x26317c, 0x4b6fb0, 0x4aaed6, 0xa0e2cb, 0xefeee6)),
+            new PrimalAspect(ColorRange.create(0x26317c, 0x4b6fb0, 0x4aaed6, 0xa0e2cb, 0xefeee6), GooForm.LIQUID),
             AspectTextures.standardPrimal(Constants.MOD_ID, "water"));
 
     // ---------------------------------------------------------------------------------
@@ -165,9 +166,9 @@ public class ArcanaAspects {
     public static final CombinationAspect CRAFTING = register("crafting",
             new CombinationAspect(ColorRange.create(0x381627, 0x5a2835, 0x804246, 0xa25f52, 0xb2826b),
                     Pair.of(() -> EXCHANGE, () -> TOOL)));
-  public static final CombinationAspect ELDRITCH = register("eldritch",
-      new CombinationAspect(ColorRange.create(0x6a0627, 0xa70d29, 0xc71a14, 0xe65a2d, 0xf2af67),
-          Pair.of(() -> MIND, () -> TAINT)));
+    public static final CombinationAspect ELDRITCH = register("eldritch",
+            new CombinationAspect(ColorRange.create(0x6a0627, 0xa70d29, 0xc71a14, 0xe65a2d, 0xf2af67),
+                    Pair.of(() -> MIND, () -> TAINT)));
     public static final CombinationAspect MACHINE = register("machine",
             new CombinationAspect(ColorRange.create(0xd0d1b, 0x201a34, 0x2a2b56, 0x404e6f, 0x52677e),
                     Pair.of(() -> MOVEMENT, () -> TOOL)));

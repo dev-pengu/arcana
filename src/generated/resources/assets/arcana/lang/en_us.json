@@ -348,6 +348,8 @@
   "block.arcana.stripped_greatwood_log": "Stripped Greatwood Log",
   "block.arcana.stripped_greatwood_wood": "Stripped Greatwood Wood",
   "block.arcana.table": "Table",
+  "block.arcana.tainted_goo_gas": "Tainted Goo Gas",
+  "block.arcana.tainted_goo_liquid": "Liquid Tainted Goo",
   "curios.identifier.monocle": "Monocle",
   "death.attack.arcana.hungry_node": "%1$s was devoured by a hungry node",
   "death.attack.arcana.hungry_node.player": "%1$s was devoured by a hungry node while fighting %2$s",

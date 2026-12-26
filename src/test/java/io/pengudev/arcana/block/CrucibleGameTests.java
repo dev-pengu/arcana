@@ -6,10 +6,15 @@ import io.pengudev.arcana.alchemy.Crucible;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.common.block.CrucibleBlock;
+import io.pengudev.arcana.common.block.TaintedGooBlock;
 import io.pengudev.arcana.common.blockentity.CrucibleBlockEntity;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.common.taint.TaintedGoo;
+import io.pengudev.arcana.config.ConfigModules;
+import io.pengudev.arcana.config.module.AlchemyConfig;
 import io.pengudev.arcana.research.Knowledge;
+import io.pengudev.arcana.taint.GooForm;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -295,7 +300,7 @@ public class CrucibleGameTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 400)
+    @GameTest(template = "empty", timeoutTicks = 400, batch = "crucible_itKeepsItsAspectsUntilEmptied")
     public static void itKeepsItsAspectsUntilEmptied(GameTestHelper helper) {
         AspectList each = aspectsOf(helper, new ItemStack(Items.IRON_INGOT));
         boilingCrucible(helper);
@@ -313,8 +318,11 @@ public class CrucibleGameTests {
             helper.useBlock(CRUCIBLE, player);
         });
         helper.runAfterDelay(CrucibleBlockEntity.boilTicks() + 10, () -> {
-            check(helper, crucible(helper).getAspects().isEmpty(), "emptying the water loses its aspects");
+            check(helper, crucible(helper).getAspects().isEmpty(), "emptying the water takes its aspects");
+            check(helper, gooAbove(helper, GooForm.GAS) + gooAbove(helper, GooForm.LIQUID) > 0,
+                    "and wastes them as goo");
             helper.setBlock(CRUCIBLE.below(), Blocks.AIR);
+            clearGoo(helper);
             helper.succeed();
         });
     }
@@ -410,7 +418,7 @@ public class CrucibleGameTests {
         });
     }
 
-    @GameTest(template = "empty", timeoutTicks = 20)
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "crucible_sneakClickingWithAnEmptyHandEmptiesIt")
     public static void sneakClickingWithAnEmptyHandEmptiesIt(GameTestHelper helper) {
         helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
         crucible(helper).addAspects(AspectList.of(new AspectStack(ArcanaAspects.ORDER, 4)));
@@ -427,11 +435,13 @@ public class CrucibleGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         helper.useBlock(CRUCIBLE, player);
         check(helper, crucible(helper).getAspects().isEmpty(), "sneak clicking empty-handed clears them");
+        checkEquals(helper, 1, gooAbove(helper, GooForm.GAS), "wasting the 4 order as a unit of gas");
         check(helper, !full(helper), "and pours out the water");
 
         helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
         helper.useBlock(CRUCIBLE, player);
         check(helper, !full(helper), "plain water is poured out too");
+        clearGoo(helper);
         helper.succeed();
     }
 
@@ -477,6 +487,113 @@ public class CrucibleGameTests {
     private static <T> void checkEquals(GameTestHelper helper, T expected, T actual, String what) {
         check(helper, Objects.equals(expected, actual), what + ": expected " + expected + ", got " +
                 actual);
+    }
+
+    /** Adds up the goo of a form in the column above the crucible. */
+    private static int gooAbove(GameTestHelper helper, GooForm form) {
+        int units = 0;
+        for (int y = 1; y <= 8; y++) {
+            BlockState state = helper.getBlockState(CRUCIBLE.above(y));
+            if (state.is(TaintedGoo.block(form))) {
+                units += state.getValue(TaintedGooBlock.UNITS);
+            }
+        }
+        return units;
+    }
+
+    /** Removes goo the crucible released, before it drifts into the tests around. */
+    private static void clearGoo(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(CRUCIBLE.offset(-4, -2, -4), CRUCIBLE.offset(4, 10, 4))) {
+            if (helper.getBlockState(pos).getBlock() instanceof TaintedGooBlock) {
+                helper.setBlock(pos, Blocks.AIR);
+            }
+        }
+    }
+
+    /** Makes aspects decay soon and often, for a test in its own batch; give back the config afterward. */
+    private static void fastDecay(int interval) {
+        AlchemyConfig config = ConfigModules.get(AlchemyConfig.class);
+        config.decayDelayTicks = 2;
+        config.decayIntervalTicks = interval;
+    }
+
+    private static void defaultDecay() {
+        AlchemyConfig defaults = new AlchemyConfig();
+        AlchemyConfig config = ConfigModules.get(AlchemyConfig.class);
+        config.decayDelayTicks = defaults.decayDelayTicks;
+        config.decayIntervalTicks = defaults.decayIntervalTicks;
+    }
+
+    // Wasting aspects
+
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "crucible_breakingItWastesItsAspects")
+    public static void breakingItWastesItsAspectsWhereItStood(GameTestHelper helper) {
+        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+        crucible(helper).addAspects(AspectList.of(new AspectStack(ArcanaAspects.FIRE, 100),
+                new AspectStack(ArcanaAspects.EARTH, 25)));
+        helper.destroyBlock(CRUCIBLE);
+        BlockState there = helper.getBlockState(CRUCIBLE);
+        check(helper, there.is(TaintedGoo.block(GooForm.GAS)) && there.getValue(TaintedGooBlock.UNITS) == 16,
+                "100 fire makes a full block of gas where it stood, got " + there);
+        BlockState above = helper.getBlockState(CRUCIBLE.above());
+        check(helper, above.is(TaintedGoo.block(GooForm.LIQUID)) && above.getValue(TaintedGooBlock.UNITS) == 4,
+                "25 earth makes a quarter block of liquid, above the gas, got " + above);
+        clearGoo(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "crucible_aspectsOverItsCapacityAreWasted")
+    public static void aspectsOverItsCapacityAreWasted(GameTestHelper helper) {
+        checkEquals(helper, 128, crucible(helper, true).getCapacity(), "the default capacity");
+        crucible(helper).addAspects(AspectList.of(new AspectStack(ArcanaAspects.FIRE, 100),
+                new AspectStack(ArcanaAspects.WATER, 50)));
+        checkEquals(helper, AspectList.of(new AspectStack(ArcanaAspects.FIRE, 100),
+                new AspectStack(ArcanaAspects.WATER, 28)), crucible(helper).getAspects(), "kept up to 128");
+        checkEquals(helper, 4, gooAbove(helper, GooForm.LIQUID), "the other 22 water, as liquid goo");
+        checkEquals(helper, 0, gooAbove(helper, GooForm.GAS), "no gas");
+        clearGoo(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 300, batch = "crucible_leftAspectsDecay_split")
+    public static void leftCombinationsDecayIntoTheirParts(GameTestHelper helper) {
+        fastDecay(20);
+        boilingCrucible(helper);
+        helper.runAfterDelay(CrucibleBlockEntity.boilTicks() + 2, () -> crucible(helper).addAspects(
+                AspectList.of(new AspectStack(ArcanaAspects.ICE, 1))));
+        helper.runAfterDelay(CrucibleBlockEntity.boilTicks() + 3, () -> checkEquals(helper,
+                AspectList.of(new AspectStack(ArcanaAspects.ICE, 1)), crucible(helper).getAspects(), "not yet"));
+        helper.succeedWhen(() -> {
+            checkEquals(helper, AspectList.of(new AspectStack(ArcanaAspects.FIRE, 1),
+                    new AspectStack(ArcanaAspects.CHAOS, 1)), crucible(helper).getAspects(), "ice split");
+            defaultDecay();
+            helper.setBlock(CRUCIBLE.below(), Blocks.AIR);
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 300, batch = "crucible_leftAspectsDecay_evaporate")
+    public static void leftPrimalsEvaporateIntoGoo(GameTestHelper helper) {
+        fastDecay(1);
+        boilingCrucible(helper);
+        helper.runAfterDelay(CrucibleBlockEntity.boilTicks() + 2, () -> crucible(helper).addAspects(
+                AspectList.of(new AspectStack(ArcanaAspects.FIRE, 7))));
+        helper.succeedWhen(() -> {
+            check(helper, crucible(helper).getAspects().isEmpty(), "all the fire evaporated");
+            checkEquals(helper, 1, gooAbove(helper, GooForm.GAS), "6.25 points made a unit of gas, 0.75 waiting");
+            defaultDecay();
+            crucible(helper).empty();
+            checkEquals(helper, 2, gooAbove(helper, GooForm.GAS), "emptying releases what was waiting, rounded up");
+            helper.setBlock(CRUCIBLE.below(), Blocks.AIR);
+            clearGoo(helper);
+        });
+    }
+
+    private static CrucibleBlockEntity crucible(GameTestHelper helper, boolean place) {
+        if (place) {
+            helper.setBlock(CRUCIBLE,
+                    ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+        }
+        return crucible(helper);
     }
 
     private static boolean full(GameTestHelper helper) {

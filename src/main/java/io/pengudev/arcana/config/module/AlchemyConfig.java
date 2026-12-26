@@ -26,4 +26,26 @@ public class AlchemyConfig {
     })
     @Configurable.DecimalRange(min = 0.0, max = 1.0)
     public double rainFillChance = 0.05;
+
+    @Configurable
+    @Configurable.Comment({
+            "How many points of aspect a crucible holds, all aspects together. What's dissolved beyond that is",
+            "wasted, released above the crucible as tainted goo."
+    })
+    @Configurable.Range(min = 1, max = 100000)
+    public int capacity = 128;
+
+    @Configurable
+    @Configurable.Comment({
+            "How many ticks aspects can sit in a boiling crucible with nothing dissolved or crafted before they",
+            "start to decay: a combination aspect into its two parts, a primal into tainted goo. Time off the boil",
+            "doesn't count, and doesn't reset it."
+    })
+    @Configurable.Range(min = 1, max = 1728000)
+    public int decayDelayTicks = 1200;
+
+    @Configurable
+    @Configurable.Comment("Once aspects are decaying, how many ticks pass between each point that decays.")
+    @Configurable.Range(min = 1, max = 72000)
+    public int decayIntervalTicks = 20;
 }

@@ -2,13 +2,18 @@ package io.pengudev.arcana.common.blockentity;
 
 import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.alchemy.Crucible;
+import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectList;
+import io.pengudev.arcana.aspect.AspectStack;
+import io.pengudev.arcana.aspect.CombinationAspect;
 import io.pengudev.arcana.common.block.CrucibleBlock;
 import io.pengudev.arcana.common.recipe.alchemy.Alchemy;
 import io.pengudev.arcana.common.registry.ArcanaBlockEntities;
+import io.pengudev.arcana.common.taint.TaintedGoo;
 import io.pengudev.arcana.config.ConfigModules;
 import io.pengudev.arcana.config.module.AlchemyConfig;
 import io.pengudev.arcana.recipe.AlchemyRecipe;
+import io.pengudev.arcana.taint.GooForm;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
@@ -37,6 +42,10 @@ import net.minecraft.world.phys.AABB;
 
 import lombok.Getter;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 import javax.annotation.ParametersAreNonnullByDefault;
 
 @MethodsReturnNonnullByDefault
@@ -52,6 +61,13 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
     private boolean boiling;
     @Getter
     private AspectList aspects = AspectList.EMPTY;
+    @Getter
+    private int idleTicks;
+    /**
+     * Points of primal aspect decayed and not yet released, in each goo form: decay wastes a point at a time, and
+     * goo is released a whole unit at a time, so the rest waits here.
+     */
+    private final float[] decayed = new float[GooForm.values().length];
 
     public CrucibleBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -59,6 +75,15 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
 
     public CrucibleBlockEntity(BlockPos pos, BlockState state) {
         this(ArcanaBlockEntities.CRUCIBLE.get(), pos, state);
+    }
+
+    public static int capacity() {
+        return ConfigModules.get(AlchemyConfig.class).capacity;
+    }
+
+    @Override
+    public int getCapacity() {
+        return capacity();
     }
 
     public static int boilTicks() {
@@ -91,8 +116,8 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
         crucible.tick(state.getValue(CrucibleBlock.FULL), CrucibleBlock.isHeated(level, pos));
         if (crucible.boiling) {
             crucible.dissolveItems();
+            crucible.decay();
         }
-        // TODO: add aspect degrading from compound -> primal -> flux
     }
 
     void dissolveItems() {
@@ -116,7 +141,8 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
             if (each.isEmpty()) {
                 continue;
             }
-            aspects = aspects.add(each.multiply(stack.getCount()));
+            waste(fill(each.multiply(stack.getCount())));
+            idleTicks = 0;
             item.discard();
             dissolved = true;
         }
@@ -133,8 +159,8 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
     }
 
     void tick(boolean full, boolean heated) {
-        if (!full && !aspects.isEmpty()) {
-            aspects = AspectList.EMPTY;
+        if (!full && (!aspects.isEmpty() || hasDecayed())) {
+            wasteAll(worldPosition.above());
             changed();
         }
         int boilTicks = boilTicks();
@@ -167,6 +193,7 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
             }
             ItemStack result = recipe.assemble(new SimpleContainer(stack.copyWithCount(1)), level.registryAccess());
             aspects = aspects.subtract(recipe.aspects().multiply(times));
+            idleTicks = 0;
             stack.shrink(times);
             result.onCraftedBy(level, thrower, result.getCount() * times);
             throwOut(result, result.getCount() * times, thrower);
@@ -207,8 +234,7 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
         if (level == null || (!hasWater() && aspects.isEmpty())) {
             return false;
         }
-        // TODO: release the emptied aspects as flux gas instead of letting them vanish
-        aspects = AspectList.EMPTY;
+        wasteAll(worldPosition.above());
         if (hasWater()) {
             level.setBlock(worldPosition, getBlockState().setValue(CrucibleBlock.FULL, false), Block.UPDATE_ALL);
             level.gameEvent(null, GameEvent.FLUID_PICKUP, worldPosition);
@@ -225,7 +251,83 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
     }
 
     public void addAspects(AspectList added) {
-        aspects = aspects.add(added);
+        waste(fill(added));
+        idleTicks = 0;
+        changed();
+    }
+
+    private AspectList fill(AspectList added) {
+        float room = Math.max(0, capacity() - aspects.total());
+        List<AspectStack> kept = new ArrayList<>();
+        List<AspectStack> over = new ArrayList<>();
+        for (AspectStack stack : added) {
+            float taken = Math.min(stack.getAmount(), room);
+            room -= taken;
+            kept.add(new AspectStack(stack.getAspect(), taken));
+            over.add(new AspectStack(stack.getAspect(), stack.getAmount() - taken));
+        }
+        aspects = aspects.add(AspectList.of(kept));
+        return AspectList.of(over);
+    }
+
+    private void waste(AspectList wasted) {
+        if (level != null && !wasted.isEmpty()) {
+            TaintedGoo.release(level, worldPosition.above(), wasted);
+        }
+    }
+
+    public void wasteAll(BlockPos at) {
+        if (level == null) {
+            return;
+        }
+        TaintedGoo.release(level, at, aspects);
+        for (GooForm form : GooForm.values()) {
+            TaintedGoo.release(level, at, form, TaintedGoo.units(decayed[form.ordinal()]));
+            decayed[form.ordinal()] = 0;
+        }
+        aspects = AspectList.EMPTY;
+        idleTicks = 0;
+    }
+
+    private boolean hasDecayed() {
+        for (float points : decayed) {
+            if (points > 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    void decay() {
+        if (level == null || aspects.isEmpty()) {
+            idleTicks = 0;
+            return;
+        }
+        idleTicks++;
+        AlchemyConfig config = ConfigModules.get(AlchemyConfig.class);
+        if (idleTicks < config.decayDelayTicks || (idleTicks - config.decayDelayTicks) %
+                config.decayIntervalTicks != 0) {
+            setChanged();
+            return;
+        }
+        List<AspectStack> stacks = aspects.stacks();
+        AspectStack picked = stacks.get(level.random.nextInt(stacks.size()));
+        Aspect aspect = picked.getAspect();
+        float amount = Math.min(1, picked.getAmount());
+        aspects = aspects.subtract(AspectList.of(new AspectStack(aspect, amount)));
+        if (aspect instanceof CombinationAspect combination) {
+            waste(fill(AspectList.of(new AspectStack(combination.parts().first().get(), amount),
+                    new AspectStack(combination.parts().second().get(), amount))));
+        } else {
+            GooForm form = aspect.gooForm();
+            float points = decayed[form.ordinal()] + amount;
+            int units = (int) (points / TaintedGoo.POINTS_PER_UNIT);
+            if (units > 0) {
+                TaintedGoo.release(level, worldPosition.above(), form, units);
+                points -= units * TaintedGoo.POINTS_PER_UNIT;
+            }
+            decayed[form.ordinal()] = points;
+        }
         changed();
     }
 
@@ -251,6 +353,12 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
         super.saveAdditional(tag);
         tag.putInt("heat", heatLevel);
         tag.putBoolean("boiling", boiling);
+        tag.putInt("idle", idleTicks);
+        for (GooForm form : GooForm.values()) {
+            if (decayed[form.ordinal()] > 0) {
+                tag.putFloat("decayed_" + form.name().toLowerCase(Locale.ROOT), decayed[form.ordinal()]);
+            }
+        }
         if (!aspects.isEmpty()) {
             AspectList.CODEC.encodeStart(NbtOps.INSTANCE, aspects).result().ifPresent(nbt -> tag.put("aspects", nbt));
         }
@@ -261,6 +369,10 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
         super.load(tag);
         heatLevel = tag.getInt("heat");
         boiling = tag.getBoolean("boiling");
+        idleTicks = tag.getInt("idle");
+        for (GooForm form : GooForm.values()) {
+            decayed[form.ordinal()] = tag.getFloat("decayed_" + form.name().toLowerCase(Locale.ROOT));
+        }
         aspects = tag.contains("aspects") ?
                 AspectList.CODEC.parse(NbtOps.INSTANCE, tag.get("aspects")).result().orElse(AspectList.EMPTY) :
                 AspectList.EMPTY;

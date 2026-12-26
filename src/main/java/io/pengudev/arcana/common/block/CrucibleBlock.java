@@ -153,6 +153,17 @@ public class CrucibleBlock extends BaseEntityBlock {
     }
 
     @Override
+    @SuppressWarnings("deprecation")
+    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        CrucibleBlockEntity crucible = !state.is(newState.getBlock()) &&
+                level.getBlockEntity(pos) instanceof CrucibleBlockEntity found ? found : null;
+        super.onRemove(state, level, pos, newState, movedByPiston);
+        if (crucible != null && !level.isClientSide) {
+            crucible.wasteAll(pos);
+        }
+    }
+
+    @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state,
                                                                             BlockEntityType<T> type) {
         return createTickerHelper(type, ArcanaBlockEntities.CRUCIBLE.get(),
