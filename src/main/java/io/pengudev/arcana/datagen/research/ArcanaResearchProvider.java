@@ -44,6 +44,11 @@ public class ArcanaResearchProvider extends ResearchProvider {
                 .complexity(2)
                 .milestone()
                 .build();
+        ResourceLocation alchemy = knowledge("alchemy")
+                .prerequisites(aspectTheory)
+                .aspects(aspect(FIRE, 4), aspect(WATER, 2))
+                .complexity(1)
+                .build();
         ResourceLocation goggles = knowledge("goggles_of_revealing")
                 .prerequisites(arcaneCrafting)
                 .aspects(aspect(SENSES, 3), aspect(AURA, 2), aspect(LIGHT, 2))
@@ -153,6 +158,16 @@ public class ArcanaResearchProvider extends ResearchProvider {
                         summaryPage("In short", "Arcane crafting needs an arcane crafting table.",
                                 "Some recipes cost vis as well as items.",
                                 "The vis comes from the wand or scepter in the table."))
+                .build();
+        entry("crucible", basics)
+                .knowledge(alchemy)
+                .parents(aspectTheoryEntry)
+                .at(3, -2)
+                .icon(ArcanaBlocks.CRUCIBLE.get())
+                .name(Component.literal("Alchemy"))
+                .description(Component.literal("Putting those scans to use."))
+                .page(multiblockPage(ArcanaMultiblocks.CRUCIBLE,
+                        "Strike a cauldron with a casting device to make a crucible."))
                 .build();
         entry("goggles_of_revealing", basics)
                 .knowledge(goggles)

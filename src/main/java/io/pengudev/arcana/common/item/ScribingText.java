@@ -9,9 +9,11 @@ import lombok.Getter;
 
 import java.util.Locale;
 
-/** Text for the research table, research notes and scribing tools, with English text for datagen. */
+/** Text for the arcanum, research table, research notes and scribing tools, with English text for datagen. */
 public enum ScribingText implements LocalizationText {
 
+    /** The arcanum's tooltip: how to get one. */
+    ARCANUM_HOW_TO_GET("Right-click a bookshelf with a wand to make one"),
     /** Scribing tools' tooltip. Arguments: ink left, ink when full. */
     INK("Ink: %s/%s"),
     /** Argument: the research's name. Shown after using a completed note. */

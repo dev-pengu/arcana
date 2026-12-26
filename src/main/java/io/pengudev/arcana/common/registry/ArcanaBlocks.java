@@ -7,6 +7,7 @@ import io.pengudev.arcana.common.block.ArcanaWallSignBlock;
 import io.pengudev.arcana.common.block.ArcanaWoodBlock;
 import io.pengudev.arcana.common.block.ArcaneCraftingTableBlock;
 import io.pengudev.arcana.common.block.AuraNodeBlock;
+import io.pengudev.arcana.common.block.CrucibleBlock;
 import io.pengudev.arcana.common.block.ResearchTableBlock;
 import io.pengudev.arcana.common.block.TableBlock;
 import io.pengudev.arcana.common.block.TablePart;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.grower.OakTreeGrower;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -113,6 +115,20 @@ public class ArcanaBlocks {
                     prov.models().getExistingFile(prov.modLoc("block/arcane_crafting_table"))))
             .tag(BlockTags.MINEABLE_WITH_AXE)
             .lang("Arcane Crafting Table")
+            .simpleItem()
+            .register();
+
+    public static final BlockEntry<CrucibleBlock> CRUCIBLE = REGISTRATE
+            .block("crucible", CrucibleBlock::new)
+            .initialProperties(() -> Blocks.CAULDRON)
+            .properties(p -> p.mapColor(MapColor.STONE).noOcclusion().strength(2.0F).requiresCorrectToolForDrops())
+            .blockstate((ctx, prov) -> prov.getVariantBuilder(ctx.get()).forAllStates(state -> ConfiguredModel
+                    .builder()
+                    .modelFile(prov.models().getExistingFile(prov.modLoc(state.getValue(CrucibleBlock.FULL) ?
+                            "block/crucible_full" : "block/crucible")))
+                    .build()))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .lang("Crucible")
             .simpleItem()
             .register();
 

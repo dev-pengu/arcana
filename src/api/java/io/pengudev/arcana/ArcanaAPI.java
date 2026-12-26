@@ -1,6 +1,7 @@
 package io.pengudev.arcana;
 
 import io.pengudev.arcana.internal.ArcanaAPIHolder;
+import io.pengudev.arcana.module.AlchemyAPI;
 import io.pengudev.arcana.module.AspectAPI;
 import io.pengudev.arcana.module.CorruptionAPI;
 import io.pengudev.arcana.module.KnowledgeAPI;
@@ -76,4 +77,6 @@ public interface ArcanaAPI {
     WandAPI wand();
 
     NodeAPI node();
+
+    AlchemyAPI alchemy();
 }

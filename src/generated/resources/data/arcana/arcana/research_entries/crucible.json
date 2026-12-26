@@ -1,0 +1,23 @@
+{
+  "description": {
+    "text": "Putting those scans to use."
+  },
+  "icon": "arcana:crucible",
+  "knowledge": "arcana:alchemy",
+  "name": {
+    "text": "Alchemy"
+  },
+  "pages": [
+    {
+      "type": "arcana:multiblock",
+      "multiblock": "arcana:crucible",
+      "text": "Strike a cauldron with a casting device to make a crucible."
+    }
+  ],
+  "parents": [
+    "arcana:aspect_theory"
+  ],
+  "tab": "arcana:basics",
+  "x": 3,
+  "y": -2
+}

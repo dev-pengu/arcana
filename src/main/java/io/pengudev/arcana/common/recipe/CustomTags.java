@@ -36,6 +36,7 @@ public class CustomTags {
     public static final TagKey<Block> UNWRENCHABLE = createModBlockTag("unwrenchable");
     public static final TagKey<Block> HUNGRY_NODE_IMMUNE = createModBlockTag("hungry_node_immune");
     public static final TagKey<Block> NODE_REPLACEABLE = createModBlockTag("node_replaceable");
+    public static final TagKey<Block> CRUCIBLE_HEAT_SOURCES = createModBlockTag("crucible_heat_sources");
 
     // ---------------------------------------------------------------------
     // Biome Tags

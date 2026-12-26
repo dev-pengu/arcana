@@ -1,0 +1,17 @@
+{
+  "aspects": [
+    {
+      "amount": 4.0,
+      "aspect": "arcana:fire"
+    },
+    {
+      "amount": 2.0,
+      "aspect": "arcana:water"
+    }
+  ],
+  "complexity": 1,
+  "prerequisites": [
+    "arcana:aspect_theory"
+  ],
+  "unlock": "research"
+}

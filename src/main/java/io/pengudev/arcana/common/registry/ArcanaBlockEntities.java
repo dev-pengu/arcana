@@ -4,6 +4,7 @@ import io.pengudev.arcana.client.render.AuraNodeRenderer;
 import io.pengudev.arcana.common.blockentity.ArcanaSignBlockEntity;
 import io.pengudev.arcana.common.blockentity.ArcaneCraftingTableBlockEntity;
 import io.pengudev.arcana.common.blockentity.AuraNodeBlockEntity;
+import io.pengudev.arcana.common.blockentity.CrucibleBlockEntity;
 import io.pengudev.arcana.common.blockentity.ResearchTableBlockEntity;
 
 import net.minecraft.client.renderer.blockentity.SignRenderer;
@@ -23,6 +24,11 @@ public class ArcanaBlockEntities {
             .<ArcaneCraftingTableBlockEntity>blockEntity("arcane_crafting_table",
                     ArcaneCraftingTableBlockEntity::new)
             .validBlock(ArcanaBlocks.ARCANE_CRAFTING_TABLE)
+            .register();
+
+    public static final BlockEntityEntry<CrucibleBlockEntity> CRUCIBLE = REGISTRATE
+            .<CrucibleBlockEntity>blockEntity("crucible", CrucibleBlockEntity::new)
+            .validBlock(ArcanaBlocks.CRUCIBLE)
             .register();
 
     public static final BlockEntityEntry<AuraNodeBlockEntity> AURA_NODE = REGISTRATE

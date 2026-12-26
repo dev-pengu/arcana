@@ -20,6 +20,8 @@ public class BlockTagLoader {
                 .add(keys(Blocks.GRASS, Blocks.FERN, Blocks.TALL_GRASS, Blocks.LARGE_FERN, Blocks.DEAD_BUSH))
                 .addTag(BlockTags.SMALL_FLOWERS)
                 .addTag(BlockTags.TALL_FLOWERS);
+        provider.addTag(CustomTags.CRUCIBLE_HEAT_SOURCES)
+                .add(keys(Blocks.FIRE, Blocks.SOUL_FIRE, Blocks.LAVA));
     }
 
     @SuppressWarnings("unchecked")

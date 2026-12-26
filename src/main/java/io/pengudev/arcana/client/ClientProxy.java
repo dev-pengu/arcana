@@ -21,6 +21,7 @@ import io.pengudev.arcana.common.registry.ArcanaRecipes;
 import io.pengudev.arcana.integration.ModIntegration;
 
 import net.minecraft.client.RecipeBookCategories;
+import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraftforge.client.event.EntityRenderersEvent;
@@ -71,6 +72,12 @@ public class ClientProxy {
         e.registerAbove(VanillaGuiOverlay.CROSSHAIR.id(), ScannerOverlay.ID, ScannerOverlay::render);
         e.registerAbove(VanillaGuiOverlay.CROSSHAIR.id(), GogglesOverlay.ID, GogglesOverlay::render);
         e.registerAbove(VanillaGuiOverlay.HOTBAR.id(), WandHudOverlay.ID, WandHudOverlay::render);
+    }
+
+    @SubscribeEvent
+    public void registerBlockColors(RegisterColorHandlersEvent.Block e) {
+        e.register((state, level, pos, tint) -> level != null && pos != null ?
+                BiomeColors.getAverageWaterColor(level, pos) : -1, ArcanaBlocks.CRUCIBLE.get());
     }
 
     @SubscribeEvent

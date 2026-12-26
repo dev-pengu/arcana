@@ -2,6 +2,7 @@ package io.pengudev.arcana.common;
 
 import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.common.alchemy.AlchemyApiImpl;
 import io.pengudev.arcana.common.aspect.AspectApiImpl;
 import io.pengudev.arcana.common.corruption.CorruptionApiImpl;
 import io.pengudev.arcana.common.multiblock.MultiblockApiImpl;
@@ -13,6 +14,7 @@ import io.pengudev.arcana.common.research.ScanApiImpl;
 import io.pengudev.arcana.common.wand.WandApiImpl;
 import io.pengudev.arcana.config.ConfigModules;
 import io.pengudev.arcana.internal.ArcanaAPIHolder;
+import io.pengudev.arcana.module.AlchemyAPI;
 import io.pengudev.arcana.module.AspectAPI;
 import io.pengudev.arcana.module.CorruptionAPI;
 import io.pengudev.arcana.module.KnowledgeAPI;
@@ -98,5 +100,10 @@ public final class ArcanaAPIImpl implements ArcanaAPI {
     @Override
     public NodeAPI node() {
         return NodeApiImpl.INSTANCE;
+    }
+
+    @Override
+    public AlchemyAPI alchemy() {
+        return AlchemyApiImpl.INSTANCE;
     }
 }
