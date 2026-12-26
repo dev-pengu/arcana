@@ -10,6 +10,7 @@ import io.pengudev.arcana.common.registry.ArcanaEntities;
 import io.pengudev.arcana.common.registry.ArcanaFeatures;
 import io.pengudev.arcana.common.registry.ArcanaItems;
 import io.pengudev.arcana.common.registry.ArcanaMenus;
+import io.pengudev.arcana.common.registry.ArcanaMobEffects;
 import io.pengudev.arcana.common.registry.ArcanaMultiblocks;
 import io.pengudev.arcana.common.registry.ArcanaRecipes;
 import io.pengudev.arcana.common.registry.ArcanaRegistration;
@@ -49,6 +50,7 @@ public class CommonProxy {
         ArcanaItems.init();
         ArcanaWandItems.init();
         ArcanaSounds.init();
+        ArcanaMobEffects.init();
         ArcanaRecipes.init();
         ArcanaBlocks.init();
         ArcanaBlockEntities.init();

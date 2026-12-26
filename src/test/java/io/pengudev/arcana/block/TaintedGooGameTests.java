@@ -5,7 +5,9 @@ import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.common.block.TaintedGooBlock;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
+import io.pengudev.arcana.common.registry.ArcanaMobEffects;
 import io.pengudev.arcana.common.taint.TaintedGoo;
+import io.pengudev.arcana.common.wand.VisCosts;
 import io.pengudev.arcana.taint.GooForm;
 
 import net.minecraft.core.BlockPos;
@@ -13,6 +15,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -294,6 +300,87 @@ public class TaintedGooGameTests {
         checkEquals(helper, 8, unitsAt(helper, GooForm.GAS, at.above()), "the rest of the gas above it");
         checkEquals(helper, 8, unitsAt(helper, GooForm.LIQUID, at.above(2)), "liquid above the gas");
         cleanUp(helper);
+        helper.succeed();
+    }
+
+    // Effects on what touches it
+
+    /** A one-block cell at the center, floored and roofed with stone and walled with glass, holding a still pig. */
+    private static Pig pigInACell(GameTestHelper helper, BlockState goo) {
+        helper.setBlock(CENTER.below(), Blocks.STONE);
+        helper.setBlock(CENTER.above(), Blocks.STONE);
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            helper.setBlock(CENTER.relative(side), Blocks.GLASS);
+        }
+        helper.setBlock(CENTER, goo);
+        return helper.spawnWithNoFreeWill(EntityType.PIG, CENTER);
+    }
+
+    private static void clearCell(GameTestHelper helper) {
+        helper.setBlock(CENTER.below(), Blocks.AIR);
+        cleanUp(helper);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 60, batch = "tainted_goo_liquidGivesFluxFlu")
+    public static void liquidGivesFluxFluWhileStoodIn(GameTestHelper helper) {
+        Pig pig = pigInACell(helper, goo(GooForm.LIQUID, 7));
+        helper.runAfterDelay(30, () -> {
+            MobEffectInstance flu = pig.getEffect(ArcanaMobEffects.FLUX_FLU.get());
+            check(helper, flu != null, "caught flux flu");
+            checkEquals(helper, 1, flu.getAmplifier(), "level II from 7 units");
+            check(helper, flu.getDuration() > 30 * 20 - 25, "kept topped up at 30 seconds, got " + flu.getDuration());
+            check(helper, !pig.hasEffect(MobEffects.CONFUSION), "no nausea from liquid");
+            checkEquals(helper, 7, unitsAt(helper, GooForm.LIQUID, CENTER), "units left");
+            pig.discard();
+            clearCell(helper);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 60, batch = "tainted_goo_gasGivesOneEffect")
+    public static void gasGivesOneEffectAtATimeUsingAUnit(GameTestHelper helper) {
+        Pig pig = pigInACell(helper, goo(GooForm.GAS, FULL));
+        helper.runAfterDelay(30, () -> {
+            MobEffectInstance flu = pig.getEffect(ArcanaMobEffects.FLUX_FLU.get());
+            MobEffectInstance nausea = pig.getEffect(MobEffects.CONFUSION);
+            check(helper, (flu == null) != (nausea == null), "caught one of flux flu and nausea");
+            if (flu != null) {
+                checkEquals(helper, 2, flu.getAmplifier(), "level III from 16 units");
+                check(helper, flu.getDuration() <= 60 * 20 && flu.getDuration() > 60 * 20 - 40,
+                        "60 seconds, not topped up, got " + flu.getDuration());
+            } else {
+                check(helper, nausea.getDuration() <= 20 * 20 && nausea.getDuration() > 20 * 20 - 40,
+                        "4 seconds and 1 for each of 16 units, got " + nausea.getDuration());
+            }
+            checkEquals(helper, FULL - 1, unitsAt(helper, GooForm.GAS, CENTER), "a unit used, and only one");
+            pig.discard();
+            clearCell(helper);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40, batch = "tainted_goo_thinGasDoesntTouch")
+    public static void thinGasAboveAHeadDoesntTouchIt(GameTestHelper helper) {
+        Pig pig = pigInACell(helper, goo(GooForm.GAS, 1));
+        helper.runAfterDelay(20, () -> {
+            check(helper, pig.getActiveEffects().isEmpty(), "a pixel of gas at the top of the block misses a pig");
+            checkEquals(helper, 1, unitsAt(helper, GooForm.GAS, CENTER), "nothing used");
+            pig.discard();
+            clearCell(helper);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void fluxFluMakesCastingCostMore(GameTestHelper helper) {
+        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, CENTER);
+        checkEquals(helper, 1.0F, VisCosts.fluxFluScale(pig), "well");
+        pig.addEffect(new MobEffectInstance(ArcanaMobEffects.FLUX_FLU.get(), 100, 0));
+        checkEquals(helper, 1.25F, VisCosts.fluxFluScale(pig), "level I");
+        pig.removeAllEffects();
+        pig.addEffect(new MobEffectInstance(ArcanaMobEffects.FLUX_FLU.get(), 100, 2));
+        checkEquals(helper, 1.75F, VisCosts.fluxFluScale(pig), "level III");
+        pig.discard();
         helper.succeed();
     }
 }

@@ -1,5 +1,6 @@
 package io.pengudev.arcana.common.block;
 
+import io.pengudev.arcana.common.registry.ArcanaMobEffects;
 import io.pengudev.arcana.config.ConfigModules;
 import io.pengudev.arcana.config.module.TaintConfig;
 import io.pengudev.arcana.taint.GooForm;
@@ -13,7 +14,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -29,6 +36,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -75,7 +83,6 @@ public class TaintedGooBlock extends Block implements LiquidBlockContainer {
         builder.add(UNITS, SPREAD);
     }
 
-
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return Shapes.empty();
@@ -105,6 +112,42 @@ public class TaintedGooBlock extends Block implements LiquidBlockContainer {
     @Override
     public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
         return type != PathComputationType.WATER;
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        if (level.isClientSide || !(entity instanceof LivingEntity living) || living.isSpectator() ||
+                !living.getBoundingBox().intersects(gooBox(state).move(pos))) {
+            return;
+        }
+        TaintConfig config = ConfigModules.get(TaintConfig.class);
+        int units = state.getValue(UNITS);
+        int amplifier = Mth.clamp(units / 3, 1, 3) - 1;
+        MobEffect fluxFlu = ArcanaMobEffects.FLUX_FLU.get();
+        if (form == GooForm.LIQUID) {
+            int duration = config.liquidFluxFluSeconds * 20;
+            MobEffectInstance current = living.getEffect(fluxFlu);
+            if (current == null || current.getAmplifier() < amplifier ||
+                    current.getAmplifier() == amplifier && current.getDuration() < duration - 20) {
+                living.addEffect(new MobEffectInstance(fluxFlu, duration, amplifier));
+            }
+            return;
+        }
+        if (living.hasEffect(fluxFlu) || living.hasEffect(MobEffects.CONFUSION)) {
+            return;
+        }
+        MobEffectInstance effect = level.random.nextBoolean() ?
+                new MobEffectInstance(fluxFlu, config.gasFluxFluSeconds * 20, amplifier) :
+                new MobEffectInstance(MobEffects.CONFUSION, (config.baseGasNauseaSeconds + units) * 20);
+        if (living.addEffect(effect)) {
+            setUnits(level, pos, state, units - 1);
+        }
+    }
+
+    private AABB gooBox(BlockState state) {
+        double depth = (double) state.getValue(UNITS) / MAX_UNITS;
+        return form == GooForm.GAS ? new AABB(0, 1 - depth, 0, 1, 1, 1) : new AABB(0, 0, 0, 1, depth, 1);
     }
 
     @Override

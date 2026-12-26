@@ -9,6 +9,7 @@ import io.pengudev.arcana.common.item.ScribingText;
 import io.pengudev.arcana.common.item.WandText;
 import io.pengudev.arcana.common.node.ArcanaNodeTypes;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
+import io.pengudev.arcana.common.registry.ArcanaMobEffects;
 import io.pengudev.arcana.common.registry.commands.CommandText;
 import io.pengudev.arcana.common.research.trigger.TriggerText;
 import io.pengudev.arcana.common.wand.ArcanaDeviceEffects;
@@ -65,6 +66,7 @@ public class LangHandler {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
         wandPartTranslations(provider);
+        provider.addEffect(ArcanaMobEffects.FLUX_FLU, "Flux Flu");
         provider.add("arcana.sounds.arcananodes", "Aura node hums");
         provider.add("arcana.sounds.arcananodesnegative", "Dark aura node hums");
         provider.add("arcana.sounds.arcana_hunger_node", "Hungry node churns");

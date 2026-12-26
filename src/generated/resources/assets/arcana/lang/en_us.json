@@ -353,6 +353,7 @@
   "curios.identifier.monocle": "Monocle",
   "death.attack.arcana.hungry_node": "%1$s was devoured by a hungry node",
   "death.attack.arcana.hungry_node.player": "%1$s was devoured by a hungry node while fighting %2$s",
+  "effect.arcana.flux_flu": "Flux Flu",
   "emi.category.arcana.arcane_crafting": "Arcane Crafting",
   "emi.category.arcana.aspect_sources": "Aspect Sources",
   "entity.arcana.aspect_orb": "Aspect Orb",

@@ -31,4 +31,35 @@ public class TaintConfig {
     })
     @Configurable.Range(min = 1, max = 200)
     public int gooSpreadTicks = 10;
+
+    @Configurable
+    @Configurable.Comment({
+            "How many seconds of flux flu tainted goo gas gives. Gas doesn't add to flux flu or nausea already",
+            "caught: it gives one of the two, each time one wears off."
+    })
+    @Configurable.Range(min = 1, max = 3600)
+    public int gasFluxFluSeconds = 60;
+
+    @Configurable
+    @Configurable.Comment({
+            "How many seconds of flux flu liquid tainted goo gives, kept topped up for as long as something stands",
+            "in it."
+    })
+    @Configurable.Range(min = 1, max = 3600)
+    public int liquidFluxFluSeconds = 30;
+
+    @Configurable
+    @Configurable.Comment({
+            "How many seconds of nausea tainted goo gas gives as a base amount. Duration scales additively",
+            "based on the amount of goo in the block space." })
+    @Configurable.Range(min = 0, max = 3600)
+    public int baseGasNauseaSeconds = 4;
+
+    @Configurable
+    @Configurable.Comment({
+            "How much more vis casting costs with flux flu, for each level: 0.25 makes level I cost 1.25 times as",
+            "much, level III 1.75 times."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 10.0)
+    public double fluxFluCostPerLevel = 0.25;
 }
