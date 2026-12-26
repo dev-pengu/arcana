@@ -8,6 +8,7 @@ import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaMobEffects;
 import io.pengudev.arcana.common.taint.TaintedGoo;
 import io.pengudev.arcana.common.wand.VisCosts;
+import io.pengudev.arcana.config.module.TaintConfig;
 import io.pengudev.arcana.taint.GooForm;
 
 import net.minecraft.core.BlockPos;
@@ -382,5 +383,82 @@ public class TaintedGooGameTests {
         checkEquals(helper, 1.75F, VisCosts.fluxFluScale(pig), "level III");
         pig.discard();
         helper.succeed();
+    }
+
+    // Weathering
+
+    private static TaintConfig chances(double gasDecay, double liquidDecay, double offGas) {
+        TaintConfig config = new TaintConfig();
+        config.gasDecayChance = gasDecay;
+        config.liquidDecayChance = liquidDecay;
+        config.liquidOffGasChance = offGas;
+        return config;
+    }
+
+    /** Places goo at the center of a stone cell (a floor, a ceiling two above) and weathers it once. */
+    private static void weatherOnce(GameTestHelper helper, BlockState goo, TaintConfig config) {
+        helper.setBlock(CENTER.below(), Blocks.STONE);
+        helper.setBlock(CENTER.above(2), Blocks.STONE);
+        helper.setBlock(CENTER, goo);
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(CENTER);
+        ((TaintedGooBlock) goo.getBlock()).decay(level.getBlockState(pos), level, pos, level.getRandom(), config);
+    }
+
+    private static void finishWeathering(GameTestHelper helper) {
+        helper.setBlock(CENTER.below(), Blocks.AIR);
+        helper.setBlock(CENTER.above(2), Blocks.AIR);
+        cleanUp(helper);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "tainted_goo_gasDecaysAUnit")
+    public static void gasDecaysAUnit(GameTestHelper helper) {
+        weatherOnce(helper, goo(GooForm.GAS, 3), chances(1, 0, 0));
+        checkEquals(helper, 2, unitsAt(helper, GooForm.GAS, CENTER), "gas units");
+        weatherOnce(helper, goo(GooForm.GAS, 1), chances(0, 1, 1));
+        checkEquals(helper, 1, unitsAt(helper, GooForm.GAS, CENTER), "gas untouched by the liquid chances");
+        weatherOnce(helper, goo(GooForm.GAS, 1), chances(1, 0, 0));
+        check(helper, helper.getBlockState(CENTER).isAir(), "the last unit of gas gone");
+        finishWeathering(helper);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "tainted_goo_liquidDecaysAUnit")
+    public static void liquidDecaysAUnit(GameTestHelper helper) {
+        weatherOnce(helper, goo(GooForm.LIQUID, 5), chances(0, 1, 0));
+        checkEquals(helper, 4, unitsAt(helper, GooForm.LIQUID, CENTER), "liquid units");
+        weatherOnce(helper, goo(GooForm.LIQUID, 1), chances(1, 0, 0));
+        checkEquals(helper, 1, unitsAt(helper, GooForm.LIQUID, CENTER), "liquid untouched by the gas chance");
+        finishWeathering(helper);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "tainted_goo_liquidGivesOffAUnitOfGas")
+    public static void liquidGivesOffAUnitOfGas(GameTestHelper helper) {
+        weatherOnce(helper, goo(GooForm.LIQUID, 5), chances(0, 0, 1));
+        checkEquals(helper, 4, unitsAt(helper, GooForm.LIQUID, CENTER), "liquid left");
+        checkEquals(helper, 1, unitsAt(helper, GooForm.GAS, CENTER.above()), "gas given off");
+        finishWeathering(helper);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "tainted_goo_liquidDecaysAndGivesOffGasInOneTick")
+    public static void liquidDecaysAndGivesOffGasInOneTick(GameTestHelper helper) {
+        weatherOnce(helper, goo(GooForm.LIQUID, 3), chances(0, 1, 1));
+        checkEquals(helper, 1, unitsAt(helper, GooForm.LIQUID, CENTER), "liquid left");
+        checkEquals(helper, 1, unitsAt(helper, GooForm.GAS, CENTER.above()), "gas given off");
+        weatherOnce(helper, goo(GooForm.LIQUID, 2), chances(0, 1, 1));
+        checkEquals(helper, 1, unitsAt(helper, GooForm.LIQUID, CENTER), "decayed below 2 units, so no gas");
+        finishWeathering(helper);
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "tainted_goo_liquidGivesOffGasOnlyFromTwoUnitsUnderAir")
+    public static void liquidGivesOffGasOnlyFromTwoUnitsUnderAir(GameTestHelper helper) {
+        weatherOnce(helper, goo(GooForm.LIQUID, 1), chances(0, 0, 1));
+        checkEquals(helper, 1, unitsAt(helper, GooForm.LIQUID, CENTER), "a single unit keeps itself");
+        check(helper, helper.getBlockState(CENTER.above()).isAir(), "no gas from a single unit");
+        helper.setBlock(CENTER.above(), Blocks.GLASS);
+        weatherOnce(helper, goo(GooForm.LIQUID, 5), chances(0, 0, 1));
+        checkEquals(helper, 5, unitsAt(helper, GooForm.LIQUID, CENTER), "liquid under glass keeps itself");
+        helper.setBlock(CENTER.above(), Blocks.AIR);
+        finishWeathering(helper);
     }
 }

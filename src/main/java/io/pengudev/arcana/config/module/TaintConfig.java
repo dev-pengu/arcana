@@ -62,4 +62,28 @@ public class TaintConfig {
     })
     @Configurable.DecimalRange(min = 0.0, max = 10.0)
     public double fluxFluCostPerLevel = 0.25;
+
+    @Configurable
+    @Configurable.Comment({
+            "The chance that tainted goo gas loses a unit on each random tick, so that it wears away over a long",
+            "time. 0.01 is about two hours a unit at the default randomTickSpeed."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 1.0)
+    public double gasDecayChance = 0.01;
+
+    @Configurable
+    @Configurable.Comment({
+            "The chance that liquid tainted goo loses a unit on each random tick. 0.04 is about half an hour a unit",
+            "at the default randomTickSpeed."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 1.0)
+    public double liquidDecayChance = 0.04;
+
+    @Configurable
+    @Configurable.Comment({
+            "The chance on each random tick that liquid tainted goo of 2 or more units with air above it turns a unit",
+            "of itself into a unit of tainted goo gas above it."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 1.0)
+    public double liquidOffGasChance = 0.5;
 }

@@ -1,6 +1,7 @@
 package io.pengudev.arcana.common.block;
 
 import io.pengudev.arcana.common.registry.ArcanaMobEffects;
+import io.pengudev.arcana.common.taint.TaintedGoo;
 import io.pengudev.arcana.config.ConfigModules;
 import io.pengudev.arcana.config.module.TaintConfig;
 import io.pengudev.arcana.taint.GooForm;
@@ -56,6 +57,10 @@ import javax.annotation.ParametersAreNonnullByDefault;
  * that can't rise any higher spreads one unit at a time to its sides, up to {@link #MAX_SPREAD} blocks from where it
  * came to rest, so a thin sheet gathers under the ceiling and thickens until it's whole blocks; those are then a
  * ceiling for the goo below. Goo that reaches the top of the world, or liquid goo the bottom, is gone.
+ *
+ * <p>
+ * Left alone, goo slowly wears away on random ticks: gas loses a unit now and then, liquid a little more often, and
+ * liquid with open air above it gives off gas, a unit of liquid becoming a unit of gas.
  */
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
@@ -197,6 +202,34 @@ public class TaintedGooBlock extends Block implements LiquidBlockContainer {
         }
         if (move(state, level, pos) || spread(state, level, pos, random)) {
             scheduleTick(level, pos);
+        }
+    }
+
+    @Override
+    public void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        decay(state, level, pos, random, ConfigModules.get(TaintConfig.class));
+    }
+
+    /**
+     * What a random tick does to goo: it may lose a unit and, as liquid of at least two units under open air, may
+     * give off a unit of gas above it. The chances come from the given config.
+     */
+    public void decay(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, TaintConfig config) {
+        int units = state.getValue(UNITS);
+        double decayChance = form == GooForm.GAS ? config.gasDecayChance : config.liquidDecayChance;
+        if (random.nextDouble() < decayChance) {
+            units--;
+        }
+        if (form == GooForm.LIQUID && units >= 2 && random.nextDouble() < config.liquidOffGasChance) {
+            BlockPos above = pos.above();
+            if (level.getBlockState(above).isAir()) {
+                level.setBlock(above, TaintedGoo.block(GooForm.GAS).defaultBlockState().setValue(UNITS, 1),
+                        UPDATE_ALL);
+                units--;
+            }
+        }
+        if (units != state.getValue(UNITS)) {
+            setUnits(level, pos, state, units);
         }
     }
 

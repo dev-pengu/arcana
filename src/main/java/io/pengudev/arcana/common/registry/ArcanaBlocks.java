@@ -145,7 +145,7 @@ public class ArcanaBlocks {
         return REGISTRATE
                 .block("tainted_goo_" + form.name().toLowerCase(Locale.ROOT), p -> new TaintedGooBlock(p, form))
                 .properties(p -> p.mapColor(MapColor.COLOR_PURPLE).replaceable().noCollission().noOcclusion()
-                        .noLootTable().strength(-1.0F, 100.0F).pushReaction(PushReaction.DESTROY)
+                        .noLootTable().strength(-1.0F, 100.0F).pushReaction(PushReaction.DESTROY).randomTicks()
                         .sound(SoundType.SLIME_BLOCK).isValidSpawn((state, level, pos, entity) -> false)
                         .isRedstoneConductor((state, level, pos) -> false)
                         .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false))
