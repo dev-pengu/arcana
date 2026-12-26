@@ -1,17 +1,15 @@
 package io.pengudev.arcana.common.recipe.arcane;
 
-import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.PrimalAspect;
 import io.pengudev.arcana.common.blockentity.ArcaneCraftingTableBlockEntity;
+import io.pengudev.arcana.common.recipe.RecipeKnowledge;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaRecipes;
 import io.pengudev.arcana.common.wand.VisCosts;
 import io.pengudev.arcana.recipe.ArcaneRecipe;
-import io.pengudev.arcana.research.Knowledge;
 import io.pengudev.arcana.vis.VisHandler;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.ItemStack;
@@ -43,13 +41,7 @@ public final class ArcaneCrafting {
     }
 
     public static boolean knows(Player player, ArcaneRecipe recipe) {
-        for (ResourceLocation id : recipe.knowledge()) {
-            Knowledge knowledge = ArcanaAPI.get().knowledge().get(id);
-            if (knowledge == null || !ArcanaAPI.get().knowledge().hasUnlocked(player, knowledge)) {
-                return false;
-            }
-        }
-        return true;
+        return RecipeKnowledge.knowsAll(player, recipe.knowledge());
     }
 
     public static AspectList cost(Player player, ItemStack device, ArcaneRecipe recipe) {

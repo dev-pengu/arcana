@@ -1,0 +1,6 @@
+{
+  "type": "arcana:alchemy",
+  "catalyst": {"tag": "minecraft:planks"},
+  "aspects": [{"aspect": "arcana:earth", "amount": 1}],
+  "result": {"item": "minecraft:stick"}
+}

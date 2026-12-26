@@ -60,6 +60,7 @@ public class ClientProxy {
     @SubscribeEvent
     public void registerRecipeBookCategories(RegisterRecipeBookCategoriesEvent e) {
         e.registerRecipeCategoryFinder(ArcanaRecipes.ARCANE_CRAFTING.get(), recipe -> RecipeBookCategories.UNKNOWN);
+        e.registerRecipeCategoryFinder(ArcanaRecipes.ALCHEMY.get(), recipe -> RecipeBookCategories.UNKNOWN);
     }
 
     @SubscribeEvent

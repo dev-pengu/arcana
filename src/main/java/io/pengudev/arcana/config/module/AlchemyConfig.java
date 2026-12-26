@@ -18,4 +18,12 @@ public class AlchemyConfig {
     })
     @Configurable.Range(min = 1, max = 72000)
     public int boilTicks = 100;
+
+    @Configurable
+    @Configurable.Comment({
+            "The chance each time rain falls on an empty crucible that it fills with water. A vanilla cauldron",
+            "uses 0.05 per level, and needs three levels to fill; 0 turns rain filling off."
+    })
+    @Configurable.DecimalRange(min = 0.0, max = 1.0)
+    public double rainFillChance = 0.05;
 }

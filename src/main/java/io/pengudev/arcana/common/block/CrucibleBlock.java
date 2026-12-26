@@ -4,6 +4,8 @@ import io.pengudev.arcana.common.blockentity.CrucibleBlockEntity;
 import io.pengudev.arcana.common.recipe.CustomTags;
 import io.pengudev.arcana.common.registry.ArcanaBlockEntities;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.config.ConfigModules;
+import io.pengudev.arcana.config.module.AlchemyConfig;
 import io.pengudev.arcana.multiblock.MultiblockMatch;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -15,12 +17,16 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RenderShape;
@@ -88,11 +94,39 @@ public class CrucibleBlock extends BaseEntityBlock {
     }
 
     @Override
+    public void handlePrecipitation(BlockState state, Level level, BlockPos pos, Biome.Precipitation precipitation) {
+        if (precipitation == Biome.Precipitation.RAIN && !state.getValue(FULL) &&
+                level.getRandom().nextDouble() < ConfigModules.get(AlchemyConfig.class).rainFillChance &&
+                level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible) {
+            crucible.fill(false);
+        }
+    }
+
+    @Override
+    public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+        if (!entity.isSteppingCarefully() && entity instanceof LivingEntity living &&
+                !EnchantmentHelper.hasFrostWalker(living) && isHeated(level, pos)) {
+            entity.hurt(level.damageSources().hotFloor(), 1.0F);
+        }
+        super.stepOn(level, pos, state, entity);
+    }
+
+    @Override
     @SuppressWarnings("deprecation")
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
                                  BlockHitResult hit) {
         ItemStack held = player.getItemInHand(hand);
         boolean full = state.getValue(FULL);
+        if (player.isShiftKeyDown() && held.isEmpty()) {
+            if (!(level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible) ||
+                    (!full && crucible.getAspects().isEmpty())) {
+                return InteractionResult.PASS;
+            }
+            if (!level.isClientSide) {
+                crucible.empty();
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (held.is(Items.WATER_BUCKET) && !full) {
             if (!level.isClientSide && level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible &&
                     crucible.fill(false)) {

@@ -7,6 +7,7 @@ import io.pengudev.arcana.datagen.aspect.ArcanaItemAspectProvider;
 import io.pengudev.arcana.datagen.aspect.ArcanaNodeAspectProvider;
 import io.pengudev.arcana.datagen.aspect.ArcanaPotionAspectProvider;
 import io.pengudev.arcana.datagen.integration.CuriosSlotsProvider;
+import io.pengudev.arcana.datagen.recipe.AlchemyRecipeProvider;
 import io.pengudev.arcana.datagen.recipe.CraftingRecipeProvider;
 import io.pengudev.arcana.datagen.recipe.MagicalDeviceRecipeProvider;
 import io.pengudev.arcana.datagen.recipe.WoodRecipesProvider;
@@ -28,6 +29,7 @@ public final class DatapackData {
         e.getGenerator().addProvider(e.includeServer(), new CraftingRecipeProvider(output));
         e.getGenerator().addProvider(e.includeServer(), new WoodRecipesProvider(output));
         e.getGenerator().addProvider(e.includeServer(), new MagicalDeviceRecipeProvider(output));
+        e.getGenerator().addProvider(e.includeServer(), new AlchemyRecipeProvider(output));
         e.getGenerator().addProvider(e.includeServer(), new ArcanaItemAspectProvider(output));
         e.getGenerator().addProvider(e.includeServer(), new ArcanaEntityAspectProvider(output));
         e.getGenerator().addProvider(e.includeServer(), new ArcanaBlockAspectProvider(output));

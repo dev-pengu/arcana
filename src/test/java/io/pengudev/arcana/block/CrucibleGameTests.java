@@ -3,30 +3,47 @@ package io.pengudev.arcana.block;
 import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.alchemy.Crucible;
+import io.pengudev.arcana.aspect.AspectList;
+import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.common.block.CrucibleBlock;
 import io.pengudev.arcana.common.blockentity.CrucibleBlockEntity;
+import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.research.Knowledge;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
+import com.mojang.authlib.GameProfile;
+
 import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 
 /** The crucible block. */
 @GameTestHolder(Constants.MOD_ID)
@@ -149,7 +166,8 @@ public class CrucibleGameTests {
         helper.setBlock(CRUCIBLE.below(), Blocks.FIRE);
         helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get());
         helper.runAfterDelay(boilTicks + 10, () -> {
-            check(helper, !crucible(helper).isBoiling() && crucible(helper).getHeatLevel() == 0, "an empty pot stays cold");
+            check(helper, !crucible(helper).isBoiling() && crucible(helper).getHeatLevel() == 0,
+                    "an empty pot stays cold");
             helper.succeed();
         });
     }
@@ -215,6 +233,250 @@ public class CrucibleGameTests {
         check(helper, crucible.getBoilTicks() == CrucibleBlockEntity.boilTicks() && crucible.getHeatLevel() == 0 &&
                 !crucible.isBoiling(), "cold, with the configured boil time");
         helper.succeed();
+    }
+
+    /** A crucible of water over fire, on netherrack. */
+    private static void boilingCrucible(GameTestHelper helper) {
+        helper.setBlock(CRUCIBLE.below(2), Blocks.NETHERRACK);
+        helper.setBlock(CRUCIBLE.below(), Blocks.FIRE);
+        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+    }
+
+    /** Drops the stack into the crucible, resting in the water. */
+    private static ItemEntity drop(GameTestHelper helper, ItemStack stack) {
+        BlockPos pos = helper.absolutePos(CRUCIBLE);
+        ItemEntity item = new ItemEntity(helper.getLevel(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                stack, 0, 0, 0);
+        helper.getLevel().addFreshEntity(item);
+        return item;
+    }
+
+    private static AspectList aspectsOf(GameTestHelper helper, ItemStack stack) {
+        AspectList aspects = ArcanaAPI.get().aspect().getAspectsForStack(stack);
+        check(helper, !aspects.isEmpty(), stack.getItem() + " should have aspects for this test");
+        return aspects;
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void boilingWaterDissolvesItemsWithAspects(GameTestHelper helper) {
+        AspectList each = aspectsOf(helper, new ItemStack(Items.IRON_INGOT));
+        check(helper, ArcanaAPI.get().aspect().getAspectsForStack(new ItemStack(Items.BARRIER)).isEmpty(),
+                "a barrier should have no aspects for this test");
+        boilingCrucible(helper);
+        helper.runAfterDelay(CrucibleBlockEntity.boilTicks() + 2, () -> {
+            check(helper, crucible(helper).isBoiling(), "boiling");
+            ItemEntity iron = drop(helper, new ItemStack(Items.IRON_INGOT, 3));
+            ItemEntity barrier = drop(helper, new ItemStack(Items.BARRIER));
+            helper.runAfterDelay(5, () -> {
+                check(helper, !iron.isAlive(), "the iron dissolved");
+                checkEquals(helper, each.multiply(3), crucible(helper).getAspects(), "the whole stack's aspects");
+                check(helper, barrier.isAlive(), "a barrier, with no aspects, stays");
+                helper.getLevel().getEntitiesOfClass(ItemEntity.class, barrier.getBoundingBox().inflate(2))
+                        .forEach(ItemEntity::discard);
+                ItemEntity more = drop(helper, new ItemStack(Items.IRON_INGOT));
+                helper.runAfterDelay(5, () -> {
+                    check(helper, !more.isAlive(), "more iron dissolved");
+                    checkEquals(helper, each.multiply(4), crucible(helper).getAspects(), "aspects add up");
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void waterThatIsntBoilingDissolvesNothing(GameTestHelper helper) {
+        aspectsOf(helper, new ItemStack(Items.IRON_INGOT));
+        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+        ItemEntity iron = drop(helper, new ItemStack(Items.IRON_INGOT));
+        helper.runAfterDelay(10, () -> {
+            check(helper, iron.isAlive() && crucible(helper).getAspects().isEmpty(), "cold water dissolves nothing");
+            iron.discard();
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void itKeepsItsAspectsUntilEmptied(GameTestHelper helper) {
+        AspectList each = aspectsOf(helper, new ItemStack(Items.IRON_INGOT));
+        boilingCrucible(helper);
+        helper.runAfterDelay(CrucibleBlockEntity.boilTicks() + 2, () -> drop(helper, new ItemStack(Items.IRON_INGOT)));
+        helper.runAfterDelay(CrucibleBlockEntity.boilTicks() + 8, () -> {
+            CrucibleBlockEntity crucible = crucible(helper);
+            checkEquals(helper, each, crucible.getAspects(), "dissolved");
+            BlockEntity loaded = BlockEntity.loadStatic(helper.absolutePos(CRUCIBLE), helper.getBlockState(CRUCIBLE),
+                    crucible.saveWithFullMetadata());
+            check(helper, loaded instanceof CrucibleBlockEntity copy && each.equals(copy.getAspects()),
+                    "saves its aspects");
+            check(helper, crucible.getUpdateTag().contains("aspects"), "sends its aspects to clients");
+            Player player = helper.makeMockSurvivalPlayer();
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
+            helper.useBlock(CRUCIBLE, player);
+        });
+        helper.runAfterDelay(CrucibleBlockEntity.boilTicks() + 10, () -> {
+            check(helper, crucible(helper).getAspects().isEmpty(), "emptying the water loses its aspects");
+            helper.setBlock(CRUCIBLE.below(), Blocks.AIR);
+            helper.succeed();
+        });
+    }
+
+    /** A player who knows the test gold recipe: iron, 5 order and 2 crystal make two gold. */
+    private static ServerPlayer alchemist(GameTestHelper helper, boolean knows) {
+        ServerPlayer player = FakePlayerFactory.get(helper.getLevel(),
+                new GameProfile(UUID.randomUUID(), "arcana_test"));
+        player.moveTo(helper.absoluteVec(new Vec3(3.5, 2, 1.5)));
+        if (knows) {
+            Knowledge knowledge = Objects.requireNonNull(
+                    ArcanaAPI.get().knowledge().get(new ResourceLocation("arcana_test", "arcane_recipe")));
+            ArcanaAPI.get().knowledge().forceUnlock(player, knowledge);
+        }
+        return player;
+    }
+
+    private static List<ItemEntity> thrownOut(GameTestHelper helper) {
+        return helper.getLevel().getEntitiesOfClass(ItemEntity.class,
+                new AABB(helper.absolutePos(CRUCIBLE)).inflate(3),
+                item -> item.isAlive() && item.getPersistentData().getBoolean(CrucibleBlockEntity.RESULT_TAG));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void aKnownCatalystMakesAsManyAsTheAspectsAllow(GameTestHelper helper) {
+        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+        CrucibleBlockEntity crucible = crucible(helper);
+        crucible.addAspects(AspectList.of(new AspectStack(ArcanaAspects.ORDER, 12),
+                new AspectStack(ArcanaAspects.CRYSTAL, 10), new AspectStack(ArcanaAspects.FIRE, 3)));
+        ItemEntity iron = drop(helper, new ItemStack(Items.IRON_INGOT, 3));
+        check(helper, crucible.craftFrom(iron, alchemist(helper, true)), "made something");
+
+        check(helper, iron.isAlive() && iron.getItem().getCount() == 1, "two irons used, one left over");
+        checkEquals(helper, AspectList.of(new AspectStack(ArcanaAspects.ORDER, 2),
+                new AspectStack(ArcanaAspects.CRYSTAL, 6), new AspectStack(ArcanaAspects.FIRE, 3)),
+                crucible.getAspects(), "aspects used twice, others untouched");
+        List<ItemEntity> results = thrownOut(helper);
+        int gold = results.stream().filter(item -> item.getItem().is(Items.GOLD_INGOT))
+                .mapToInt(item -> item.getItem().getCount()).sum();
+        checkEquals(helper, 4, gold, "two crafts of two gold");
+        BlockPos pos = helper.absolutePos(CRUCIBLE);
+        check(helper, results.stream().allMatch(item -> item.getY() > pos.getY() + 1 &&
+                item.getDeltaMovement().y > 0), "thrown up out of the crucible");
+        check(helper, results.stream().allMatch(item -> item.getDeltaMovement().x > 0),
+                "towards the player, to the east");
+        results.forEach(ItemEntity::discard);
+        iron.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void aCatalystMakesNothingForSomeoneWhoDoesntKnowIt(GameTestHelper helper) {
+        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+        CrucibleBlockEntity crucible = crucible(helper);
+        AspectList plenty = AspectList.of(new AspectStack(ArcanaAspects.ORDER, 50),
+                new AspectStack(ArcanaAspects.CRYSTAL, 50));
+        crucible.addAspects(plenty);
+        ItemEntity iron = drop(helper, new ItemStack(Items.IRON_INGOT, 2));
+        check(helper, !crucible.craftFrom(iron, alchemist(helper, false)), "made nothing");
+        check(helper, iron.isAlive() && iron.getItem().getCount() == 2, "kept the iron");
+        checkEquals(helper, plenty, crucible.getAspects(), "kept the aspects");
+        check(helper, thrownOut(helper).isEmpty(), "threw nothing out");
+        iron.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void aCatalystMakesNothingWithoutEnoughAspects(GameTestHelper helper) {
+        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+        CrucibleBlockEntity crucible = crucible(helper);
+        crucible.addAspects(AspectList.of(new AspectStack(ArcanaAspects.ORDER, 4),
+                new AspectStack(ArcanaAspects.CRYSTAL, 50)));
+        ItemEntity iron = drop(helper, new ItemStack(Items.IRON_INGOT));
+        check(helper, !crucible.craftFrom(iron, alchemist(helper, true)), "made nothing short of order");
+        check(helper, iron.isAlive() && thrownOut(helper).isEmpty(), "nothing used, nothing thrown out");
+        iron.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void resultsThatLandBackInDontDissolve(GameTestHelper helper) {
+        aspectsOf(helper, new ItemStack(Items.GOLD_INGOT));
+        boilingCrucible(helper);
+        helper.runAfterDelay(CrucibleBlockEntity.boilTicks() + 2, () -> {
+            ItemEntity gold = drop(helper, new ItemStack(Items.GOLD_INGOT));
+            gold.getPersistentData().putBoolean(CrucibleBlockEntity.RESULT_TAG, true);
+            helper.runAfterDelay(5, () -> {
+                check(helper, gold.isAlive() && crucible(helper).getAspects().isEmpty(), "the result stays whole");
+                gold.discard();
+                helper.setBlock(CRUCIBLE.below(), Blocks.AIR);
+                helper.succeed();
+            });
+        });
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void sneakClickingWithAnEmptyHandEmptiesIt(GameTestHelper helper) {
+        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+        crucible(helper).addAspects(AspectList.of(new AspectStack(ArcanaAspects.ORDER, 4)));
+        Player player = helper.makeMockSurvivalPlayer();
+
+        helper.useBlock(CRUCIBLE, player);
+        check(helper, !crucible(helper).getAspects().isEmpty(), "a plain click keeps the aspects");
+
+        player.setShiftKeyDown(true);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+        helper.useBlock(CRUCIBLE, player);
+        check(helper, !crucible(helper).getAspects().isEmpty(), "sneak clicking holding something keeps them");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.useBlock(CRUCIBLE, player);
+        check(helper, crucible(helper).getAspects().isEmpty(), "sneak clicking empty-handed clears them");
+        check(helper, !full(helper), "and pours out the water");
+
+        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+        helper.useBlock(CRUCIBLE, player);
+        check(helper, !full(helper), "plain water is poured out too");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void rainFillsItButSnowDoesnt(GameTestHelper helper) {
+        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get());
+        BlockPos pos = helper.absolutePos(CRUCIBLE);
+        for (Biome.Precipitation weather : List.of(Biome.Precipitation.SNOW, Biome.Precipitation.NONE)) {
+            for (int i = 0; i < 1000; i++) {
+                helper.getBlockState(CRUCIBLE).getBlock().handlePrecipitation(helper.getBlockState(CRUCIBLE),
+                        helper.getLevel(), pos, weather);
+            }
+            check(helper, !full(helper), weather + " doesn't fill it");
+        }
+        // At the default 5% chance, 1000 showers all missing is far too unlikely to happen
+        for (int i = 0; i < 1000 && !full(helper); i++) {
+            helper.getBlockState(CRUCIBLE).getBlock().handlePrecipitation(helper.getBlockState(CRUCIBLE),
+                    helper.getLevel(), pos, Biome.Precipitation.RAIN);
+        }
+        check(helper, full(helper), "rain fills it");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void standingOnAHeatedCrucibleBurns(GameTestHelper helper) {
+        helper.setBlock(CRUCIBLE.below(2), Blocks.NETHERRACK);
+        helper.setBlock(CRUCIBLE.below(), Blocks.FIRE);
+        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get());
+        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, CRUCIBLE.above());
+        helper.succeedWhen(() -> helper.assertTrue(pig.getHealth() < pig.getMaxHealth(), "the pig was burned"));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void standingOnAColdCrucibleIsSafe(GameTestHelper helper) {
+        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get());
+        Pig pig = helper.spawnWithNoFreeWill(EntityType.PIG, CRUCIBLE.above());
+        helper.runAfterDelay(30, () -> {
+            check(helper, pig.getHealth() == pig.getMaxHealth(), "the pig wasn't hurt");
+            helper.succeed();
+        });
+    }
+
+    private static <T> void checkEquals(GameTestHelper helper, T expected, T actual, String what) {
+        check(helper, Objects.equals(expected, actual), what + ": expected " + expected + ", got " +
+                actual);
     }
 
     private static boolean full(GameTestHelper helper) {

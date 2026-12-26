@@ -1,8 +1,10 @@
 package io.pengudev.arcana.common.registry;
 
+import io.pengudev.arcana.common.recipe.alchemy.CrucibleRecipeSerializer;
 import io.pengudev.arcana.common.recipe.arcane.ArcaneRecipeSerializer;
 import io.pengudev.arcana.common.recipe.arcane.ArcaneShapedRecipe;
 import io.pengudev.arcana.common.recipe.arcane.ArcaneShapelessRecipe;
+import io.pengudev.arcana.recipe.AlchemyRecipe;
 import io.pengudev.arcana.recipe.ArcaneRecipe;
 
 import net.minecraft.core.registries.Registries;
@@ -28,6 +30,12 @@ public class ArcanaRecipes {
             .simple("arcane_crafting_shapeless", Registries.RECIPE_SERIALIZER,
                     () -> new ArcaneRecipeSerializer<>(RecipeSerializer.SHAPELESS_RECIPE,
                             ArcaneShapelessRecipe::new));
+
+    public static final RegistryEntry<RecipeType<AlchemyRecipe>> ALCHEMY = REGISTRATE.simple(
+            AlchemyRecipe.TYPE.getPath(), Registries.RECIPE_TYPE, () -> RecipeType.simple(AlchemyRecipe.TYPE));
+
+    public static final RegistryEntry<CrucibleRecipeSerializer> ALCHEMY_SERIALIZER = REGISTRATE
+            .simple(AlchemyRecipe.TYPE.getPath(), Registries.RECIPE_SERIALIZER, CrucibleRecipeSerializer::new);
 
     public static void init() {}
 }

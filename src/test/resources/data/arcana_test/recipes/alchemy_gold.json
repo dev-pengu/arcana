@@ -1,0 +1,7 @@
+{
+  "type": "arcana:alchemy",
+  "catalyst": {"item": "minecraft:iron_ingot"},
+  "aspects": [{"aspect": "arcana:order", "amount": 5}, {"aspect": "arcana:crystal", "amount": 2}],
+  "result": {"item": "minecraft:gold_ingot", "count": 2},
+  "knowledge": ["arcana_test:arcane_recipe"]
+}

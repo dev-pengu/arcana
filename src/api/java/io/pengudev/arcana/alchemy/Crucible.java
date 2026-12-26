@@ -1,5 +1,7 @@
 package io.pengudev.arcana.alchemy;
 
+import io.pengudev.arcana.aspect.AspectList;
+
 /**
  * A crucible, where alchemy is done. Get one with {@link io.pengudev.arcana.module.AlchemyAPI#getCrucible}.
  *
@@ -24,6 +26,14 @@ public interface Crucible {
 
     /** Returns how many ticks over a heat source the water takes to boil, from Arcana's config. */
     int getBoilTicks();
+
+    /**
+     * Returns the aspects dissolved in the crucible's water. Items with aspects dropped into boiling water dissolve,
+     * adding their whole stack's aspects; items with none are left floating. Emptying the water loses them. On a
+     * client this is what the server last sent, including aspects the player hasn't discovered: hide those when
+     * showing them.
+     */
+    AspectList getAspects();
 
     /**
      * Fills the crucible with water if it's empty. Only works on the server. Makes no sound or particles: the

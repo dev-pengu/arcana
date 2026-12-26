@@ -1,0 +1,18 @@
+{
+  "type": "arcana:alchemy",
+  "aspects": [
+    {
+      "amount": 4.0,
+      "aspect": "arcana:tree"
+    }
+  ],
+  "catalyst": {
+    "tag": "minecraft:logs"
+  },
+  "knowledge": [
+    "arcana:aspect_theory"
+  ],
+  "result": {
+    "item": "minecraft:spruce_log"
+  }
+}
