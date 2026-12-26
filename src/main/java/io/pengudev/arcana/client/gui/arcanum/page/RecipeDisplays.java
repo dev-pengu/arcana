@@ -11,6 +11,7 @@ import io.pengudev.arcana.client.event.RegisterRecipeDisplaysEvent;
 import io.pengudev.arcana.client.gui.arcanum.ArcanumTextures;
 import io.pengudev.arcana.common.recipe.arcane.ArcaneCrafting;
 import io.pengudev.arcana.common.registry.ArcanaRecipes;
+import io.pengudev.arcana.recipe.AlchemyRecipe;
 import io.pengudev.arcana.recipe.ArcaneRecipe;
 
 import net.minecraft.core.NonNullList;
@@ -33,7 +34,8 @@ import java.util.Map;
 
 /**
  * How each recipe type is drawn on a recipe page. Crafting and the cooking types (smelting,
- * blasting, smoking and campfire cooking) and arcane crafting are drawn on their backdrops from the overlay texture;
+ * blasting, smoking and campfire cooking), arcane crafting and alchemy are drawn on their backdrops from the overlay
+ * texture;
  * any other type shows its ingredients in rows. Other mods register displays for their own types
  * with {@link RegisterRecipeDisplaysEvent}.
  */
@@ -51,6 +53,25 @@ public final class RecipeDisplays {
     private static final int ARCANE_ASPECT_SPACING = 6;
     private static final float ARCANE_SCALE = 0.85F;
 
+    // The crucible backdrop and the arrow, in the overlay texture
+    private static final int CRUCIBLE_U = 78;
+    private static final int CRUCIBLE_V = 18;
+    private static final int CRUCIBLE_WIDTH = 63;
+    private static final int CRUCIBLE_HEIGHT = 53;
+    private static final int ARROW_U = 23;
+    private static final int ARROW_V = 150;
+    private static final int ARROW_WIDTH = 17;
+    private static final int ARROW_HEIGHT = 12;
+    private static final int ARROW_X = 22;
+    private static final int ARROW_Y = 6;
+    private static final int ARROW_OVERLAP = 3;
+    private static final int CATALYST_GAP = 2;
+    private static final int CRUCIBLE_Y = ARROW_Y + ARROW_HEIGHT - ARROW_OVERLAP;
+    private static final int POT_TOP = 8;
+    private static final int POT_HEIGHT = 36;
+    private static final int POT_ASPECTS_PER_ROW = 4;
+    private static final int POT_ROW_GAP = 1;
+
     static {
         FACTORIES.put(RecipeType.CRAFTING, (Factory<Recipe<?>>) (recipe, registries) -> crafting(recipe));
         Factory<Recipe<?>> cooking = (recipe, registries) -> cooking(recipe);
@@ -64,6 +85,7 @@ public final class RecipeDisplays {
     public static void postRegisterEvent() {
         FACTORIES.put(ArcanaRecipes.ARCANE_CRAFTING.get(),
                 (Factory<ArcaneRecipe>) (recipe, registries) -> arcane(recipe));
+        FACTORIES.put(ArcanaRecipes.ALCHEMY.get(), (Factory<AlchemyRecipe>) (recipe, registries) -> alchemy(recipe));
         ModLoader.get().postEventWrapContainerInModOrder(new RegisterRecipeDisplaysEvent(FACTORIES::put));
     }
 
@@ -120,6 +142,33 @@ public final class RecipeDisplays {
                 ARCANE_SIZE, height, slots,
                 AspectSlot.row(vis, ARCANE_SIZE, ARCANE_SIZE + ASPECT_GAP, ARCANE_ASPECT_SIZE, ARCANE_ASPECT_SPACING),
                 ARCANE_SCALE);
+    }
+
+    /**
+     * The crucible, with the aspects it needs in ink inside the pot, and above it the catalyst with an arrow curving
+     * down from it into the pot, to throw it in. The page's result frame above shows what comes out.
+     */
+    public static RecipeDisplay alchemy(AlchemyRecipe recipe) {
+        List<AspectStack> aspects = recipe.aspects().stacks();
+        int rows = Math.max(1, (aspects.size() + POT_ASPECTS_PER_ROW - 1) / POT_ASPECTS_PER_ROW);
+        // Smaller icons for more rows, so they all fit inside the pot.
+        int size = rows == 1 ? 12 : rows == 2 ? 10 : 8;
+        int rowHeight = size + AspectSlot.AMOUNT_HEIGHT;
+        int top = CRUCIBLE_Y + POT_TOP + (POT_HEIGHT - (rows * rowHeight + (rows - 1) * POT_ROW_GAP)) / 2;
+        List<AspectSlot> slots = new ArrayList<>();
+        for (int row = 0; row < rows; row++) {
+            List<AspectStack> inRow = aspects.subList(row * POT_ASPECTS_PER_ROW,
+                    Math.min(aspects.size(), (row + 1) * POT_ASPECTS_PER_ROW));
+            slots.addAll(AspectSlot.row(inRow, CRUCIBLE_WIDTH, top + row * (rowHeight + POT_ROW_GAP), size));
+        }
+        int catalystX = ARROW_X - CATALYST_GAP - 16;
+        return new RecipeDisplay(
+                new Backdrop(ArcanumTextures.BACKDROPS, 0, CRUCIBLE_Y, CRUCIBLE_U, CRUCIBLE_V, CRUCIBLE_WIDTH,
+                        CRUCIBLE_HEIGHT),
+                CRUCIBLE_WIDTH, CRUCIBLE_Y + CRUCIBLE_HEIGHT,
+                List.of(Slot.of(catalystX, 0, recipe.catalyst())), slots, 1,
+                List.of(new Backdrop(ArcanumTextures.BACKDROPS, ARROW_X, ARROW_Y, ARROW_U, ARROW_V, ARROW_WIDTH,
+                        ARROW_HEIGHT)));
     }
 
     /** The input in the furnace's frame, over the flames. */

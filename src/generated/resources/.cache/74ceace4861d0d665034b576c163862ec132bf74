@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-25T19:59:26.898368	Research: arcana
+// 1.20.1	2026-12-26T14:52:46.44702	Research: arcana
 46abe4fde65d90a28f60fb0cdb79fbf81955deb6 data/arcana/arcana/knowledge/alchemy.json
 5f8058d5ed09ef5c94a972755c903525adce7edb data/arcana/arcana/knowledge/arcane_crafting.json
 a1b3f37e7d9d50a71e88af6c1ffbca1280144391 data/arcana/arcana/knowledge/aspect_theory.json
@@ -22,5 +22,5 @@ eb397434cebb5f7634c85120bee1e974155d86f6 data/arcana/arcana/research_entries/int
 47d83b677caaffcb84a0ce5a7a3fb585dfdd6393 data/arcana/arcana/research_entries/research_table.json
 d7a859b5f1f2aa7c1afea5a8ace3d1bc274ff10e data/arcana/arcana/research_entries/strange_ores.json
 70eb6a642736635e2292c91f2ad9747f429cdd9f data/arcana/arcana/research_entries/whispers_beyond.json
-cf20e71aa32a6a81ac6392b0d398d40a8e894a69 data/arcana/arcana/research_entries/worked_wood.json
+ae0cd085c9f9ca895339e636206b4d0f11c534d0 data/arcana/arcana/research_entries/worked_wood.json
 16740292fdf8dfca7b9c68c7b16c05f0bd698f89 data/arcana/arcana/research_tabs/basics.json

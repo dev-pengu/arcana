@@ -232,7 +232,9 @@ public class ArcanaResearchProvider extends ResearchProvider {
                 .icon(Items.OAK_PLANKS)
                 .name(Component.literal("Worked Wood"))
                 .description(Component.literal("Learned by making something with your own hands."))
-                .page(textPage("Worked Wood", "A log split into planks is still a tree, but tamed."))
+                .page(textPage("Worked Wood", "A log split into planks is still a tree, but tamed."),
+                        recipePage(new ResourceLocation("alchemy/spruce_log"),
+                                "Throw any log into a boiling crucible holding tree, and spruce comes out."))
                 .build();
         entry("nether_heat", basics)
                 .knowledge(netherHeat)

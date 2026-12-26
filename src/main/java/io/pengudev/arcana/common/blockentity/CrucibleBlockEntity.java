@@ -184,6 +184,9 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
         crucible.tick(state.getValue(CrucibleBlock.WATER) > 0, CrucibleBlock.isHeated(level, pos));
         if (crucible.boiling) {
             crucible.dissolveItems();
+        }
+        // Checked again to see if the previous action should halt decay from boiling over
+        if (crucible.boiling) {
             crucible.decay();
         }
     }
