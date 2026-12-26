@@ -1,6 +1,7 @@
 package io.pengudev.arcana.common.registry;
 
 import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.alchemy.Crucible;
 import io.pengudev.arcana.common.block.ArcanaLogBlock;
 import io.pengudev.arcana.common.block.ArcanaStandingSignBlock;
 import io.pengudev.arcana.common.block.ArcanaWallSignBlock;
@@ -128,17 +129,24 @@ public class ArcanaBlocks {
             .properties(p -> p.mapColor(MapColor.STONE).noOcclusion().strength(2.0F).requiresCorrectToolForDrops())
             .blockstate((ctx, prov) -> prov.getVariantBuilder(ctx.get()).forAllStates(state -> ConfiguredModel
                     .builder()
-                    .modelFile(prov.models().getExistingFile(prov.modLoc(state.getValue(CrucibleBlock.FULL) ?
-                            "block/crucible_full" : "block/crucible")))
+                    .modelFile(prov.models().getExistingFile(prov.modLoc(crucibleModel(
+                            state.getValue(CrucibleBlock.WATER)))))
                     .build()))
             .tag(BlockTags.MINEABLE_WITH_PICKAXE)
             .lang("Crucible")
             .simpleItem()
             .register();
 
+    private static String crucibleModel(int water) {
+        if (water == 0) {
+            return "block/crucible";
+        }
+        return water == Crucible.MAX_WATER ? "block/crucible_full" : "block/crucible_water_" + water;
+    }
+
     public static final BlockEntry<TaintedGooBlock> TAINTED_GOO_GAS = taintedGoo(GooForm.GAS, "Tainted Goo Gas");
     public static final BlockEntry<TaintedGooBlock> TAINTED_GOO_LIQUID = taintedGoo(GooForm.LIQUID,
-            "Liquid Tainted Goo");
+            "Tainted Goo");
 
     private static BlockEntry<TaintedGooBlock> taintedGoo(GooForm form, String lang) {
         boolean gas = form == GooForm.GAS;

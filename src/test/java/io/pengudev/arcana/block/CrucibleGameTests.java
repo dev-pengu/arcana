@@ -123,8 +123,17 @@ public class CrucibleGameTests {
 
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
         helper.useBlock(CRUCIBLE, player);
-        check(helper, !full(helper), "an empty bucket takes the water");
+        check(helper, water(helper) == 0, "an empty bucket takes the water");
         check(helper, player.getMainHandItem().is(Items.WATER_BUCKET), "and comes back full");
+
+        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.WATER, 2));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BUCKET));
+        helper.useBlock(CRUCIBLE, player);
+        check(helper, water(helper) == 2 && player.getMainHandItem().is(Items.BUCKET),
+                "an empty bucket takes nothing from half a crucible");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.WATER_BUCKET));
+        helper.useBlock(CRUCIBLE, player);
+        check(helper, full(helper) && player.getMainHandItem().is(Items.BUCKET), "a water bucket tops it up");
         helper.succeed();
     }
 
@@ -154,7 +163,8 @@ public class CrucibleGameTests {
         int boilTicks = CrucibleBlockEntity.boilTicks();
         helper.setBlock(CRUCIBLE.below(2), Blocks.NETHERRACK);
         helper.setBlock(CRUCIBLE.below(), Blocks.FIRE);
-        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+        helper.setBlock(CRUCIBLE,
+                ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.WATER, Crucible.MAX_WATER));
         long start = helper.getTick();
         helper.runAfterDelay(boilTicks - 5, () -> check(helper, !crucible(helper).isBoiling(),
                 "not boiling before the boil time"));
@@ -182,7 +192,8 @@ public class CrucibleGameTests {
         int boilTicks = CrucibleBlockEntity.boilTicks();
         helper.setBlock(CRUCIBLE.below(2), Blocks.NETHERRACK);
         helper.setBlock(CRUCIBLE.below(), Blocks.FIRE);
-        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+        helper.setBlock(CRUCIBLE,
+                ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.WATER, Crucible.MAX_WATER));
         helper.runAfterDelay(boilTicks + 5, () -> {
             check(helper, crucible(helper).isBoiling(), "boiling over the fire");
             helper.setBlock(CRUCIBLE.below(), Blocks.AIR);
@@ -211,7 +222,8 @@ public class CrucibleGameTests {
         int boilTicks = CrucibleBlockEntity.boilTicks();
         helper.setBlock(CRUCIBLE.below(2), Blocks.NETHERRACK);
         helper.setBlock(CRUCIBLE.below(), Blocks.FIRE);
-        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+        helper.setBlock(CRUCIBLE,
+                ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.WATER, Crucible.MAX_WATER));
         helper.runAfterDelay(boilTicks + 5, () -> {
             CrucibleBlockEntity crucible = crucible(helper);
             BlockEntity loaded = BlockEntity.loadStatic(helper.absolutePos(CRUCIBLE),
@@ -234,7 +246,10 @@ public class CrucibleGameTests {
         check(helper, crucible != null && !crucible.hasWater(), "finds the empty crucible");
         check(helper, crucible.fill(true) && !full(helper), "simulating a fill says it would, changing nothing");
         check(helper, crucible.fill(false) && full(helper) && crucible.hasWater(), "fills it");
+        checkEquals(helper, Crucible.MAX_WATER, crucible.getWater(), "full, in quarters");
         check(helper, !crucible.fill(true) && !crucible.fill(false), "won't fill it twice");
+        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.WATER, 1));
+        check(helper, crucible.fill(false) && full(helper), "tops up a crucible a quarter full");
         check(helper, crucible.getBoilTicks() == CrucibleBlockEntity.boilTicks() && crucible.getHeatLevel() == 0 &&
                 !crucible.isBoiling(), "cold, with the configured boil time");
         helper.succeed();
@@ -244,7 +259,8 @@ public class CrucibleGameTests {
     private static void boilingCrucible(GameTestHelper helper) {
         helper.setBlock(CRUCIBLE.below(2), Blocks.NETHERRACK);
         helper.setBlock(CRUCIBLE.below(), Blocks.FIRE);
-        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+        helper.setBlock(CRUCIBLE,
+                ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.WATER, Crucible.MAX_WATER));
     }
 
     /** Drops the stack into the crucible, resting in the water. */
@@ -291,7 +307,8 @@ public class CrucibleGameTests {
     @GameTest(template = "empty", timeoutTicks = 40)
     public static void waterThatIsntBoilingDissolvesNothing(GameTestHelper helper) {
         aspectsOf(helper, new ItemStack(Items.IRON_INGOT));
-        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+        helper.setBlock(CRUCIBLE,
+                ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.WATER, Crucible.MAX_WATER));
         ItemEntity iron = drop(helper, new ItemStack(Items.IRON_INGOT));
         helper.runAfterDelay(10, () -> {
             check(helper, iron.isAlive() && crucible(helper).getAspects().isEmpty(), "cold water dissolves nothing");
@@ -348,7 +365,8 @@ public class CrucibleGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 20)
     public static void aKnownCatalystMakesAsManyAsTheAspectsAllow(GameTestHelper helper) {
-        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+        helper.setBlock(CRUCIBLE,
+                ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.WATER, Crucible.MAX_WATER));
         CrucibleBlockEntity crucible = crucible(helper);
         crucible.addAspects(AspectList.of(new AspectStack(ArcanaAspects.ORDER, 12),
                 new AspectStack(ArcanaAspects.CRYSTAL, 10), new AspectStack(ArcanaAspects.FIRE, 3)));
@@ -363,6 +381,7 @@ public class CrucibleGameTests {
         int gold = results.stream().filter(item -> item.getItem().is(Items.GOLD_INGOT))
                 .mapToInt(item -> item.getItem().getCount()).sum();
         checkEquals(helper, 4, gold, "two crafts of two gold");
+        checkEquals(helper, Crucible.MAX_WATER - 1, water(helper), "one throw boils away a quarter of the water");
         BlockPos pos = helper.absolutePos(CRUCIBLE);
         check(helper, results.stream().allMatch(item -> item.getY() > pos.getY() + 1 &&
                 item.getDeltaMovement().y > 0), "thrown up out of the crucible");
@@ -375,7 +394,8 @@ public class CrucibleGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 20)
     public static void aCatalystMakesNothingForSomeoneWhoDoesntKnowIt(GameTestHelper helper) {
-        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+        helper.setBlock(CRUCIBLE,
+                ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.WATER, Crucible.MAX_WATER));
         CrucibleBlockEntity crucible = crucible(helper);
         AspectList plenty = AspectList.of(new AspectStack(ArcanaAspects.ORDER, 50),
                 new AspectStack(ArcanaAspects.CRYSTAL, 50));
@@ -391,7 +411,8 @@ public class CrucibleGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 20)
     public static void aCatalystMakesNothingWithoutEnoughAspects(GameTestHelper helper) {
-        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+        helper.setBlock(CRUCIBLE,
+                ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.WATER, Crucible.MAX_WATER));
         CrucibleBlockEntity crucible = crucible(helper);
         crucible.addAspects(AspectList.of(new AspectStack(ArcanaAspects.ORDER, 4),
                 new AspectStack(ArcanaAspects.CRYSTAL, 50)));
@@ -420,7 +441,8 @@ public class CrucibleGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 20, batch = "crucible_sneakClickingWithAnEmptyHandEmptiesIt")
     public static void sneakClickingWithAnEmptyHandEmptiesIt(GameTestHelper helper) {
-        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+        helper.setBlock(CRUCIBLE,
+                ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.WATER, Crucible.MAX_WATER));
         crucible(helper).addAspects(AspectList.of(new AspectStack(ArcanaAspects.ORDER, 4)));
         Player player = helper.makeMockSurvivalPlayer();
 
@@ -438,7 +460,8 @@ public class CrucibleGameTests {
         checkEquals(helper, 1, gooAbove(helper, GooForm.GAS), "wasting the 4 order as a unit of gas");
         check(helper, !full(helper), "and pours out the water");
 
-        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+        helper.setBlock(CRUCIBLE,
+                ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.WATER, Crucible.MAX_WATER));
         helper.useBlock(CRUCIBLE, player);
         check(helper, !full(helper), "plain water is poured out too");
         clearGoo(helper);
@@ -457,7 +480,12 @@ public class CrucibleGameTests {
             check(helper, !full(helper), weather + " doesn't fill it");
         }
         // At the default 5% chance, 1000 showers all missing is far too unlikely to happen
-        for (int i = 0; i < 1000 && !full(helper); i++) {
+        for (int i = 0; i < 1000 && water(helper) == 0; i++) {
+            helper.getBlockState(CRUCIBLE).getBlock().handlePrecipitation(helper.getBlockState(CRUCIBLE),
+                    helper.getLevel(), pos, Biome.Precipitation.RAIN);
+        }
+        checkEquals(helper, 1, water(helper), "rain adds a quarter at a time");
+        for (int i = 0; i < 3000 && !full(helper); i++) {
             helper.getBlockState(CRUCIBLE).getBlock().handlePrecipitation(helper.getBlockState(CRUCIBLE),
                     helper.getLevel(), pos, Biome.Precipitation.RAIN);
         }
@@ -528,7 +556,8 @@ public class CrucibleGameTests {
 
     @GameTest(template = "empty", timeoutTicks = 20, batch = "crucible_breakingItWastesItsAspects")
     public static void breakingItWastesItsAspectsWhereItStood(GameTestHelper helper) {
-        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+        helper.setBlock(CRUCIBLE,
+                ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.WATER, Crucible.MAX_WATER));
         crucible(helper).addAspects(AspectList.of(new AspectStack(ArcanaAspects.FIRE, 100),
                 new AspectStack(ArcanaAspects.EARTH, 25)));
         helper.destroyBlock(CRUCIBLE);
@@ -551,6 +580,9 @@ public class CrucibleGameTests {
                 new AspectStack(ArcanaAspects.WATER, 28)), crucible(helper).getAspects(), "kept up to 128");
         checkEquals(helper, 4, gooAbove(helper, GooForm.LIQUID), "the other 22 water, as liquid goo");
         checkEquals(helper, 0, gooAbove(helper, GooForm.GAS), "no gas");
+        checkEquals(helper, 0, water(helper), "overflowing boils away all the water");
+        crucible(helper).addAspects(AspectList.EMPTY);
+        checkEquals(helper, 0, water(helper), "and adding nothing changes nothing");
         clearGoo(helper);
         helper.succeed();
     }
@@ -588,16 +620,85 @@ public class CrucibleGameTests {
         });
     }
 
+    // Boiling dry
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void craftingWithTheLastQuarterBoilsItDry(GameTestHelper helper) {
+        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.WATER, 1));
+        CrucibleBlockEntity crucible = crucible(helper);
+        AspectList plenty = AspectList.of(new AspectStack(ArcanaAspects.ORDER, 50),
+                new AspectStack(ArcanaAspects.CRYSTAL, 50));
+        crucible.addAspects(plenty);
+        ItemEntity iron = drop(helper, new ItemStack(Items.IRON_INGOT));
+        check(helper, crucible.craftFrom(iron, alchemist(helper, true)), "made something");
+        checkEquals(helper, 0, water(helper), "boiled dry");
+        check(helper, !crucible.isBoiling() && crucible.getHeatLevel() == 0, "no longer boiling");
+        checkEquals(helper, plenty.subtract(AspectList.of(new AspectStack(ArcanaAspects.ORDER, 5),
+                new AspectStack(ArcanaAspects.CRYSTAL, 2))), crucible.getAspects(), "keeps what's left");
+        thrownOut(helper).forEach(ItemEntity::discard);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 600, batch = "crucible_dryItWaits")
+    public static void dryItWaitsUntilRefilledAndBoiling(GameTestHelper helper) {
+        aspectsOf(helper, new ItemStack(Items.IRON_INGOT));
+        boilingCrucible(helper);
+        helper.setBlock(CRUCIBLE, ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.WATER, 1));
+        int boil = CrucibleBlockEntity.boilTicks();
+        helper.runAfterDelay(boil + 2, () -> {
+            fastDecay(1);
+            crucible(helper).addAspects(AspectList.of(new AspectStack(ArcanaAspects.ORDER, 20),
+                    new AspectStack(ArcanaAspects.CRYSTAL, 20)));
+            ItemEntity catalyst = drop(helper, new ItemStack(Items.IRON_INGOT));
+            check(helper, crucible(helper).craftFrom(catalyst, alchemist(helper, true)), "crafted");
+            check(helper, water(helper) == 0 && !crucible(helper).isBoiling(), "crafting boiled it dry");
+            thrownOut(helper).forEach(ItemEntity::discard);
+            drop(helper, new ItemStack(Items.IRON_INGOT));
+        });
+        AspectList[] held = new AspectList[1];
+        helper.runAfterDelay(boil + 3, () -> held[0] = crucible(helper).getAspects());
+        helper.runAfterDelay(boil + 30, () -> {
+            checkEquals(helper, held[0], crucible(helper).getAspects(), "no decay and nothing dissolved while dry");
+            check(helper, !itemsInside(helper).isEmpty(), "the iron floats, undissolved");
+            check(helper, crucible(helper).fill(false), "refilled");
+        });
+        helper.runAfterDelay(boil + 31, () -> {
+            check(helper, !crucible(helper).isBoiling(), "the fresh water must boil again first");
+            checkEquals(helper, held[0], crucible(helper).getAspects(), "still waiting while it heats");
+        });
+        helper.runAfterDelay(boil * 2 + 40, () -> {
+            check(helper, crucible(helper).isBoiling(), "boiling again");
+            check(helper, itemsInside(helper).isEmpty(), "the iron dissolved");
+            // Decay splits combinations or evaporates primals, so either way the list differs.
+            check(helper, !crucible(helper).getAspects().equals(
+                    held[0].add(aspectsOf(helper, new ItemStack(Items.IRON_INGOT)))), "decay picked up again");
+            defaultDecay();
+            crucible(helper).empty();
+            helper.setBlock(CRUCIBLE.below(), Blocks.AIR);
+            clearGoo(helper);
+            helper.succeed();
+        });
+    }
+
+    private static List<ItemEntity> itemsInside(GameTestHelper helper) {
+        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(helper.absolutePos(CRUCIBLE)),
+                ItemEntity::isAlive);
+    }
+
     private static CrucibleBlockEntity crucible(GameTestHelper helper, boolean place) {
         if (place) {
             helper.setBlock(CRUCIBLE,
-                    ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.FULL, true));
+                    ArcanaBlocks.CRUCIBLE.get().defaultBlockState().setValue(CrucibleBlock.WATER, Crucible.MAX_WATER));
         }
         return crucible(helper);
     }
 
     private static boolean full(GameTestHelper helper) {
-        return helper.getBlockState(CRUCIBLE).getValue(CrucibleBlock.FULL);
+        return water(helper) == Crucible.MAX_WATER;
+    }
+
+    private static int water(GameTestHelper helper) {
+        return helper.getBlockState(CRUCIBLE).getValue(CrucibleBlock.WATER);
     }
 
     private static CrucibleBlockEntity crucible(GameTestHelper helper) {

@@ -1,14 +1,24 @@
 package io.pengudev.arcana.integration.probe;
 
 import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.common.block.ResearchTableBlock;
 import io.pengudev.arcana.common.block.TaintedGooBlock;
+import io.pengudev.arcana.common.blockentity.ArcaneCraftingTableBlockEntity;
+import io.pengudev.arcana.common.blockentity.ResearchTableBlockEntity;
+import io.pengudev.arcana.common.item.ResearchNoteItem;
+import io.pengudev.arcana.common.item.ScribingText;
+import io.pengudev.arcana.common.item.ScribingToolsItem;
+import io.pengudev.arcana.common.research.ResearchNotes;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -33,10 +43,23 @@ public final class BlockProbe {
         INFO
     }
 
-    public record Line(Kind kind, Component text, float progress) {
+    /**
+     * A line of a probe overlay: text, after an item's icon when {@code item} isn't empty, or a progress bar when
+     * {@code progress} is 0 or more.
+     */
+    public record Line(Kind kind, Component text, float progress, ItemStack item) {
 
         static Line text(Kind kind, Component text) {
-            return new Line(kind, text, -1);
+            return new Line(kind, text, -1, ItemStack.EMPTY);
+        }
+
+        /** The item's icon and name. */
+        static Line item(ItemStack item) {
+            return new Line(Kind.INFO, item.getHoverName(), -1, item.copyWithCount(1));
+        }
+
+        public boolean hasItem() {
+            return !item.isEmpty();
         }
 
         public boolean isProgress() {
@@ -48,6 +71,9 @@ public final class BlockProbe {
             tag.putString("kind", kind.name());
             tag.putString("text", Component.Serializer.toJson(text));
             tag.putFloat("progress", progress);
+            if (hasItem()) {
+                tag.put("item", item.save(new CompoundTag()));
+            }
             return tag;
         }
 
@@ -62,7 +88,8 @@ public final class BlockProbe {
             } catch (IllegalArgumentException e) {
                 kind = Kind.INFO;
             }
-            return new Line(kind, text, tag.getFloat("progress"));
+            ItemStack item = tag.contains("item") ? ItemStack.of(tag.getCompound("item")) : ItemStack.EMPTY;
+            return new Line(kind, text, tag.getFloat("progress"), item);
         }
     }
 
@@ -108,14 +135,41 @@ public final class BlockProbe {
         }, getter -> null);
     }
 
+    /**
+     * Lines from what a block holds, which clients don't have: make these on the server and send them (see
+     * {@link #save}).
+     */
     public static List<Line> lines(Level level, BlockPos pos, Direction side, Vec3 hit) {
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof ResearchTableBlock) {
+            // The research table keeps its contents in its main half.
+            pos = ResearchTableBlock.mainHalf(pos, state);
+        }
         BlockEntity blockEntity = level.getBlockEntity(pos);
         List<Line> lines = new ArrayList<>();
-        if (blockEntity == null) {
-            return lines;
+        if (blockEntity instanceof ArcaneCraftingTableBlockEntity table) {
+            ItemStack device = table.getInventory().getStackInSlot(ArcaneCraftingTableBlockEntity.DEVICE_SLOT);
+            if (!device.isEmpty()) {
+                lines.add(Line.item(device));
+            }
+        } else if (blockEntity instanceof ResearchTableBlockEntity table) {
+            ItemStack tools = table.getInventory().getStackInSlot(ResearchTableBlockEntity.TOOLS_SLOT);
+            if (!tools.isEmpty()) {
+                lines.add(Line.item(tools));
+                lines.add(Line.text(Kind.INFO, ScribingText.INK.get(ScribingToolsItem.ink(tools),
+                        tools.getMaxDamage()).withStyle(ChatFormatting.GRAY)));
+            }
+            ItemStack note = table.getInventory().getStackInSlot(ResearchTableBlockEntity.NOTE_SLOT);
+            if (!note.isEmpty()) {
+                lines.add(Line.item(note));
+                ResourceLocation id = ResearchNoteItem.knowledge(note);
+                if (id != null) {
+                    Component name = ResearchNotes.entryName(id, level.isClientSide);
+                    lines.add(Line.text(Kind.INFO, ScribingText.NOTE_FOR.get(name != null ? name :
+                            Component.literal(id.toString())).withStyle(ChatFormatting.GRAY)));
+                }
+            }
         }
-        // add to lines here
-
         return lines;
     }
 

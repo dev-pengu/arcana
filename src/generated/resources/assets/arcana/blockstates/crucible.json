@@ -1,9 +1,18 @@
 {
   "variants": {
-    "full=false": {
+    "water=0": {
       "model": "arcana:block/crucible"
     },
-    "full=true": {
+    "water=1": {
+      "model": "arcana:block/crucible_water_1"
+    },
+    "water=2": {
+      "model": "arcana:block/crucible_water_2"
+    },
+    "water=3": {
+      "model": "arcana:block/crucible_water_3"
+    },
+    "water=4": {
       "model": "arcana:block/crucible_full"
     }
   }

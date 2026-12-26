@@ -9,6 +9,7 @@ import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaMultiblocks;
 import io.pengudev.arcana.common.registry.ArcanaWandItems;
 import io.pengudev.arcana.common.wand.ArcanaParts;
+import io.pengudev.arcana.integration.probe.BlockProbe;
 import io.pengudev.arcana.vis.VisHandler;
 import io.pengudev.arcana.wand.MagicDevice;
 
@@ -263,6 +264,27 @@ public class ArcaneCraftingTableGameTests {
         check(helper, table.getInventory().getStackInSlot(ArcaneCraftingTableBlockEntity.DEVICE_SLOT)
                 .is(ArcanaWandItems.WAND.get()), "the wand stays");
         menu.removed(player);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void probesShowTheDevice(GameTestHelper helper) {
+        ArcaneCraftingTableBlockEntity table = placeTable(helper);
+        BlockPos pos = helper.absolutePos(TABLE);
+        Vec3 hit = Vec3.atCenterOf(pos);
+        check(helper, BlockProbe.lines(helper.getLevel(), pos, Direction.UP, hit).isEmpty(), "nothing to show");
+        table.getInventory().setStackInSlot(4, new ItemStack(Items.DIAMOND));
+        check(helper, BlockProbe.lines(helper.getLevel(), pos, Direction.UP, hit).isEmpty(),
+                "the grid isn't shown");
+        ItemStack wand = device(ArcanaWandItems.WAND.get());
+        table.getInventory().setStackInSlot(ArcaneCraftingTableBlockEntity.DEVICE_SLOT, wand);
+        List<BlockProbe.Line> lines = BlockProbe.lines(helper.getLevel(), pos, Direction.UP, hit);
+        checkEquals(helper, 1, lines.size(), "one line");
+        check(helper, ItemStack.matches(wand, lines.get(0).item()), "the wand's icon, with its parts");
+        checkEquals(helper, wand.getHoverName(), lines.get(0).text(), "the wand's name");
+        List<BlockProbe.Line> sent = BlockProbe.load(BlockProbe.save(lines));
+        check(helper, sent.size() == 1 && ItemStack.matches(wand, sent.get(0).item()) &&
+                wand.getHoverName().equals(sent.get(0).text()), "sends to the client whole");
         helper.succeed();
     }
 }

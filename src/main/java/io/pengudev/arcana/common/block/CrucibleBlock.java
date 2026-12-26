@@ -1,5 +1,6 @@
 package io.pengudev.arcana.common.block;
 
+import io.pengudev.arcana.alchemy.Crucible;
 import io.pengudev.arcana.common.blockentity.CrucibleBlockEntity;
 import io.pengudev.arcana.common.recipe.CustomTags;
 import io.pengudev.arcana.common.registry.ArcanaBlockEntities;
@@ -35,7 +36,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -43,6 +44,7 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraftforge.fluids.FluidType;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -58,13 +60,28 @@ public class CrucibleBlock extends BaseEntityBlock {
             Shapes.or(box(0, 0, 3, 16, 3, 13), box(3, 0, 0, 13, 3, 16), box(2, 0, 2, 14, 2, 14), INSIDE),
             BooleanOp.ONLY_FIRST);
 
-    public static final BooleanProperty FULL = BooleanProperty.create("full");
+    public static final IntegerProperty WATER = IntegerProperty.create("water", 0, Crucible.MAX_WATER);
 
-    public static final double WATER_HEIGHT = 13.0 / 16.0;
+    private static final double FLOOR_HEIGHT = 4.0 / 16.0;
+    private static final double FULL_HEIGHT = 13.0 / 16.0;
 
     public CrucibleBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FULL, false));
+        registerDefaultState(stateDefinition.any().setValue(WATER, 0));
+    }
+
+    public static double waterHeight(int water) {
+        return FLOOR_HEIGHT + (FULL_HEIGHT - FLOOR_HEIGHT) * water / Crucible.MAX_WATER;
+    }
+
+    public static double waterHeight(BlockState state) {
+        return waterHeight(state.getValue(WATER));
+    }
+
+    public static final int CAPACITY_MB = FluidType.BUCKET_VOLUME;
+
+    public static int waterMillibuckets(BlockState state) {
+        return CAPACITY_MB * state.getValue(WATER) / Crucible.MAX_WATER;
     }
 
     /** Multiblock Former */
@@ -80,7 +97,7 @@ public class CrucibleBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FULL);
+        builder.add(WATER);
     }
 
     public static boolean isHeated(Level level, BlockPos crucible) {
@@ -95,10 +112,10 @@ public class CrucibleBlock extends BaseEntityBlock {
 
     @Override
     public void handlePrecipitation(BlockState state, Level level, BlockPos pos, Biome.Precipitation precipitation) {
-        if (precipitation == Biome.Precipitation.RAIN && !state.getValue(FULL) &&
+        if (precipitation == Biome.Precipitation.RAIN && state.getValue(WATER) < Crucible.MAX_WATER &&
                 level.getRandom().nextDouble() < ConfigModules.get(AlchemyConfig.class).rainFillChance &&
                 level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible) {
-            crucible.fill(false);
+            crucible.addWater(1);
         }
     }
 
@@ -116,10 +133,11 @@ public class CrucibleBlock extends BaseEntityBlock {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
                                  BlockHitResult hit) {
         ItemStack held = player.getItemInHand(hand);
-        boolean full = state.getValue(FULL);
+        int water = state.getValue(WATER);
+        boolean full = water == Crucible.MAX_WATER;
         if (player.isShiftKeyDown() && held.isEmpty()) {
             if (!(level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible) ||
-                    (!full && crucible.getAspects().isEmpty())) {
+                    (water == 0 && crucible.getAspects().isEmpty())) {
                 return InteractionResult.PASS;
             }
             if (!level.isClientSide) {
@@ -138,12 +156,13 @@ public class CrucibleBlock extends BaseEntityBlock {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         if (held.is(Items.BUCKET) && full) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide && level.getBlockEntity(pos) instanceof CrucibleBlockEntity crucible) {
+                crucible.wasteAll(pos.above());
                 player.setItemInHand(hand, ItemUtils.createFilledResult(held, player,
                         new ItemStack(Items.WATER_BUCKET)));
                 player.awardStat(Stats.USE_CAULDRON);
                 player.awardStat(Stats.ITEM_USED.get(held.getItem()));
-                level.setBlock(pos, state.setValue(FULL, false), Block.UPDATE_ALL);
+                level.setBlock(pos, state.setValue(WATER, 0), Block.UPDATE_ALL);
                 level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
                 level.gameEvent(null, GameEvent.FLUID_PICKUP, pos);
             }

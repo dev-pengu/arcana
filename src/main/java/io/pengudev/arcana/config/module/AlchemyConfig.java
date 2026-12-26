@@ -21,8 +21,8 @@ public class AlchemyConfig {
 
     @Configurable
     @Configurable.Comment({
-            "The chance each time rain falls on an empty crucible that it fills with water. A vanilla cauldron",
-            "uses 0.05 per level, and needs three levels to fill; 0 turns rain filling off."
+            "The chance each time rain falls on a crucible that isn't full that it gains a quarter of its water, as",
+            "a vanilla cauldron gains a level; 0 turns rain filling off."
     })
     @Configurable.DecimalRange(min = 0.0, max = 1.0)
     public double rainFillChance = 0.05;

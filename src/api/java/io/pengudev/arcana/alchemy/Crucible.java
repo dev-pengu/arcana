@@ -6,14 +6,26 @@ import io.pengudev.arcana.aspect.AspectList;
  * A crucible, where alchemy is done. Get one with {@link io.pengudev.arcana.module.AlchemyAPI#getCrucible}.
  *
  * <p>
- * A crucible holds water or nothing. Over a heat source (the {@code arcana:crucible_heat_sources} block tag) its
- * water warms each tick until it boils, and it must be boiling for alchemy. Players fill and empty it with
- * buckets; addons can fill it with {@link #fill}, for example from an item or block that makes water. It holds
- * up to {@link #getCapacity()} points of aspect, and wastes the rest as tainted goo.
+ * A crucible holds water in quarters, from none to {@link #MAX_WATER}. Over a heat source (the
+ * {@code arcana:crucible_heat_sources} block tag) its water warms each tick until it boils, and it must be boiling
+ * for alchemy. Players fill it with a water bucket and empty it with a bucket when full, and rain adds a quarter at
+ * a time; addons can fill it with {@link #fill}, for example from an item or block that makes water. It holds up
+ * to {@link #getCapacity()} points of aspect, and wastes the rest as tainted goo.
+ *
+ * <p>
+ * Each item thrown in that crafts an alchemy recipe, however many times, boils away a quarter of the water, and
+ * overflowing its capacity boils away all of it. Boiled dry, the crucible keeps its aspects: nothing dissolves and
+ * they don't decay until it's refilled and boiling again.
  */
 public interface Crucible {
 
-    /** Returns whether the crucible holds water. */
+    /** How many segments of water a full crucible holds. */
+    int MAX_WATER = 4;
+
+    /** Returns how many segments of water the crucible holds, from 0 to {@link #MAX_WATER}. */
+    int getWater();
+
+    /** Returns whether the crucible holds any water. */
     boolean hasWater();
 
     /** Returns whether the crucible's water is boiling, so it's ready for alchemy. */
@@ -32,7 +44,7 @@ public interface Crucible {
      * Returns the aspects dissolved in the crucible's water. Items with aspects dropped into boiling water dissolve,
      * adding their whole stack's aspects; items with none are left floating. Emptying the water wastes them. On a
      * client this is what the server last sent, including aspects the player hasn't discovered: hide those when
-     * showing them.
+     * showing them. Emptying means pouring the water out (with a bucket or by hand): boiling it dry keeps them.
      */
     AspectList getAspects();
 
@@ -52,12 +64,12 @@ public interface Crucible {
     int GOO_POINTS_PER_BLOCK = 100;
 
     /**
-     * Fills the crucible with water if it's empty. Only works on the server. Makes no sound or particles: the
+     * Fills the crucible to full if it isn't already. Only works on the server. Makes no sound or particles: the
      * caller can, as a bucket plays its pouring sound.
      *
      * @param simulate {@code true} to only check whether it could be filled, changing nothing
-     * @return whether it was filled, or with {@code simulate}, would be: {@code false} if it already holds water
-     *         or this is the client
+     * @return whether it was filled, or with {@code simulate}, would be: {@code false} if it's already full or
+     *         this is the client
      */
     boolean fill(boolean simulate);
 }

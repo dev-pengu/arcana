@@ -96,24 +96,57 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
     }
 
     @Override
+    public int getWater() {
+        return getBlockState().getValue(CrucibleBlock.WATER);
+    }
+
+    @Override
     public boolean hasWater() {
-        return getBlockState().getValue(CrucibleBlock.FULL);
+        return getWater() > 0;
     }
 
     @Override
     public boolean fill(boolean simulate) {
-        if (level == null || level.isClientSide || hasWater()) {
+        if (level == null || level.isClientSide || getWater() == MAX_WATER) {
             return false;
         }
         if (!simulate) {
-            level.setBlock(worldPosition, getBlockState().setValue(CrucibleBlock.FULL, true), Block.UPDATE_ALL);
-            level.gameEvent(null, GameEvent.FLUID_PLACE, worldPosition);
+            addWater(MAX_WATER);
         }
         return true;
     }
 
+    public void addWater(int segments) {
+        int water = Math.min(getWater() + segments, MAX_WATER);
+        if (level == null || level.isClientSide || water == getWater()) {
+            return;
+        }
+        level.setBlock(worldPosition, getBlockState().setValue(CrucibleBlock.WATER, water), Block.UPDATE_ALL);
+        level.gameEvent(null, GameEvent.FLUID_PLACE, worldPosition);
+    }
+
+    void boilAway(int segments) {
+        int water = Math.max(getWater() - segments, 0);
+        if (level == null || level.isClientSide || water == getWater()) {
+            return;
+        }
+        level.setBlock(worldPosition, getBlockState().setValue(CrucibleBlock.WATER, water), Block.UPDATE_ALL);
+        if (water == 0) {
+            heatLevel = 0;
+            boiling = false;
+            level.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F,
+                    1.2F + level.random.nextFloat() * 0.4F);
+            if (level instanceof ServerLevel server) {
+                server.sendParticles(ParticleTypes.CLOUD, worldPosition.getX() + 0.5,
+                        worldPosition.getY() + CrucibleBlock.waterHeight(0) + 0.1, worldPosition.getZ() + 0.5, 8,
+                        0.2, 0.05, 0.2, 0.02);
+            }
+        }
+        changed();
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, CrucibleBlockEntity crucible) {
-        crucible.tick(state.getValue(CrucibleBlock.FULL), CrucibleBlock.isHeated(level, pos));
+        crucible.tick(state.getValue(CrucibleBlock.WATER) > 0, CrucibleBlock.isHeated(level, pos));
         if (crucible.boiling) {
             crucible.dissolveItems();
             crucible.decay();
@@ -127,12 +160,15 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
         AABB inside = CrucibleBlock.INSIDE.bounds().move(worldPosition);
         boolean dissolved = false;
         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, inside, Entity::isAlive)) {
+            if (!boiling) {
+                break;
+            }
             if (item.getPersistentData().getBoolean(RESULT_TAG)) {
                 continue;
             }
             if (item.getOwner() instanceof Player thrower && craftFrom(item, thrower)) {
                 dissolved = true;
-                if (!item.isAlive()) {
+                if (!item.isAlive() || !boiling) {
                     continue;
                 }
             }
@@ -141,7 +177,7 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
             if (each.isEmpty()) {
                 continue;
             }
-            waste(fill(each.multiply(stack.getCount())));
+            overflow(fill(each.multiply(stack.getCount())));
             idleTicks = 0;
             item.discard();
             dissolved = true;
@@ -151,7 +187,8 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
                     1.6F + level.random.nextFloat() * 0.4F);
             if (level instanceof ServerLevel server) {
                 server.sendParticles(ParticleTypes.SPLASH, worldPosition.getX() + 0.5,
-                        worldPosition.getY() + CrucibleBlock.WATER_HEIGHT + 0.05, worldPosition.getZ() + 0.5, 12,
+                        worldPosition.getY() + CrucibleBlock.waterHeight(getBlockState()) + 0.05,
+                        worldPosition.getZ() + 0.5, 12,
                         0.2, 0.02, 0.2, 0.1);
             }
             changed();
@@ -159,10 +196,6 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
     }
 
     void tick(boolean full, boolean heated) {
-        if (!full && (!aspects.isEmpty() || hasDecayed())) {
-            wasteAll(worldPosition.above());
-            changed();
-        }
         int boilTicks = boilTicks();
         int newHeat = !full ? 0 : heated ? Math.min(heatLevel + 1, boilTicks) : Math.max(Math.min(
                 heatLevel, boilTicks) - 1, 0);
@@ -204,6 +237,9 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
         } else if (crafted) {
             item.setItem(stack);
         }
+        if (crafted) {
+            boilAway(1);
+        }
         return crafted;
     }
 
@@ -236,14 +272,15 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
         }
         wasteAll(worldPosition.above());
         if (hasWater()) {
-            level.setBlock(worldPosition, getBlockState().setValue(CrucibleBlock.FULL, false), Block.UPDATE_ALL);
+            level.setBlock(worldPosition, getBlockState().setValue(CrucibleBlock.WATER, 0), Block.UPDATE_ALL);
             level.gameEvent(null, GameEvent.FLUID_PICKUP, worldPosition);
         }
         level.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6F,
                 0.8F + level.random.nextFloat() * 0.4F);
         if (level instanceof ServerLevel server) {
             server.sendParticles(ParticleTypes.LARGE_SMOKE, worldPosition.getX() + 0.5,
-                    worldPosition.getY() + CrucibleBlock.WATER_HEIGHT + 0.1, worldPosition.getZ() + 0.5, 8, 0.2,
+                    worldPosition.getY() + CrucibleBlock.waterHeight(getBlockState()) + 0.1, worldPosition.getZ() + 0.5,
+                    8, 0.2,
                     0.05, 0.2, 0.02);
         }
         changed();
@@ -251,7 +288,7 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
     }
 
     public void addAspects(AspectList added) {
-        waste(fill(added));
+        overflow(fill(added));
         idleTicks = 0;
         changed();
     }
@@ -268,6 +305,13 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
         }
         aspects = aspects.add(AspectList.of(kept));
         return AspectList.of(over);
+    }
+
+    private void overflow(AspectList over) {
+        if (!over.isEmpty()) {
+            waste(over);
+            boilAway(MAX_WATER);
+        }
     }
 
     private void waste(AspectList wasted) {
@@ -287,15 +331,6 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
         }
         aspects = AspectList.EMPTY;
         idleTicks = 0;
-    }
-
-    private boolean hasDecayed() {
-        for (float points : decayed) {
-            if (points > 0) {
-                return true;
-            }
-        }
-        return false;
     }
 
     void decay() {
@@ -332,13 +367,13 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, CrucibleBlockEntity crucible) {
-        if (!crucible.boiling || !state.getValue(CrucibleBlock.FULL)) {
+        if (!crucible.boiling || state.getValue(CrucibleBlock.WATER) == 0) {
             return;
         }
         RandomSource random = level.random;
         for (int i = 0; i < 2; i++) {
             level.addParticle(ParticleTypes.BUBBLE_POP,
-                    pos.getX() + 0.15 + random.nextDouble() * 0.7, pos.getY() + CrucibleBlock.WATER_HEIGHT + 0.01,
+                    pos.getX() + 0.15 + random.nextDouble() * 0.7, pos.getY() + CrucibleBlock.waterHeight(state) + 0.01,
                     pos.getZ() + 0.15 + random.nextDouble() * 0.7, 0, 0.02, 0);
         }
         if (random.nextInt(40) == 0) {
