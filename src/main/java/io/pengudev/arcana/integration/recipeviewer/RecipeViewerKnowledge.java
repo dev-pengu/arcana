@@ -2,7 +2,9 @@ package io.pengudev.arcana.integration.recipeviewer;
 
 import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.ArcanaMod;
+import io.pengudev.arcana.common.recipe.RecipeKnowledge;
 import io.pengudev.arcana.common.recipe.arcane.ArcaneCrafting;
+import io.pengudev.arcana.recipe.AlchemyRecipe;
 import io.pengudev.arcana.recipe.ArcaneRecipe;
 import io.pengudev.arcana.research.Knowledge;
 
@@ -35,6 +37,12 @@ public final class RecipeViewerKnowledge {
         return player != null && ArcaneCrafting.knows(player, recipe);
     }
 
+    /** Whether the player on this client has all the knowledge the alchemy recipe needs. */
+    public static boolean knows(AlchemyRecipe recipe) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return player != null && RecipeKnowledge.knowsAll(player, recipe.knowledge());
+    }
+
     /**
      * A research the player still needs, as a recipe it unlocks shows it.
      *
@@ -49,9 +57,18 @@ public final class RecipeViewerKnowledge {
      * teaches, are named only as unknown research.
      */
     public static List<MissingResearch> missingResearch(ArcaneRecipe recipe) {
+        return missingResearch(recipe.knowledge());
+    }
+
+    /** {@link #missingResearch(ArcaneRecipe)} for an alchemy recipe. */
+    public static List<MissingResearch> missingResearch(AlchemyRecipe recipe) {
+        return missingResearch(recipe.knowledge());
+    }
+
+    private static List<MissingResearch> missingResearch(List<ResourceLocation> knowledgeNeeded) {
         LocalPlayer player = Minecraft.getInstance().player;
         List<MissingResearch> missing = new ArrayList<>();
-        for (ResourceLocation id : recipe.knowledge()) {
+        for (ResourceLocation id : knowledgeNeeded) {
             Knowledge knowledge = ArcanaAPI.get().knowledge().get(id);
             if (player != null && knowledge != null && ArcanaAPI.get().knowledge().hasUnlocked(player, knowledge)) {
                 continue;
@@ -70,7 +87,7 @@ public final class RecipeViewerKnowledge {
         return missing;
     }
 
-    /** Adds what to run, on the client's main thread, when the player's knowledge changes. */
+    /** Adds what to run, on the client's main thread, when the player's knowledge or scans change. */
     public static void onKnowledgeChanged(Runnable refresher) {
         REFRESHERS.add(refresher);
     }

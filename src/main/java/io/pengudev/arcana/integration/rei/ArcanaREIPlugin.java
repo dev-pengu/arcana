@@ -2,6 +2,7 @@ package io.pengudev.arcana.integration.rei;
 
 import io.pengudev.arcana.common.menu.ArcaneCraftingTableMenu;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.integration.recipeviewer.AlchemyRecipeView;
 import io.pengudev.arcana.integration.recipeviewer.ArcaneRecipeView;
 import io.pengudev.arcana.integration.recipeviewer.AspectSource;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerAspects;
@@ -58,6 +59,8 @@ public class ArcanaREIPlugin implements REIClientPlugin {
         EntryStack<?> table = EntryStacks.of(ArcanaBlocks.ARCANE_CRAFTING_TABLE.get());
         registry.addWorkstations(ArcaneCraftingDisplay.CATEGORY, table);
         registry.addWorkstations(BuiltinPlugin.CRAFTING, table);
+        registry.add(new AlchemyCategory());
+        registry.addWorkstations(AlchemyDisplay.CATEGORY, EntryStacks.of(ArcanaBlocks.CRUCIBLE.get()));
     }
 
     @Override
@@ -75,9 +78,15 @@ public class ArcanaREIPlugin implements REIClientPlugin {
         if (level != null) {
             ArcaneRecipeView.all(level.getRecipeManager(), level.registryAccess())
                     .forEach(view -> registry.add(new ArcaneCraftingDisplay(view)));
+            AlchemyRecipeView.all(level.getRecipeManager(), level.registryAccess())
+                    .forEach(view -> registry.add(new AlchemyDisplay(view)));
         }
         registry.registerVisibilityPredicate((category, display) -> display instanceof ArcaneCraftingDisplay arcane &&
                 !arcane.view().isShown() ? EventResult.interruptFalse() : EventResult.pass());
+        registry.registerVisibilityPredicate((category, display) -> display instanceof AspectSourceDisplay source &&
+                !source.source().isShown() ? EventResult.interruptFalse() : EventResult.pass());
+        registry.registerVisibilityPredicate((category, display) -> display instanceof AlchemyDisplay alchemy &&
+                !alchemy.view().isShown() ? EventResult.interruptFalse() : EventResult.pass());
     }
 
     @Override

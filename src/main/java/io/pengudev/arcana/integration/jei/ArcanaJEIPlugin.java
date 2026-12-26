@@ -7,6 +7,7 @@ import io.pengudev.arcana.common.menu.ArcaneCraftingTableMenu;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaMenus;
 import io.pengudev.arcana.integration.ModIntegration;
+import io.pengudev.arcana.integration.recipeviewer.AlchemyRecipeView;
 import io.pengudev.arcana.integration.recipeviewer.ArcaneRecipeView;
 import io.pengudev.arcana.integration.recipeviewer.AspectSource;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerAspects;
@@ -48,6 +49,8 @@ public class ArcanaJEIPlugin implements IModPlugin {
     private static @Nullable IIngredientManager ingredients;
     private static @Nullable IRecipeManager recipes;
     private static List<ArcaneRecipeView> arcane = List.of();
+    private static List<AlchemyRecipeView> alchemy = List.of();
+    private static List<AspectSource> sources = List.of();
     private static boolean refresherAdded;
 
     /**
@@ -86,7 +89,8 @@ public class ArcanaJEIPlugin implements IModPlugin {
         }
         registration.addRecipeCategories(new AspectSourceCategory(
                 registration.getJeiHelpers().getGuiHelper(), AspectSource.maxRows(AspectSource.all())),
-                new ArcaneCraftingCategory(registration.getJeiHelpers().getGuiHelper()));
+                new ArcaneCraftingCategory(registration.getJeiHelpers().getGuiHelper()),
+                new AlchemyCategory(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
@@ -110,6 +114,7 @@ public class ArcanaJEIPlugin implements IModPlugin {
         }
         ItemStack table = new ItemStack(ArcanaBlocks.ARCANE_CRAFTING_TABLE.get());
         registration.addRecipeCatalyst(table, ArcaneCraftingCategory.TYPE, RecipeTypes.CRAFTING);
+        registration.addRecipeCatalyst(new ItemStack(ArcanaBlocks.CRUCIBLE.get()), AlchemyCategory.TYPE);
     }
 
     @Override
@@ -119,9 +124,12 @@ public class ArcanaJEIPlugin implements IModPlugin {
             return;
         }
         RegistryAccess access = level.registryAccess();
-        registration.addRecipes(AspectSourceCategory.TYPE, AspectSource.all());
+        sources = AspectSource.all();
+        registration.addRecipes(AspectSourceCategory.TYPE, sources);
         arcane = ArcaneRecipeView.all(level.getRecipeManager(), access);
         registration.addRecipes(ArcaneCraftingCategory.TYPE, arcane);
+        alchemy = AlchemyRecipeView.all(level.getRecipeManager(), access);
+        registration.addRecipes(AlchemyCategory.TYPE, alchemy);
     }
 
     @Override
@@ -134,10 +142,10 @@ public class ArcanaJEIPlugin implements IModPlugin {
         if (!refresherAdded) {
             refresherAdded = true;
             RecipeViewerAspects.onDiscoveriesChanged(ArcanaJEIPlugin::refreshAspects);
-            RecipeViewerKnowledge.onKnowledgeChanged(ArcanaJEIPlugin::refreshArcane);
+            RecipeViewerKnowledge.onKnowledgeChanged(ArcanaJEIPlugin::refreshRecipes);
         }
         refreshAspects();
-        refreshArcane();
+        refreshRecipes();
     }
 
     @Override
@@ -146,7 +154,7 @@ public class ArcanaJEIPlugin implements IModPlugin {
         recipes = null;
     }
 
-    private static void refreshArcane() {
+    private static void refreshRecipes() {
         IRecipeManager manager = recipes;
         if (manager == null) {
             return;
@@ -161,6 +169,28 @@ public class ArcanaJEIPlugin implements IModPlugin {
         }
         if (!show.isEmpty()) {
             manager.unhideRecipes(ArcaneCraftingCategory.TYPE, show);
+        }
+        List<AlchemyRecipeView> hideAlchemy = new ArrayList<>();
+        List<AlchemyRecipeView> showAlchemy = new ArrayList<>();
+        for (AlchemyRecipeView view : alchemy) {
+            (view.isShown() ? showAlchemy : hideAlchemy).add(view);
+        }
+        if (!hideAlchemy.isEmpty()) {
+            manager.hideRecipes(AlchemyCategory.TYPE, hideAlchemy);
+        }
+        if (!showAlchemy.isEmpty()) {
+            manager.unhideRecipes(AlchemyCategory.TYPE, showAlchemy);
+        }
+        List<AspectSource> hideSources = new ArrayList<>();
+        List<AspectSource> showSources = new ArrayList<>();
+        for (AspectSource source : sources) {
+            (source.isShown() ? showSources : hideSources).add(source);
+        }
+        if (!hideSources.isEmpty()) {
+            manager.hideRecipes(AspectSourceCategory.TYPE, hideSources);
+        }
+        if (!showSources.isEmpty()) {
+            manager.unhideRecipes(AspectSourceCategory.TYPE, showSources);
         }
     }
 
