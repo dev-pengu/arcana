@@ -1,17 +1,22 @@
 package io.pengudev.arcana.integration.theoneprobe;
 
 import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.integration.probe.BlockProbe;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraftforge.fml.ModList;
 
+import mcjty.theoneprobe.api.CompoundText;
 import mcjty.theoneprobe.api.IProbeHitData;
 import mcjty.theoneprobe.api.IProbeInfo;
 import mcjty.theoneprobe.api.IProbeInfoProvider;
 import mcjty.theoneprobe.api.ITheOneProbe;
 import mcjty.theoneprobe.api.ProbeMode;
+import mcjty.theoneprobe.api.TextStyleClass;
 
 import java.util.function.Function;
 
@@ -22,7 +27,25 @@ public class TheOneProbePlugin implements Function<ITheOneProbe, Void> {
     @Override
     public Void apply(ITheOneProbe probe) {
         probe.registerProvider(new Provider());
+        probe.registerBlockDisplayOverride(TheOneProbePlugin::showGoo);
         return null;
+    }
+
+    private static boolean showGoo(ProbeMode mode, IProbeInfo info, Player player, Level level, BlockState state,
+                                   IProbeHitData data) {
+        BlockHitResult goo = BlockProbe.gooAlong(level, player.getEyePosition(), data.getHitVec());
+        if (goo == null) {
+            return false;
+        }
+        BlockState gooState = level.getBlockState(goo.getBlockPos());
+        info.text(gooState.getBlock().getName());
+        for (BlockProbe.Line line : BlockProbe.stateLines(gooState)) {
+            info.text(line.text());
+        }
+        String modName = ModList.get().getModContainerById(Constants.MOD_ID)
+                .map(container -> container.getModInfo().getDisplayName()).orElse(Constants.MOD_ID);
+        info.text(CompoundText.create().style(TextStyleClass.MODNAME).text(modName));
+        return true;
     }
 
     private static final class Provider implements IProbeInfoProvider {

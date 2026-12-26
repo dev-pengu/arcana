@@ -9,6 +9,8 @@ import io.pengudev.arcana.common.registry.ArcanaMobEffects;
 import io.pengudev.arcana.common.taint.TaintedGoo;
 import io.pengudev.arcana.common.wand.VisCosts;
 import io.pengudev.arcana.config.module.TaintConfig;
+import io.pengudev.arcana.integration.probe.BlockProbe;
+import io.pengudev.arcana.integration.probe.ProbeText;
 import io.pengudev.arcana.taint.GooForm;
 
 import net.minecraft.core.BlockPos;
@@ -26,9 +28,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -460,5 +465,38 @@ public class TaintedGooGameTests {
         checkEquals(helper, 5, unitsAt(helper, GooForm.LIQUID, CENTER), "liquid under glass keeps itself");
         helper.setBlock(CENTER.above(), Blocks.AIR);
         finishWeathering(helper);
+    }
+
+    // Probes
+
+    @GameTest(template = "empty", timeoutTicks = 20, batch = "tainted_goo_probesFindGoo")
+    public static void probesFindGooAndShowItsUnits(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos gas = CENTER.above(2);
+        helper.setBlock(gas.above(), Blocks.STONE);
+        helper.setBlock(gas, goo(GooForm.GAS, 4));
+        Vec3 below = Vec3.atCenterOf(helper.absolutePos(CENTER));
+        Vec3 ceiling = Vec3.atBottomCenterOf(helper.absolutePos(gas.above()));
+
+        BlockHitResult found = BlockProbe.gooAlong(level, below, ceiling);
+        check(helper, found != null, "found gas on the way to the ceiling");
+        checkEquals(helper, helper.absolutePos(gas), found.getBlockPos(), "the gas block");
+
+        Vec3 underTheGas = ceiling.subtract(0, 1.0 - 4.0 / FULL + 0.1, 0);
+        check(helper, BlockProbe.gooAlong(level, below, underTheGas) == null, "a look stopping short misses it");
+        Vec3 beside = Vec3.atCenterOf(helper.absolutePos(gas.east()));
+        check(helper, BlockProbe.gooAlong(level, beside.add(0, 0.4, 0), beside.add(-2, 0.4, 0)) != null,
+                "a look sideways through the gas's pixels finds it");
+        check(helper, BlockProbe.gooAlong(level, beside.add(0, -0.4, 0), beside.add(-2, -0.4, 0)) == null,
+                "a look sideways under its pixels misses it");
+
+        List<BlockProbe.Line> lines = BlockProbe.stateLines(helper.getBlockState(gas));
+        checkEquals(helper, 1, lines.size(), "lines for goo");
+        checkEquals(helper, ProbeText.GOO_UNITS.text(4, FULL), lines.get(0).text(), "the units line");
+        check(helper, BlockProbe.stateLines(Blocks.STONE.defaultBlockState()).isEmpty(), "no lines for stone");
+
+        helper.setBlock(gas.above(), Blocks.AIR);
+        cleanUp(helper);
+        helper.succeed();
     }
 }

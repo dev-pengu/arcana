@@ -350,6 +350,7 @@
   "block.arcana.table": "Table",
   "block.arcana.tainted_goo_gas": "Tainted Goo Gas",
   "block.arcana.tainted_goo_liquid": "Liquid Tainted Goo",
+  "config.jade.plugin_arcana.tainted_goo": "Tainted Goo",
   "curios.identifier.monocle": "Monocle",
   "death.attack.arcana.hungry_node": "%1$s was devoured by a hungry node",
   "death.attack.arcana.hungry_node.player": "%1$s was devoured by a hungry node while fighting %2$s",
@@ -423,5 +424,6 @@
   "item.arcana.thaumium_cap": "Thaumium Cap",
   "item.arcana.void_cap": "Void Cap",
   "item.arcana.wand": "Wand",
-  "itemGroup.arcana.arcana": "Arcana"
+  "itemGroup.arcana.arcana": "Arcana",
+  "probe.arcana.goo_units": "Units: %s / %s"
 }

@@ -15,6 +15,7 @@ import io.pengudev.arcana.common.research.trigger.TriggerText;
 import io.pengudev.arcana.common.wand.ArcanaDeviceEffects;
 import io.pengudev.arcana.common.wand.ArcanaParts;
 import io.pengudev.arcana.integration.jade.JadeConfig;
+import io.pengudev.arcana.integration.probe.ProbeText;
 import io.pengudev.arcana.integration.recipeviewer.ArcaneRecipeView;
 import io.pengudev.arcana.integration.recipeviewer.AspectSource;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerText;
@@ -46,6 +47,9 @@ public class LangHandler {
     public static void init(RegistrateLangProvider provider) {
         for (String[] entry : JadeConfig.ENGLISH) {
             provider.add(entry[0], entry[1]);
+        }
+        for (ProbeText text : ProbeText.values()) {
+            provider.add(text.getTranslationKey(), text.getEnglishText());
         }
         for (CommandText text : CommandText.values()) {
             provider.add(text.getTranslationKey(), text.getEnglishText());

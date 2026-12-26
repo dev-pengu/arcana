@@ -150,7 +150,8 @@ public class TaintedGooBlock extends Block implements LiquidBlockContainer {
         }
     }
 
-    private AABB gooBox(BlockState state) {
+    /** The space the goo fills within its block, a pixel deep for each unit. */
+    public AABB gooBox(BlockState state) {
         double depth = (double) state.getValue(UNITS) / MAX_UNITS;
         return form == GooForm.GAS ? new AABB(0, 1 - depth, 0, 1, 1, 1) : new AABB(0, 0, 0, 1, depth, 1);
     }
