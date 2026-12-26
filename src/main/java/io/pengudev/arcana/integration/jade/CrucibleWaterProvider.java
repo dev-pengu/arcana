@@ -1,6 +1,6 @@
 package io.pengudev.arcana.integration.jade;
 
-import io.pengudev.arcana.common.block.CrucibleBlock;
+import io.pengudev.arcana.alchemy.Crucible;
 import io.pengudev.arcana.common.blockentity.CrucibleBlockEntity;
 
 import net.minecraft.nbt.CompoundTag;
@@ -27,9 +27,9 @@ public enum CrucibleWaterProvider implements IServerExtensionProvider<CrucibleBl
     @Override
     public List<ViewGroup<CompoundTag>> getGroups(ServerPlayer player, ServerLevel level,
                                                   CrucibleBlockEntity crucible, boolean showDetails) {
-        int water = CrucibleBlock.waterMillibuckets(crucible.getBlockState());
+        int water = crucible.getWater();
         JadeFluidObject fluid = water > 0 ?
-                JadeFluidObject.of(Fluids.WATER, water * JadeFluidObject.bucketVolume() / CrucibleBlock.CAPACITY_MB) :
+                JadeFluidObject.of(Fluids.WATER, water * JadeFluidObject.bucketVolume() / Crucible.WATER_CAPACITY) :
                 JadeFluidObject.empty();
         return List.of(new ViewGroup<>(List.of(FluidView.writeDefault(fluid, JadeFluidObject.bucketVolume()))));
     }

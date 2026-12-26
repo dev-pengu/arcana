@@ -1,7 +1,6 @@
 package io.pengudev.arcana.common.registry;
 
 import io.pengudev.arcana.Constants;
-import io.pengudev.arcana.alchemy.Crucible;
 import io.pengudev.arcana.common.block.ArcanaLogBlock;
 import io.pengudev.arcana.common.block.ArcanaStandingSignBlock;
 import io.pengudev.arcana.common.block.ArcanaWallSignBlock;
@@ -141,7 +140,7 @@ public class ArcanaBlocks {
         if (water == 0) {
             return "block/crucible";
         }
-        return water == Crucible.MAX_WATER ? "block/crucible_full" : "block/crucible_water_" + water;
+        return water == CrucibleBlock.SEGMENTS ? "block/crucible_full" : "block/crucible_water_" + water;
     }
 
     public static final BlockEntry<TaintedGooBlock> TAINTED_GOO_GAS = taintedGoo(GooForm.GAS, "Tainted Goo Gas");

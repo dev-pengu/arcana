@@ -6,23 +6,27 @@ import io.pengudev.arcana.aspect.AspectList;
  * A crucible, where alchemy is done. Get one with {@link io.pengudev.arcana.module.AlchemyAPI#getCrucible}.
  *
  * <p>
- * A crucible holds water in quarters, from none to {@link #MAX_WATER}. Over a heat source (the
+ * A crucible holds up to {@link #WATER_CAPACITY} millibuckets of water. Over a heat source (the
  * {@code arcana:crucible_heat_sources} block tag) its water warms each tick until it boils, and it must be boiling
- * for alchemy. Players fill it with a water bucket and empty it with a bucket when full, and rain adds a quarter at
- * a time; addons can fill it with {@link #fill}, for example from an item or block that makes water. It holds up
- * to {@link #getCapacity()} points of aspect, and wastes the rest as tainted goo.
+ * for alchemy. Players fill it with a water bucket and empty it with a bucket when full, and rain adds
+ * {@link #WATER_PER_CRAFT} at a time. Pipes fill it through its fluid handler capability, any amount of water at a
+ * time, but can't drain it; addons can also fill it with {@link #fill}. It holds up to {@link #getCapacity()} points
+ * of aspect, and wastes the rest as tainted goo.
  *
  * <p>
- * Each item thrown in that crafts an alchemy recipe, however many times, boils away a quarter of the water, and
+ * Each item thrown in that crafts an alchemy recipe, however many times, boils away {@link #WATER_PER_CRAFT}, and
  * overflowing its capacity boils away all of it. Boiled dry, the crucible keeps its aspects: nothing dissolves and
  * they don't decay until it's refilled and boiling again.
  */
 public interface Crucible {
 
-    /** How many segments of water a full crucible holds. */
-    int MAX_WATER = 4;
+    /** How much water a full crucible holds, in millibuckets: a bucket. */
+    int WATER_CAPACITY = 1000;
 
-    /** Returns how many segments of water the crucible holds, from 0 to {@link #MAX_WATER}. */
+    /** How much water each craft boils away, in millibuckets: a quarter of a full crucible. */
+    int WATER_PER_CRAFT = WATER_CAPACITY / 4;
+
+    /** Returns how much water the crucible holds, in millibuckets, from 0 to {@link #WATER_CAPACITY}. */
     int getWater();
 
     /** Returns whether the crucible holds any water. */

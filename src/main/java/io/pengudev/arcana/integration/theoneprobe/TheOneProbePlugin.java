@@ -1,7 +1,8 @@
 package io.pengudev.arcana.integration.theoneprobe;
 
 import io.pengudev.arcana.Constants;
-import io.pengudev.arcana.common.block.CrucibleBlock;
+import io.pengudev.arcana.alchemy.Crucible;
+import io.pengudev.arcana.common.blockentity.CrucibleBlockEntity;
 import io.pengudev.arcana.integration.probe.BlockProbe;
 
 import net.minecraft.resources.ResourceLocation;
@@ -64,9 +65,9 @@ public class TheOneProbePlugin implements Function<ITheOneProbe, Void> {
         @Override
         public void addProbeInfo(ProbeMode probeMode, IProbeInfo iProbeInfo, Player player, Level level,
                                  BlockState blockState, IProbeHitData iProbeHitData) {
-            if (blockState.getBlock() instanceof CrucibleBlock) {
-                int water = CrucibleBlock.waterMillibuckets(blockState);
-                iProbeInfo.tankSimple(CrucibleBlock.CAPACITY_MB,
+            if (level.getBlockEntity(iProbeHitData.getPos()) instanceof CrucibleBlockEntity crucible) {
+                int water = crucible.getWater();
+                iProbeInfo.tankSimple(Crucible.WATER_CAPACITY,
                         water > 0 ? new FluidStack(Fluids.WATER, water) : FluidStack.EMPTY);
             }
             for (BlockProbe.Line line : BlockProbe.lines(level, iProbeHitData.getPos(), iProbeHitData.getSideHit(),

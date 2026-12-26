@@ -17,6 +17,7 @@ import io.pengudev.arcana.taint.GooForm;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -26,6 +27,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
@@ -38,9 +40,16 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.capability.IFluidHandler;
 
 import lombok.Getter;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -63,6 +72,8 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
     private AspectList aspects = AspectList.EMPTY;
     @Getter
     private int idleTicks;
+    private int water;
+    private final LazyOptional<IFluidHandler> fluidHandler = LazyOptional.of(PipeFilling::new);
     /**
      * Points of primal aspect decayed and not yet released, in each goo form: decay wastes a point at a time, and
      * goo is released a whole unit at a time, so the rest waits here.
@@ -71,6 +82,7 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
 
     public CrucibleBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+        water = state.getValue(CrucibleBlock.WATER) * CrucibleBlock.SEGMENT_MB;
     }
 
     public CrucibleBlockEntity(BlockPos pos, BlockState state) {
@@ -97,7 +109,29 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
 
     @Override
     public int getWater() {
-        return getBlockState().getValue(CrucibleBlock.WATER);
+        matchBlockState();
+        return water;
+    }
+
+    private void matchBlockState() {
+        int segments = getBlockState().getValue(CrucibleBlock.WATER);
+        if (CrucibleBlock.segments(water) != segments) {
+            water = segments * CrucibleBlock.SEGMENT_MB;
+        }
+    }
+
+    public void setWater(int millibuckets) {
+        matchBlockState();
+        int set = Mth.clamp(millibuckets, 0, WATER_CAPACITY);
+        if (level == null || level.isClientSide || set == water) {
+            return;
+        }
+        water = set;
+        int segments = CrucibleBlock.segments(set);
+        if (getBlockState().getValue(CrucibleBlock.WATER) != segments) {
+            level.setBlock(worldPosition, getBlockState().setValue(CrucibleBlock.WATER, segments), Block.UPDATE_ALL);
+        }
+        changed();
     }
 
     @Override
@@ -107,30 +141,31 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
 
     @Override
     public boolean fill(boolean simulate) {
-        if (level == null || level.isClientSide || getWater() == MAX_WATER) {
+        if (level == null || level.isClientSide || getWater() >= WATER_CAPACITY) {
             return false;
         }
         if (!simulate) {
-            addWater(MAX_WATER);
+            addWater(WATER_CAPACITY);
         }
         return true;
     }
 
-    public void addWater(int segments) {
-        int water = Math.min(getWater() + segments, MAX_WATER);
-        if (level == null || level.isClientSide || water == getWater()) {
-            return;
+    public int addWater(int millibuckets) {
+        int before = getWater();
+        if (level == null || level.isClientSide || millibuckets <= 0 || before >= WATER_CAPACITY) {
+            return 0;
         }
-        level.setBlock(worldPosition, getBlockState().setValue(CrucibleBlock.WATER, water), Block.UPDATE_ALL);
+        setWater(before + millibuckets);
         level.gameEvent(null, GameEvent.FLUID_PLACE, worldPosition);
+        return water - before;
     }
 
-    void boilAway(int segments) {
-        int water = Math.max(getWater() - segments, 0);
-        if (level == null || level.isClientSide || water == getWater()) {
+    void boilAway(int millibuckets) {
+        int before = getWater();
+        if (level == null || level.isClientSide || before == 0) {
             return;
         }
-        level.setBlock(worldPosition, getBlockState().setValue(CrucibleBlock.WATER, water), Block.UPDATE_ALL);
+        setWater(before - millibuckets);
         if (water == 0) {
             heatLevel = 0;
             boiling = false;
@@ -238,7 +273,7 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
             item.setItem(stack);
         }
         if (crafted) {
-            boilAway(1);
+            boilAway(WATER_PER_CRAFT);
         }
         return crafted;
     }
@@ -272,7 +307,7 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
         }
         wasteAll(worldPosition.above());
         if (hasWater()) {
-            level.setBlock(worldPosition, getBlockState().setValue(CrucibleBlock.WATER, 0), Block.UPDATE_ALL);
+            setWater(0);
             level.gameEvent(null, GameEvent.FLUID_PICKUP, worldPosition);
         }
         level.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6F,
@@ -310,7 +345,7 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
     private void overflow(AspectList over) {
         if (!over.isEmpty()) {
             waste(over);
-            boilAway(MAX_WATER);
+            boilAway(WATER_CAPACITY);
         }
     }
 
@@ -389,6 +424,7 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
         tag.putInt("heat", heatLevel);
         tag.putBoolean("boiling", boiling);
         tag.putInt("idle", idleTicks);
+        tag.putInt("water", water);
         for (GooForm form : GooForm.values()) {
             if (decayed[form.ordinal()] > 0) {
                 tag.putFloat("decayed_" + form.name().toLowerCase(Locale.ROOT), decayed[form.ordinal()]);
@@ -405,12 +441,74 @@ public class CrucibleBlockEntity extends BlockEntity implements Crucible {
         heatLevel = tag.getInt("heat");
         boiling = tag.getBoolean("boiling");
         idleTicks = tag.getInt("idle");
+        water = tag.contains("water") ? tag.getInt("water") :
+                getBlockState().getValue(CrucibleBlock.WATER) * CrucibleBlock.SEGMENT_MB;
         for (GooForm form : GooForm.values()) {
             decayed[form.ordinal()] = tag.getFloat("decayed_" + form.name().toLowerCase(Locale.ROOT));
         }
         aspects = tag.contains("aspects") ?
                 AspectList.CODEC.parse(NbtOps.INSTANCE, tag.get("aspects")).result().orElse(AspectList.EMPTY) :
                 AspectList.EMPTY;
+    }
+
+    @Override
+    public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side) {
+        if (capability == ForgeCapabilities.FLUID_HANDLER) {
+            return fluidHandler.cast();
+        }
+        return super.getCapability(capability, side);
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        fluidHandler.invalidate();
+    }
+
+    private final class PipeFilling implements IFluidHandler {
+
+        @Override
+        public int getTanks() {
+            return 1;
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int tank) {
+            int held = getWater();
+            return held > 0 ? new FluidStack(Fluids.WATER, held) : FluidStack.EMPTY;
+        }
+
+        @Override
+        public int getTankCapacity(int tank) {
+            return WATER_CAPACITY;
+        }
+
+        @Override
+        public boolean isFluidValid(int tank, FluidStack stack) {
+            return stack.getFluid().isSame(Fluids.WATER);
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            if (resource.isEmpty() || !isFluidValid(0, resource) || level == null || level.isClientSide) {
+                return 0;
+            }
+            int room = Math.min(resource.getAmount(), WATER_CAPACITY - getWater());
+            if (room <= 0) {
+                return 0;
+            }
+            return action.execute() ? addWater(room) : room;
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            return FluidStack.EMPTY;
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            return FluidStack.EMPTY;
+        }
     }
 
     protected void changed() {
