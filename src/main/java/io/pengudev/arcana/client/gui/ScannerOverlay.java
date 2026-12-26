@@ -76,9 +76,12 @@ public final class ScannerOverlay {
             }
             return;
         }
-        graphics.drawCenteredString(font, looked.name(), centreX, centreY + NAME_Y, NAME_COLOR);
+        renderAspects(graphics, font, looked.name(), looked.points(), centreX, centreY);
+    }
 
-        AspectList aspects = looked.points();
+    public static void renderAspects(GuiGraphics graphics, Font font, Component name, AspectList aspects,
+                                     int centreX, int centreY) {
+        graphics.drawCenteredString(font, name, centreX, centreY + NAME_Y, NAME_COLOR);
         int x = centreX - (aspects.size() * ICON_STEP - (ICON_STEP - ICON_SIZE)) / 2;
         int y = centreY + ICONS_Y;
         for (AspectStack stack : aspects) {

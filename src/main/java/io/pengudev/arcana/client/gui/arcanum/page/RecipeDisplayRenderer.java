@@ -36,8 +36,10 @@ public final class RecipeDisplayRenderer {
     private static void renderUnscaled(RecipeDisplay display, GuiGraphics graphics, Font font, int x, int y) {
         Backdrop backdrop = display.backdrop();
         if (backdrop != null) {
-            graphics.blit(backdrop.texture(), x + backdrop.x(), y + backdrop.y(), backdrop.u(), backdrop.v(),
-                    backdrop.width(), backdrop.height());
+            blit(graphics, backdrop, x, y);
+        }
+        for (Backdrop overlay : display.overlays()) {
+            blit(graphics, overlay, x, y);
         }
         for (Slot slot : display.slots()) {
             ItemStack stack = showing(slot);
@@ -49,6 +51,11 @@ public final class RecipeDisplayRenderer {
         for (AspectSlot aspect : display.aspects()) {
             renderAspect(graphics, font, aspect, x + aspect.x(), y + aspect.y());
         }
+    }
+
+    private static void blit(GuiGraphics graphics, Backdrop picture, int x, int y) {
+        graphics.blit(picture.texture(), x + picture.x(), y + picture.y(), picture.u(), picture.v(),
+                picture.width(), picture.height());
     }
 
     /** Draws an aspect's ink icon with its amount in ink, at three quarters size, centred under it. */

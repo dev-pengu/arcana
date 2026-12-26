@@ -100,7 +100,10 @@ public class ClientPacketHandler {
                 AspectDiscoveredToast.show(packet.aspects());
             }
         });
-        on(ScansPacket.class, packet -> ClientScans.apply(packet.targets(), packet.replace()));
+        on(ScansPacket.class, packet -> {
+            ClientScans.apply(packet.targets(), packet.replace());
+            RecipeViewerKnowledge.refresh();
+        });
         on(CorruptionPacket.class, packet -> ClientCorruption.set(packet.corruption()));
         on(WornDiscountsPacket.class, packet -> WornDiscounts.setClient(packet.discounts()));
         on(TriggerProgressPacket.class, packet -> {

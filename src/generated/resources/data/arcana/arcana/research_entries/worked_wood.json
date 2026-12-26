@@ -14,6 +14,11 @@
       "text": "A log split into planks is still a tree, but tamed.",
       "title": "Worked Wood",
       "use_markdown_in_title": false
+    },
+    {
+      "type": "arcana:recipe",
+      "recipe_id": "minecraft:alchemy/spruce_log",
+      "text": "Throw any log into a boiling crucible holding tree, and spruce comes out."
     }
   ],
   "parents": [

@@ -9,11 +9,14 @@ import io.pengudev.arcana.common.item.ScribingText;
 import io.pengudev.arcana.common.item.WandText;
 import io.pengudev.arcana.common.node.ArcanaNodeTypes;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
+import io.pengudev.arcana.common.registry.ArcanaMobEffects;
 import io.pengudev.arcana.common.registry.commands.CommandText;
 import io.pengudev.arcana.common.research.trigger.TriggerText;
 import io.pengudev.arcana.common.wand.ArcanaDeviceEffects;
 import io.pengudev.arcana.common.wand.ArcanaParts;
 import io.pengudev.arcana.integration.jade.JadeConfig;
+import io.pengudev.arcana.integration.probe.ProbeText;
+import io.pengudev.arcana.integration.recipeviewer.AlchemyRecipeView;
 import io.pengudev.arcana.integration.recipeviewer.ArcaneRecipeView;
 import io.pengudev.arcana.integration.recipeviewer.AspectSource;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerText;
@@ -46,6 +49,9 @@ public class LangHandler {
         for (String[] entry : JadeConfig.ENGLISH) {
             provider.add(entry[0], entry[1]);
         }
+        for (ProbeText text : ProbeText.values()) {
+            provider.add(text.getTranslationKey(), text.getEnglishText());
+        }
         for (CommandText text : CommandText.values()) {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
@@ -65,6 +71,7 @@ public class LangHandler {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
         wandPartTranslations(provider);
+        provider.addEffect(ArcanaMobEffects.FLUX_FLU, "Flux Flu");
         provider.add("arcana.sounds.arcananodes", "Aura node hums");
         provider.add("arcana.sounds.arcananodesnegative", "Dark aura node hums");
         provider.add("arcana.sounds.arcana_hunger_node", "Hungry node churns");
@@ -93,6 +100,8 @@ public class LangHandler {
                 AspectSource.CATEGORY_ID.getPath()), RecipeViewerText.ASPECT_SOURCES.getEnglishText());
         provider.add("emi.category.%s.%s".formatted(ArcaneRecipeView.CATEGORY_ID.getNamespace(),
                 ArcaneRecipeView.CATEGORY_ID.getPath()), RecipeViewerText.ARCANE_CRAFTING.getEnglishText());
+        provider.add("emi.category.%s.%s".formatted(AlchemyRecipeView.CATEGORY_ID.getNamespace(),
+                AlchemyRecipeView.CATEGORY_ID.getPath()), RecipeViewerText.ALCHEMY.getEnglishText());
         aspectTranslations(provider);
     }
 

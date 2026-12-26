@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "units=1": {
+      "model": "arcana:block/tainted_goo_liquid_1"
+    },
+    "units=10": {
+      "model": "arcana:block/tainted_goo_liquid_10"
+    },
+    "units=11": {
+      "model": "arcana:block/tainted_goo_liquid_11"
+    },
+    "units=12": {
+      "model": "arcana:block/tainted_goo_liquid_12"
+    },
+    "units=13": {
+      "model": "arcana:block/tainted_goo_liquid_13"
+    },
+    "units=14": {
+      "model": "arcana:block/tainted_goo_liquid_14"
+    },
+    "units=15": {
+      "model": "arcana:block/tainted_goo_liquid_15"
+    },
+    "units=16": {
+      "model": "arcana:block/tainted_goo_liquid_16"
+    },
+    "units=2": {
+      "model": "arcana:block/tainted_goo_liquid_2"
+    },
+    "units=3": {
+      "model": "arcana:block/tainted_goo_liquid_3"
+    },
+    "units=4": {
+      "model": "arcana:block/tainted_goo_liquid_4"
+    },
+    "units=5": {
+      "model": "arcana:block/tainted_goo_liquid_5"
+    },
+    "units=6": {
+      "model": "arcana:block/tainted_goo_liquid_6"
+    },
+    "units=7": {
+      "model": "arcana:block/tainted_goo_liquid_7"
+    },
+    "units=8": {
+      "model": "arcana:block/tainted_goo_liquid_8"
+    },
+    "units=9": {
+      "model": "arcana:block/tainted_goo_liquid_9"
+    }
+  }
+}

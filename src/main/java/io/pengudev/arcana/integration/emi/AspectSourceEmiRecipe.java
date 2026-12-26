@@ -27,8 +27,7 @@ public class AspectSourceEmiRecipe implements EmiRecipe {
 
     public AspectSourceEmiRecipe(AspectSource source) {
         this.source = source;
-        // A list ingredient cycles through its items
-        this.item = EmiIngredient.of(source.items().stream().map(EmiStack::of).toList());
+        this.item = EmiStack.of(source.item());
         this.aspects = source.stacks().stream()
                 .map(stack -> new AspectEmiStack(stack).setAmount(Math.max(1, (long) stack.getAmount())))
                 .toList();

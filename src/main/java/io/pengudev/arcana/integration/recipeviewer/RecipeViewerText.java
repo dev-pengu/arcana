@@ -15,6 +15,8 @@ public enum RecipeViewerText implements LocalizationText {
     ASPECT_SOURCES("Aspect Sources"),
     /** Title of the arcane crafting category. */
     ARCANE_CRAFTING("Arcane Crafting"),
+    /** Title of the alchemy category. */
+    ALCHEMY("Alchemy"),
     /** On a recipe the player hasn't researched, above the names of the research that unlocks it. */
     REQUIRES_RESEARCH("Requires research:"),
     /** Names research the player can't see yet, on a recipe it unlocks. */

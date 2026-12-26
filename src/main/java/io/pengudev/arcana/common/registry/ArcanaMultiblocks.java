@@ -2,14 +2,18 @@ package io.pengudev.arcana.common.registry;
 
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.common.block.ArcaneCraftingTableBlock;
+import io.pengudev.arcana.common.block.CrucibleBlock;
 import io.pengudev.arcana.common.block.ResearchTableBlock;
 import io.pengudev.arcana.common.blockentity.ArcaneCraftingTableBlockEntity;
+import io.pengudev.arcana.common.item.ArcanumItem;
 import io.pengudev.arcana.common.item.ScribingText;
 import io.pengudev.arcana.event.RegisterMultiblocksEvent;
 import io.pengudev.arcana.multiblock.Multiblock;
 import io.pengudev.arcana.multiblock.MultiblockKey;
+import io.pengudev.arcana.wand.MagicDevice;
 
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModLoader;
 import net.minecraftforge.fml.common.Mod;
@@ -55,10 +59,36 @@ public final class ArcanaMultiblocks {
             .former(ArcaneCraftingTableBlock::formFromTable)
             .build();
 
+    /** Vanilla cauldron, clicked with any casting device. Costs no vis. */
+    public static final Multiblock CRUCIBLE = Multiblock
+            .builder(Constants.resource("crucible"))
+            .layers(List.of(List.of("C")))
+            .key('C', MultiblockKey.block(() -> Blocks.CAULDRON))
+            .activator(ArcanaWandItems.WAND, (stack) -> stack.getItem() instanceof MagicDevice)
+            .knowledge(Constants.resource("alchemy"))
+            .name(() -> ArcanaBlocks.CRUCIBLE.get().getName())
+            .former(CrucibleBlock::formCrucibleFromCauldron)
+            .build();
+
+    /**
+     * One vanilla bookshelf, clicked with a wand, becomes an arcanum. Costs no vis and needs no knowledge: it's how
+     * research begins.
+     */
+    public static final Multiblock ARCANUM = Multiblock
+            .builder(Constants.resource("arcanum"))
+            .layers(List.of(List.of("B")))
+            .key('B', MultiblockKey.block(() -> Blocks.BOOKSHELF))
+            .activator(ArcanaWandItems.WAND)
+            .name(() -> ArcanaItems.ARCANUM.get().getDescription())
+            .former(ArcanumItem::formFromBookshelf)
+            .build();
+
     @SubscribeEvent
     public static void register(RegisterMultiblocksEvent event) {
+        event.register(ARCANUM);
         event.register(RESEARCH_TABLE);
         event.register(ARCANE_CRAFTING_TABLE);
+        event.register(CRUCIBLE);
     }
 
     /** Lets every mod register its multiblocks, then allows no more. Called once, during common setup. */

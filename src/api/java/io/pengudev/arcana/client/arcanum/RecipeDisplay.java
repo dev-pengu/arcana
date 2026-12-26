@@ -32,16 +32,24 @@ import java.util.List;
  * @param slots    the items, drawn over the backdrop; hovering one shows its tooltip
  * @param aspects  amounts of aspects, e.g. a recipe's vis cost, drawn over the backdrop; hovering one names it
  * @param scale    how large the whole display is drawn, e.g. 0.85 to fit a page; 1 for its own size
+ * @param overlays more pictures, drawn in order over the backdrop and under the slots and aspects, e.g. an arrow
  */
 public record RecipeDisplay(@Nullable Backdrop backdrop, int width, int height, List<Slot> slots,
-                            List<AspectSlot> aspects, float scale) {
+                            List<AspectSlot> aspects, float scale, List<Backdrop> overlays) {
 
     public RecipeDisplay {
         slots = List.copyOf(slots);
         aspects = List.copyOf(aspects);
+        overlays = List.copyOf(overlays);
         if (scale <= 0) {
             throw new IllegalArgumentException("A display's scale must be more than 0, got " + scale);
         }
+    }
+
+    /** A display with no overlays. */
+    public RecipeDisplay(@Nullable Backdrop backdrop, int width, int height, List<Slot> slots,
+                         List<AspectSlot> aspects, float scale) {
+        this(backdrop, width, height, slots, aspects, scale, List.of());
     }
 
     /** A display drawn at its own size. */
@@ -57,7 +65,7 @@ public record RecipeDisplay(@Nullable Backdrop backdrop, int width, int height, 
 
     /** This display drawn at another scale. */
     public RecipeDisplay scaled(float scale) {
-        return new RecipeDisplay(backdrop, width, height, slots, aspects, scale);
+        return new RecipeDisplay(backdrop, width, height, slots, aspects, scale, overlays);
     }
 
     /** How wide the display is on the page, once scaled. */
@@ -71,7 +79,7 @@ public record RecipeDisplay(@Nullable Backdrop backdrop, int width, int height, 
     }
 
     /**
-     * A region of a texture drawn behind the slots.
+     * A region of a texture drawn behind the slots: the backdrop, or an overlay on it.
      *
      * @param texture the texture, e.g. {@code mymod:textures/gui/arcanum_recipes.png}; it is read as
      *                256 by 256

@@ -4,14 +4,17 @@ import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.common.block.ResearchTableBlock;
 import io.pengudev.arcana.common.block.TablePart;
 import io.pengudev.arcana.common.blockentity.ResearchTableBlockEntity;
+import io.pengudev.arcana.common.item.ResearchNoteItem;
 import io.pengudev.arcana.common.item.ScribingToolsItem;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaItems;
+import io.pengudev.arcana.integration.probe.BlockProbe;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -33,6 +36,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import com.mojang.authlib.GameProfile;
 
+import java.util.List;
 import java.util.UUID;
 
 @GameTestHolder(Constants.MOD_ID)
@@ -184,6 +188,31 @@ public class ResearchTableGameTests {
         ServerPlayer player = useTools(helper, pos, new ItemStack(ArcanaItems.SCRIBING_TOOLS.get()));
         check(helper, helper.getLevel().getBlockState(pos).is(ArcanaBlocks.TABLE.get()), "still a table");
         check(helper, !player.getMainHandItem().isEmpty(), "the tools are kept");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void probesShowItsContentsFromEitherHalf(GameTestHelper helper) {
+        BlockPos main = helper.absolutePos(new BlockPos(0, 1, 0));
+        place(helper, main);
+        ResearchTableBlockEntity table = (ResearchTableBlockEntity) helper.getLevel().getBlockEntity(main);
+        Vec3 hit = Vec3.atCenterOf(main);
+        check(helper, BlockProbe.lines(helper.getLevel(), main, Direction.UP, hit).isEmpty(), "nothing to show");
+        ItemStack tools = new ItemStack(ArcanaItems.SCRIBING_TOOLS.get());
+        ItemStack note = new ItemStack(ArcanaItems.RESEARCH_NOTE.get());
+        ResearchNoteItem.setKnowledge(note, new ResourceLocation("arcana_test", "no_such_knowledge"));
+        table.getInventory().setStackInSlot(ResearchTableBlockEntity.TOOLS_SLOT, tools);
+        table.getInventory().setStackInSlot(ResearchTableBlockEntity.NOTE_SLOT, note);
+        for (BlockPos half : List.of(main, main.east())) {
+            List<BlockProbe.Line> lines = BlockProbe.lines(helper.getLevel(), half, Direction.UP, hit);
+            checkEquals(helper, 4, lines.size(), "tools, ink, note and research, from " + half);
+            check(helper, lines.get(0).item().is(ArcanaItems.SCRIBING_TOOLS.get()), "the tools' icon");
+            check(helper, !lines.get(1).hasItem() && lines.get(1).text().getString().contains(
+                    String.valueOf(ScribingToolsItem.ink(tools))), "their ink");
+            check(helper, lines.get(2).item().is(ArcanaItems.RESEARCH_NOTE.get()), "the note's icon");
+            check(helper, lines.get(3).text().getString().contains("arcana_test:no_such_knowledge"),
+                    "what it's research for, by id when it has no name: " + lines.get(3).text().getString());
+        }
         helper.succeed();
     }
 }

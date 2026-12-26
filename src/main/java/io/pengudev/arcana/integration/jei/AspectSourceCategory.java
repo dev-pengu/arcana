@@ -71,7 +71,7 @@ public class AspectSourceCategory implements IRecipeCategory<AspectSource> {
     public void setRecipe(IRecipeLayoutBuilder builder, AspectSource recipe, IFocusGroup focuses) {
         builder.addSlot(RecipeIngredientRole.INPUT, AspectSource.ITEM_SLOT_X + 1, AspectSource.ITEM_SLOT_Y + 1)
                 .setStandardSlotBackground()
-                .addItemStacks(recipe.items());
+                .addItemStack(recipe.item());
 
         List<AspectStack> stacks = recipe.stacks();
         for (int i = 0; i < stacks.size(); i++) {

@@ -1,5 +1,7 @@
 package io.pengudev.arcana.aspect;
 
+import io.pengudev.arcana.taint.GooForm;
+
 import it.unimi.dsi.fastutil.Pair;
 
 import java.util.function.Supplier;
@@ -25,5 +27,11 @@ public interface CombinationAspect extends Aspect {
      */
     default boolean isSinful() {
         return false;
+    }
+
+    /** Returns the form most of this aspect's primals take, counting down through its parts; gas when even. */
+    @Override
+    default GooForm gooForm() {
+        return GooForm.ofParts(this);
     }
 }

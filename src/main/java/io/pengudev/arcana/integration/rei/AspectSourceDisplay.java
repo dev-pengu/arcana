@@ -19,7 +19,7 @@ public class AspectSourceDisplay extends BasicDisplay {
 
     public AspectSourceDisplay(AspectSource source) {
         super(
-                List.of(EntryIngredients.ofItemStacks(source.items())),
+                List.of(EntryIngredients.of(source.item())),
                 source.stacks().stream()
                         .map(stack -> EntryIngredients.of(AspectEntryDefinition.TYPE, List.of(stack)))
                         .toList(),

@@ -1,5 +1,6 @@
 package io.pengudev.arcana.datagen.recipe;
 
+import io.pengudev.arcana.datagen.recipe.builder.AlchemyRecipeBuilder;
 import io.pengudev.arcana.datagen.recipe.builder.ArcaneShapedRecipeBuilder;
 import io.pengudev.arcana.datagen.recipe.builder.ArcaneShapelessRecipeBuilder;
 
@@ -97,6 +98,26 @@ public abstract class ArcanaRecipeProvider implements DataProvider {
     protected static ShapelessRecipeBuilder shapeless(ItemLike result, int count, TagKey<Item> unlock) {
         return ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, result, count)
                 .unlockedBy(hasName(unlock), has(unlock));
+    }
+
+    /**
+     * An alchemy recipe, with its catalyst, aspects and knowledge set on the builder:
+     *
+     * <pre>{@code
+     * alchemy(ArcanaItems.THAUMIUM_INGOT.get())
+     *         .catalyst(Items.IRON_INGOT)
+     *         .aspect(ArcanaAspects.ORDER, 5)
+     *         .knowledge(ALCHEMY)
+     *         .save(consumer);
+     * }</pre>
+     */
+    protected static AlchemyRecipeBuilder alchemy(ItemLike result) {
+        return alchemy(result, 1);
+    }
+
+    /** An alchemy recipe making {@code count} of the result; see {@link #alchemy(ItemLike)}. */
+    protected static AlchemyRecipeBuilder alchemy(ItemLike result, int count) {
+        return new AlchemyRecipeBuilder(result, count);
     }
 
     /**

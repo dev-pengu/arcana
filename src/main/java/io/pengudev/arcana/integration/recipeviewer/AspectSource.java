@@ -3,7 +3,9 @@ package io.pengudev.arcana.integration.recipeviewer;
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.AspectStack;
+import io.pengudev.arcana.client.research.ClientScans;
 import io.pengudev.arcana.common.aspect.item.ItemAspects;
+import io.pengudev.arcana.research.ScanTarget;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -11,34 +13,28 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-import org.jetbrains.annotations.Nullable;
-
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * An "Aspect Sources" recipe: an item and the aspects it's made of, shown in every recipe viewer as
  * the item centred at the top with its aspects in rows underneath, each above its amount.
  *
  * <p>
- * Items that got their aspects from the same tag entry share one recipe, whose item slot cycles
- * through them.
+ * So the viewers don't give away what things are made of, a player sees only the sources of items they have
+ * {@linkplain #isShown() scanned}: a record of what they've found, to look up later. Each item is a recipe of its
+ * own, even when its aspects come from a tag, so one scanned log doesn't show what the others are made of.
  *
  * <p>
  * The positions are shared by JEI, REI and EMI so the page looks the same in all three. Every
  * position is relative to the top-left of the recipe area.
  *
- * @param items   the item, or every item in the tag the aspects came from; never empty
- * @param aspects the aspects of each of the items
- * @param tag     the tag the aspects came from, or {@code null} for a single item
+ * @param item    the item
+ * @param aspects its aspects
  */
-public record AspectSource(List<ItemStack> items, AspectList aspects, @Nullable TagKey<Item> tag) {
+public record AspectSource(ItemStack item, AspectList aspects) {
 
     /** The id of the "Aspect Sources" category in every viewer. */
     public static final ResourceLocation CATEGORY_ID = Constants.resource("aspect_sources");
@@ -61,24 +57,19 @@ public record AspectSource(List<ItemStack> items, AspectList aspects, @Nullable 
     public static final int TEXT_COLOR = 0xFF404040;
 
     /**
-     * Returns the recipes for every item with aspects: one per tag entry, covering the items that got
-     * their aspects from it, and one per other item. Ordered by the registry position of each
-     * recipe's first item.
+     * Returns the recipes for every item with aspects, one per item, in registry order. Each viewer shows only
+     * those {@linkplain #isShown() shown}.
      */
     public static List<AspectSource> all() {
-        // Keyed by tag for items from one tag entry, otherwise by the item itself
-        Map<Object, List<ItemStack>> items = new LinkedHashMap<>();
-        Map<Object, ItemAspects.Source> sources = new LinkedHashMap<>();
-        ItemAspects.all().forEach((item, source) -> {
-            Object key = source.tag() != null ? source.tag() : item;
-            items.computeIfAbsent(key, k -> new ArrayList<>()).add(new ItemStack(item));
-            sources.putIfAbsent(key, source);
-        });
-
         List<AspectSource> recipes = new ArrayList<>();
-        sources.forEach((key, source) -> recipes
-                .add(new AspectSource(List.copyOf(items.get(key)), source.aspects(), source.tag())));
+        ItemAspects.all().forEach((item, source) -> recipes.add(new AspectSource(new ItemStack(item),
+                source.aspects())));
         return recipes;
+    }
+
+    /** Whether the viewers show this recipe to the player on this client: once they have scanned the item. */
+    public boolean isShown() {
+        return ClientScans.scans().contains(ScanTarget.of(item.getItem()));
     }
 
     /** Returns the most rows any recipe needs, and at least 1, for viewers with a fixed height. */
@@ -95,14 +86,10 @@ public record AspectSource(List<ItemStack> items, AspectList aspects, @Nullable 
         return ASPECTS_TOP + rows * CELL_HEIGHT;
     }
 
-    /**
-     * Returns a unique id for this recipe, e.g. {@code arcana:aspect_sources/minecraft/iron_ingot}
-     * for an item, or {@code arcana:aspect_sources/tag/minecraft/logs} for a tag.
-     */
+    /** Returns a unique id for this recipe, e.g. {@code arcana:aspect_sources/minecraft/iron_ingot}. */
     public ResourceLocation recipeId() {
-        ResourceLocation id = tag != null ? tag.location() : BuiltInRegistries.ITEM.getKey(items.get(0).getItem());
-        return Constants.resource(
-                CATEGORY_ID.getPath() + (tag != null ? "/tag/" : "/") + id.getNamespace() + "/" + id.getPath());
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(item.getItem());
+        return Constants.resource(CATEGORY_ID.getPath() + "/" + id.getNamespace() + "/" + id.getPath());
     }
 
     /** Returns the aspects as stacks, in display order. */

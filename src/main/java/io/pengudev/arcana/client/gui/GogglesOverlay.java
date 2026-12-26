@@ -1,6 +1,7 @@
 package io.pengudev.arcana.client.gui;
 
 import io.pengudev.arcana.common.blockentity.AuraNodeBlockEntity;
+import io.pengudev.arcana.common.blockentity.CrucibleBlockEntity;
 import io.pengudev.arcana.common.item.ScanTargeting;
 import io.pengudev.arcana.common.item.ScannerItem;
 import io.pengudev.arcana.common.node.NodeSight;
@@ -8,6 +9,7 @@ import io.pengudev.arcana.common.node.NodeSight;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
 
 public final class GogglesOverlay {
@@ -25,6 +27,12 @@ public final class GogglesOverlay {
         }
         AuraNodeBlockEntity node = NodeSight.lookedAt(player, ScanTargeting.RANGE);
         if (node == null) {
+            if (minecraft.hitResult instanceof BlockHitResult hit && minecraft.level != null &&
+                    minecraft.level.getBlockEntity(hit.getBlockPos()) instanceof CrucibleBlockEntity crucible &&
+                    !crucible.getAspects().isEmpty()) {
+                ScannerOverlay.renderAspects(graphics, minecraft.font, crucible.getBlockState().getBlock().getName(),
+                        crucible.getAspects(), width / 2, height / 2);
+            }
             return;
         }
         ScannerOverlay.renderNode(graphics, minecraft.font, node, ScanTargeting.nodeName(node), width / 2,

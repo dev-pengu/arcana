@@ -7,11 +7,14 @@ import io.pengudev.arcana.common.block.ArcanaWallSignBlock;
 import io.pengudev.arcana.common.block.ArcanaWoodBlock;
 import io.pengudev.arcana.common.block.ArcaneCraftingTableBlock;
 import io.pengudev.arcana.common.block.AuraNodeBlock;
+import io.pengudev.arcana.common.block.CrucibleBlock;
 import io.pengudev.arcana.common.block.ResearchTableBlock;
 import io.pengudev.arcana.common.block.TableBlock;
 import io.pengudev.arcana.common.block.TablePart;
+import io.pengudev.arcana.common.block.TaintedGooBlock;
 import io.pengudev.arcana.common.recipe.CustomTags;
 import io.pengudev.arcana.datagen.models.BlockModels;
+import io.pengudev.arcana.taint.GooForm;
 
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
 import net.minecraft.client.color.block.BlockColor;
@@ -33,6 +36,7 @@ import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.grower.OakTreeGrower;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
+import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -48,6 +52,8 @@ import net.minecraftforge.client.model.generators.ModelFile;
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
+
+import java.util.Locale;
 
 import static io.pengudev.arcana.common.registry.ArcanaRegistration.REGISTRATE;
 
@@ -115,6 +121,53 @@ public class ArcanaBlocks {
             .lang("Arcane Crafting Table")
             .simpleItem()
             .register();
+
+    public static final BlockEntry<CrucibleBlock> CRUCIBLE = REGISTRATE
+            .block("crucible", CrucibleBlock::new)
+            .initialProperties(() -> Blocks.CAULDRON)
+            .properties(p -> p.mapColor(MapColor.STONE).noOcclusion().strength(2.0F).requiresCorrectToolForDrops())
+            .blockstate((ctx, prov) -> prov.getVariantBuilder(ctx.get()).forAllStates(state -> ConfiguredModel
+                    .builder()
+                    .modelFile(prov.models().getExistingFile(prov.modLoc(crucibleModel(
+                            state.getValue(CrucibleBlock.WATER)))))
+                    .build()))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .lang("Crucible")
+            .simpleItem()
+            .register();
+
+    private static String crucibleModel(int water) {
+        if (water == 0) {
+            return "block/crucible";
+        }
+        return water == CrucibleBlock.SEGMENTS ? "block/crucible_full" : "block/crucible_water_" + water;
+    }
+
+    public static final BlockEntry<TaintedGooBlock> TAINTED_GOO_GAS = taintedGoo(GooForm.GAS, "Tainted Goo Gas");
+    public static final BlockEntry<TaintedGooBlock> TAINTED_GOO_LIQUID = taintedGoo(GooForm.LIQUID,
+            "Tainted Goo");
+
+    private static BlockEntry<TaintedGooBlock> taintedGoo(GooForm form, String lang) {
+        boolean gas = form == GooForm.GAS;
+        return REGISTRATE
+                .block("tainted_goo_" + form.name().toLowerCase(Locale.ROOT), p -> new TaintedGooBlock(p, form))
+                .properties(p -> p.mapColor(MapColor.COLOR_PURPLE).replaceable().noCollission().noOcclusion()
+                        .noLootTable().strength(-1.0F, 100.0F).pushReaction(PushReaction.DESTROY).randomTicks()
+                        .sound(SoundType.SLIME_BLOCK).isValidSpawn((state, level, pos, entity) -> false)
+                        .isRedstoneConductor((state, level, pos) -> false)
+                        .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false))
+                .addLayer(() -> RenderType::translucent)
+                .blockstate((ctx, prov) -> prov.getVariantBuilder(ctx.get()).forAllStatesExcept(state -> {
+                    int units = state.getValue(TaintedGooBlock.UNITS);
+                    return ConfiguredModel.builder().modelFile(BlockModels.gooLayers(prov, ctx.getName(), units,
+                            TaintedGooBlock.MAX_UNITS, gas,
+                            prov.modLoc(gas ? "fluid/tainted_goo" : "fluid/tainted_goo_flowing"), gas ? 1 : 0.5F))
+                            .build();
+                }, TaintedGooBlock.SPREAD))
+                .loot((loot, block) -> {})
+                .lang(lang)
+                .register();
+    }
 
     public static final float[] LEAVES_DROPPING_CHANCE = new float[] { 0.05F, 0.0625F, 0.083333336F, 0.1F };
 

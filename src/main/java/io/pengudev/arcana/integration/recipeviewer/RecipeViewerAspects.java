@@ -23,8 +23,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * How aspects look in the recipe viewers, the same for JEI, REI and EMI.
  *
  * <p>
- * Aspects the player hasn't discovered are hidden: left out of each viewer's list, and drawn as
- * nothing, without a tooltip or amount, in recipes. Each viewer's plugin registers how to refresh
+ * Aspects the player hasn't discovered are hidden: left out of each viewer's list, and drawn in recipes
+ * as the unknown aspect icon, named only as an unknown aspect, as the arcanum and goggles show them. Each viewer's
+ * plugin registers how to refresh
  * its list with {@link #onDiscoveriesChanged}, which runs when the player discovers or forgets
  * aspects.
  */
@@ -92,20 +93,21 @@ public final class RecipeViewerAspects {
         return AspectDisplay.texture(aspect);
     }
 
-    /** Draws an aspect's icon with its top-left corner at {@code x}, {@code y}, unless it is hidden. */
+    /**
+     * Draws an aspect's icon with its top-left corner at {@code x}, {@code y}: the unknown aspect icon if it is
+     * hidden.
+     */
     public static void render(GuiGraphics graphics, Aspect aspect, int x, int y) {
-        if (isShown(aspect)) {
-            graphics.blit(texture(aspect), x, y, 0, 0, SIZE, SIZE, SIZE, SIZE);
-        }
+        graphics.blit(AspectDisplay.icon(aspect), x, y, 0, 0, SIZE, SIZE, SIZE, SIZE);
     }
 
-    /** Returns an aspect's tooltip: its name, then a line marking it as an aspect; none if it is hidden. */
+    /**
+     * Returns an aspect's tooltip: its name, or that it's unknown if it is hidden, then a line marking it as an
+     * aspect.
+     */
     public static List<Component> tooltip(Aspect aspect) {
-        if (!isShown(aspect)) {
-            return List.of();
-        }
         return List.of(
-                aspect.getDescription(),
+                AspectDisplay.name(aspect),
                 RecipeViewerText.ASPECT.text().withStyle(ChatFormatting.GRAY));
     }
 }

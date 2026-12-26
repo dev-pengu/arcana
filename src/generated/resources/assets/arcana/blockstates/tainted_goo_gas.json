@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "units=1": {
+      "model": "arcana:block/tainted_goo_gas_1"
+    },
+    "units=10": {
+      "model": "arcana:block/tainted_goo_gas_10"
+    },
+    "units=11": {
+      "model": "arcana:block/tainted_goo_gas_11"
+    },
+    "units=12": {
+      "model": "arcana:block/tainted_goo_gas_12"
+    },
+    "units=13": {
+      "model": "arcana:block/tainted_goo_gas_13"
+    },
+    "units=14": {
+      "model": "arcana:block/tainted_goo_gas_14"
+    },
+    "units=15": {
+      "model": "arcana:block/tainted_goo_gas_15"
+    },
+    "units=16": {
+      "model": "arcana:block/tainted_goo_gas_16"
+    },
+    "units=2": {
+      "model": "arcana:block/tainted_goo_gas_2"
+    },
+    "units=3": {
+      "model": "arcana:block/tainted_goo_gas_3"
+    },
+    "units=4": {
+      "model": "arcana:block/tainted_goo_gas_4"
+    },
+    "units=5": {
+      "model": "arcana:block/tainted_goo_gas_5"
+    },
+    "units=6": {
+      "model": "arcana:block/tainted_goo_gas_6"
+    },
+    "units=7": {
+      "model": "arcana:block/tainted_goo_gas_7"
+    },
+    "units=8": {
+      "model": "arcana:block/tainted_goo_gas_8"
+    },
+    "units=9": {
+      "model": "arcana:block/tainted_goo_gas_9"
+    }
+  }
+}
