@@ -3,6 +3,7 @@ package io.pengudev.arcana.common.registry;
 import io.pengudev.arcana.client.render.AuraNodeRenderer;
 import io.pengudev.arcana.client.render.JarRenderer;
 import io.pengudev.arcana.client.render.WindowPipeRenderer;
+import io.pengudev.arcana.common.blockentity.AdvancedEssentiaPipeBlockEntity;
 import io.pengudev.arcana.common.blockentity.ArcanaSignBlockEntity;
 import io.pengudev.arcana.common.blockentity.ArcaneCraftingTableBlockEntity;
 import io.pengudev.arcana.common.blockentity.AuraNodeBlockEntity;
@@ -70,6 +71,12 @@ public class ArcanaBlockEntities {
     public static final BlockEntityEntry<EssentiaConduitBlockEntity> ESSENTIA_CONDUIT = REGISTRATE
             .<EssentiaConduitBlockEntity>blockEntity("essentia_conduit", EssentiaConduitBlockEntity::new)
             .validBlock(ArcanaBlocks.ESSENTIA_CONDUIT)
+            .register();
+
+    public static final BlockEntityEntry<AdvancedEssentiaPipeBlockEntity> ADVANCED_ESSENTIA_PIPE = REGISTRATE
+            .<AdvancedEssentiaPipeBlockEntity>blockEntity("advanced_essentia_pipe",
+                    AdvancedEssentiaPipeBlockEntity::new)
+            .validBlock(ArcanaBlocks.ADVANCED_ESSENTIA_PIPE)
             .register();
 
     public static final BlockEntityEntry<AuraNodeBlockEntity> AURA_NODE = REGISTRATE

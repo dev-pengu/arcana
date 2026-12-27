@@ -1,0 +1,121 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "arcana:block/pipe/advanced_essentia_pipe_middle"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/advanced_essentia_pipe_side",
+        "uvlock": true,
+        "x": 90
+      },
+      "when": {
+        "down": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/advanced_essentia_pipe_side",
+        "uvlock": true,
+        "x": 270
+      },
+      "when": {
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/advanced_essentia_pipe_side",
+        "uvlock": true
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/advanced_essentia_pipe_side",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/advanced_essentia_pipe_side",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/advanced_essentia_pipe_side",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/advanced_essentia_pipe_extract",
+        "x": 90
+      },
+      "when": {
+        "extract_down": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/advanced_essentia_pipe_extract",
+        "x": 270
+      },
+      "when": {
+        "extract_up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/advanced_essentia_pipe_extract"
+      },
+      "when": {
+        "extract_north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/advanced_essentia_pipe_extract",
+        "y": 180
+      },
+      "when": {
+        "extract_south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/advanced_essentia_pipe_extract",
+        "y": 270
+      },
+      "when": {
+        "extract_west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/advanced_essentia_pipe_extract",
+        "y": 90
+      },
+      "when": {
+        "extract_east": "true"
+      }
+    }
+  ]
+}

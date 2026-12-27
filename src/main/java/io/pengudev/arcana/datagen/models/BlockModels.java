@@ -1,7 +1,9 @@
 package io.pengudev.arcana.datagen.models;
 
-import io.pengudev.arcana.common.block.EssentiaPipeBlock;
+import io.pengudev.arcana.common.block.AdvancedEssentiaPipeBlock;
+import io.pengudev.arcana.common.block.BaseEssentiaPipeBlock;
 import io.pengudev.arcana.common.block.EssentiaPumpBlock;
+import io.pengudev.arcana.common.block.PipeTier;
 
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -62,7 +64,7 @@ public final class BlockModels {
         builder.part().modelFile(middle).addModel().end();
         for (Direction direction : Direction.values()) {
             builder.part().modelFile(side).rotationX(armX(direction)).rotationY(armY(direction)).uvLock(true).addModel()
-                    .condition(EssentiaPipeBlock.CONNECTIONS.get(direction), true).end();
+                    .condition(BaseEssentiaPipeBlock.CONNECTIONS.get(direction), true).end();
         }
     }
 
@@ -82,11 +84,43 @@ public final class BlockModels {
             Direction[] others = Arrays.stream(Direction.values()).filter(other -> other != direction)
                     .toArray(Direction[]::new);
             builder.part().modelFile(target).rotationX(x).rotationY(y).uvLock(true).addModel()
-                    .condition(EssentiaPipeBlock.CONNECTIONS.get(direction), true)
+                    .condition(BaseEssentiaPipeBlock.CONNECTIONS.get(direction), true)
                     .condition(EssentiaPumpBlock.FACING, direction).end();
             builder.part().modelFile(side).rotationX(x).rotationY(y).uvLock(true).addModel()
-                    .condition(EssentiaPipeBlock.CONNECTIONS.get(direction), true)
+                    .condition(BaseEssentiaPipeBlock.CONNECTIONS.get(direction), true)
                     .condition(EssentiaPumpBlock.FACING, others).end();
+        }
+    }
+
+    /** An advanced pipe: a pipe, with a pump drawn over the end of each arm in extract mode. */
+    public static void advancedPipe(RegistrateBlockstateProvider prov, Block block) {
+        pipe(prov, block, "block/pipe/advanced_essentia_pipe");
+        ModelFile extract = prov.models().getExistingFile(prov.modLoc("block/pipe/advanced_essentia_pipe_extract"));
+        MultiPartBlockStateBuilder builder = prov.getMultipartBuilder(block);
+        for (Direction direction : Direction.values()) {
+            builder.part().modelFile(extract).rotationX(armX(direction)).rotationY(armY(direction)).uvLock(false)
+                    .addModel().condition(AdvancedEssentiaPipeBlock.EXTRACT.get(direction), true).end();
+        }
+    }
+
+    /**
+     * A valve or conduit, shared between pipe tiers: its middle and arms in the look of the tier it belongs to (the
+     * basic look until it joins one).
+     */
+    public static void controlPipe(RegistrateBlockstateProvider prov, Block block, String name) {
+        MultiPartBlockStateBuilder builder = prov.getMultipartBuilder(block);
+        for (PipeTier tier : PipeTier.values()) {
+            boolean advanced = tier == PipeTier.ADVANCED;
+            ModelFile middle = prov.models().getExistingFile(prov.modLoc("block/pipe/" + name + "_middle" +
+                    (advanced ? "_advanced" : "")));
+            ModelFile side = prov.models().getExistingFile(prov.modLoc(advanced ?
+                    "block/pipe/advanced_essentia_pipe_side" : "block/pipe/essentia_pipe_side"));
+            builder.part().modelFile(middle).addModel().condition(PipeTier.PROPERTY, tier).end();
+            for (Direction direction : Direction.values()) {
+                builder.part().modelFile(side).rotationX(armX(direction)).rotationY(armY(direction)).uvLock(true)
+                        .addModel().condition(BaseEssentiaPipeBlock.CONNECTIONS.get(direction), true)
+                        .condition(PipeTier.PROPERTY, tier).end();
+            }
         }
     }
 

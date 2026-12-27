@@ -1,5 +1,6 @@
 package io.pengudev.arcana.common.block;
 
+import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.common.blockentity.EssentiaConduitBlockEntity;
 import io.pengudev.arcana.common.blockentity.EssentiaPipeBlockEntity;
 import io.pengudev.arcana.common.registry.ArcanaBlockEntities;
@@ -13,6 +14,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
@@ -56,6 +58,11 @@ public class EssentiaConduitBlock extends EssentiaControlPipeBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return super.getStateForPlacement(context).setValue(FACING, context.getNearestLookingDirection());
+    }
+
+    @Override
+    public @Nullable Direction preferredSide(BlockState state, BlockGetter level, BlockPos pos, Aspect aspect) {
+        return isActive(state) && filterPasses(level, pos, aspect) ? state.getValue(FACING) : null;
     }
 
     @Override

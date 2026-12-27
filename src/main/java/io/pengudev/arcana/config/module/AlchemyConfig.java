@@ -84,4 +84,17 @@ public class AlchemyConfig {
     })
     @Configurable.Range(min = 1, max = 1024)
     public int vacuumRange = 64;
+
+    @Configurable
+    @Configurable.Comment({
+            "How many ticks pass between transfers from each storage an advanced essentia pipe extracts from. Each",
+            "transfer moves as much as the network's storage can take."
+    })
+    @Configurable.Range(min = 1, max = 1200)
+    public int advancedPipeTicks = 3;
+
+    @Configurable
+    @Configurable.Comment("How many pipes away an advanced essentia pipe network sends essentia.")
+    @Configurable.Range(min = 1, max = 4096)
+    public int advancedPipeRange = 256;
 }

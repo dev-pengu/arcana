@@ -1,10 +1,12 @@
 package io.pengudev.arcana.common.block;
 
+import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.common.blockentity.FilteredPipeBlockEntity;
 import io.pengudev.arcana.common.recipe.CustomTags;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -32,13 +34,19 @@ public abstract class EssentiaControlPipeBlock extends EssentiaPipeBlock {
 
     protected EssentiaControlPipeBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(POWERED, false));
+        registerDefaultState(defaultBlockState().setValue(POWERED, false).setValue(PipeTier.PROPERTY, PipeTier.NONE));
+    }
+
+    /** Shared between tiers: the tier of the first pipe it joined, kept while it still joins a pipe of it. */
+    @Override
+    public PipeTier tier(BlockState state) {
+        return state.getValue(PipeTier.PROPERTY);
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(POWERED);
+        builder.add(POWERED, PipeTier.PROPERTY);
     }
 
     @Override
@@ -48,20 +56,34 @@ public abstract class EssentiaControlPipeBlock extends EssentiaPipeBlock {
 
     @Override
     protected BlockState withConnections(BlockState state, BlockGetter level, BlockPos pos) {
-        BlockState connected = super.withConnections(state, level, pos);
+        PipeTier tier = tier(state);
+        if (tier == PipeTier.NONE || !joinsPipeOf(state, level, pos, tier)) {
+            tier = firstJoinableTier(state, level, pos);
+        }
+        BlockState connected = super.withConnections(state.setValue(PipeTier.PROPERTY, tier), level, pos);
         return level instanceof Level world ? connected.setValue(POWERED, world.hasNeighborSignal(pos)) : connected;
     }
 
-    @Override
-    @SuppressWarnings("deprecation")
-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighbour, BlockPos from,
-                                boolean moving) {
-        super.neighborChanged(state, level, pos, neighbour, from, moving);
-        BlockState current = level.getBlockState(pos);
-        boolean powered = level.hasNeighborSignal(pos);
-        if (current.is(this) && current.getValue(POWERED) != powered) {
-            level.setBlock(pos, current.setValue(POWERED, powered), Block.UPDATE_ALL);
+    private boolean joinsPipeOf(BlockState state, BlockGetter level, BlockPos pos, PipeTier tier) {
+        for (Direction side : Direction.values()) {
+            BlockState neighbour = level.getBlockState(pos.relative(side));
+            if (opensTo(state, side) && neighbour.getBlock() instanceof BaseEssentiaPipeBlock pipe &&
+                    pipe.tier(neighbour) == tier && pipe.opensTo(neighbour, side.getOpposite())) {
+                return true;
+            }
         }
+        return false;
+    }
+
+    private PipeTier firstJoinableTier(BlockState state, BlockGetter level, BlockPos pos) {
+        for (Direction side : Direction.values()) {
+            BlockState neighbour = level.getBlockState(pos.relative(side));
+            if (opensTo(state, side) && neighbour.getBlock() instanceof BaseEssentiaPipeBlock pipe &&
+                    pipe.tier(neighbour) != PipeTier.NONE && pipe.opensTo(neighbour, side.getOpposite())) {
+                return pipe.tier(neighbour);
+            }
+        }
+        return PipeTier.NONE;
     }
 
     @Override
@@ -93,6 +115,11 @@ public abstract class EssentiaControlPipeBlock extends EssentiaPipeBlock {
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         return InteractionResult.PASS;
+    }
+
+    protected static boolean filterPasses(BlockGetter level, BlockPos pos, @Nullable Aspect aspect) {
+        return aspect == null || !(level.getBlockEntity(pos) instanceof FilteredPipeBlockEntity pipe) ||
+                pipe.matchesFilter(aspect);
     }
 
     protected void toggle(BlockState state, Level level, BlockPos pos, BooleanProperty property) {

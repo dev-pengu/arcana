@@ -1,8 +1,6 @@
 package io.pengudev.arcana.common.alchemy;
 
-import io.pengudev.arcana.common.block.EssentiaPipeBlock;
-import io.pengudev.arcana.common.block.EssentiaPumpBlock;
-import io.pengudev.arcana.common.block.EssentiaValveBlock;
+import io.pengudev.arcana.common.block.BaseEssentiaPipeBlock;
 import io.pengudev.arcana.common.blockentity.EssentiaPipeBlockEntity;
 
 import net.minecraft.core.BlockPos;
@@ -36,7 +34,8 @@ public final class VacuumRequests {
         BlockPos top = jar.above();
         BlockState topState = level.getBlockState(top);
         if (!(level.getBlockEntity(top) instanceof EssentiaPipeBlockEntity first) ||
-                !EssentiaPipeBlock.isConnected(topState, Direction.DOWN) || !canSend(topState, Direction.DOWN) ||
+                !(topState.getBlock() instanceof BaseEssentiaPipeBlock topPipe) ||
+                !topPipe.canLeave(topState, level, top, Direction.DOWN, null) ||
                 !first.offerRequest(jar, Direction.DOWN, 1, version)) {
             return;
         }
@@ -53,14 +52,16 @@ public final class VacuumRequests {
                 continue;
             }
             for (Direction side : Direction.values()) {
-                if (!EssentiaPipeBlock.isConnected(nearerState, side)) {
+                if (!BaseEssentiaPipeBlock.isConnected(nearerState, side)) {
                     continue;
                 }
                 BlockPos farther = nearer.relative(side);
                 Direction toward = side.getOpposite();
                 BlockState fartherState = level.getBlockState(farther);
-                if (!seen.add(farther) || !EssentiaPipeBlock.isConnected(fartherState, toward) ||
-                        !canSend(fartherState, toward) || !canTake(nearerState, toward) ||
+                if (!seen.add(farther) || !(fartherState.getBlock() instanceof BaseEssentiaPipeBlock fartherPipe) ||
+                        !(nearerState.getBlock() instanceof BaseEssentiaPipeBlock nearerPipe) ||
+                        !fartherPipe.canLeave(fartherState, level, farther, toward, null) ||
+                        !nearerPipe.canEnter(nearerState, level, nearer, toward, null) ||
                         !(level.getBlockEntity(farther) instanceof EssentiaPipeBlockEntity next)) {
                     continue;
                 }
@@ -69,21 +70,5 @@ public final class VacuumRequests {
                 }
             }
         }
-    }
-
-    /** Whether a pipe can send essentia out of a side: a pump only out of its front, a shut valve not at all. */
-    private static boolean canSend(BlockState state, Direction side) {
-        if (state.getBlock() instanceof EssentiaPumpBlock) {
-            return state.getValue(EssentiaPumpBlock.FACING) == side;
-        }
-        return !(state.getBlock() instanceof EssentiaValveBlock) || EssentiaValveBlock.isOpen(state);
-    }
-
-    /** Whether a pipe can take essentia travelling one way: a pump only from behind, a shut valve not at all. */
-    private static boolean canTake(BlockState state, Direction travel) {
-        if (state.getBlock() instanceof EssentiaPumpBlock) {
-            return state.getValue(EssentiaPumpBlock.FACING) == travel;
-        }
-        return !(state.getBlock() instanceof EssentiaValveBlock) || EssentiaValveBlock.isOpen(state);
     }
 }

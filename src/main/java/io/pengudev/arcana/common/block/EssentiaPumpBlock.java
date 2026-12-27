@@ -1,5 +1,6 @@
 package io.pengudev.arcana.common.block;
 
+import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.common.blockentity.EssentiaPipeBlockEntity;
 import io.pengudev.arcana.common.blockentity.EssentiaPumpBlockEntity;
 import io.pengudev.arcana.common.registry.ArcanaBlockEntities;
@@ -12,6 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
@@ -49,6 +51,18 @@ public class EssentiaPumpBlock extends EssentiaPipeBlock {
     @Override
     protected boolean opensTo(BlockState state, Direction side) {
         return side.getAxis() == state.getValue(FACING).getAxis();
+    }
+
+    @Override
+    public boolean canLeave(BlockState state, BlockGetter level, BlockPos pos, Direction side,
+                            @Nullable Aspect aspect) {
+        return super.canLeave(state, level, pos, side, aspect) && side == state.getValue(FACING);
+    }
+
+    @Override
+    public boolean canEnter(BlockState state, BlockGetter level, BlockPos pos, Direction travel,
+                            @Nullable Aspect aspect) {
+        return travel == state.getValue(FACING);
     }
 
     @Override

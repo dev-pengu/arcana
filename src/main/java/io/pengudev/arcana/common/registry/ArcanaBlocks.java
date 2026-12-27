@@ -1,6 +1,7 @@
 package io.pengudev.arcana.common.registry;
 
 import io.pengudev.arcana.Constants;
+import io.pengudev.arcana.common.block.AdvancedEssentiaPipeBlock;
 import io.pengudev.arcana.common.block.ArcanaLogBlock;
 import io.pengudev.arcana.common.block.ArcanaStandingSignBlock;
 import io.pengudev.arcana.common.block.ArcanaWallSignBlock;
@@ -212,6 +213,19 @@ public class ArcanaBlocks {
             .build()
             .register();
 
+    public static final BlockEntry<AdvancedEssentiaPipeBlock> ADVANCED_ESSENTIA_PIPE = REGISTRATE
+            .block("advanced_essentia_pipe", AdvancedEssentiaPipeBlock::new)
+            .properties(p -> p.mapColor(MapColor.COLOR_PURPLE).noOcclusion().strength(0.5F).sound(SoundType.METAL)
+                    .isRedstoneConductor((state, level, pos) -> false))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .blockstate((ctx, prov) -> BlockModels.advancedPipe(prov, ctx.get()))
+            .lang("Advanced Essentia Pipe")
+            .item()
+            .model((ctx, prov) -> prov.withExistingParent(ctx.getName(),
+                    prov.modLoc("block/pipe/advanced_essentia_pipe_inventory")))
+            .build()
+            .register();
+
     public static final BlockEntry<EssentiaValveBlock> ESSENTIA_VALVE = controlPipe("essentia_valve",
             EssentiaValveBlock::new, "Essentia Valve");
     public static final BlockEntry<EssentiaConduitBlock> ESSENTIA_CONDUIT = controlPipe("essentia_conduit",
@@ -225,8 +239,7 @@ public class ArcanaBlocks {
                 .block(name, factory)
                 .properties(p -> p.mapColor(MapColor.METAL).noOcclusion().strength(0.5F).sound(SoundType.METAL)
                         .isRedstoneConductor((state, level, pos) -> false))
-                .blockstate((ctx, prov) -> BlockModels.pipe(prov, ctx.get(), "block/pipe/" + name + "_middle",
-                        "block/pipe/essentia_pipe_side"))
+                .blockstate((ctx, prov) -> BlockModels.controlPipe(prov, ctx.get(), name))
                 .tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .lang(lang)
                 .item()

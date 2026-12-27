@@ -7,7 +7,7 @@ import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.common.alchemy.PipeNetworks;
 import io.pengudev.arcana.common.alchemy.VacuumRequests;
-import io.pengudev.arcana.common.block.EssentiaPipeBlock;
+import io.pengudev.arcana.common.block.BaseEssentiaPipeBlock;
 import io.pengudev.arcana.common.block.JarType;
 import io.pengudev.arcana.common.registry.ArcanaBlockEntities;
 import io.pengudev.arcana.common.taint.TaintedGoo;
@@ -107,16 +107,19 @@ public class EssentiaPipeBlockEntity extends BlockEntity {
         return false;
     }
 
-    protected boolean canPass(Direction side, Aspect aspect) {
-        return true;
-    }
-
     protected List<Direction> route(Direction travel, RandomSource random) {
         List<Direction> order = usualRoute(travel, random);
         Direction requested = requestedSide(aspect);
         if (requested != null) {
             order.remove(requested);
             order.add(0, requested);
+        }
+        BlockState state = level == null ? getBlockState() : level.getBlockState(worldPosition);
+        Direction preferred = level != null && state.getBlock() instanceof BaseEssentiaPipeBlock pipe ?
+                pipe.preferredSide(state, level, worldPosition, aspect) : null;
+        if (preferred != null) {
+            order.remove(preferred);
+            order.add(0, preferred);
         }
         return order;
     }
@@ -178,6 +181,11 @@ public class EssentiaPipeBlockEntity extends BlockEntity {
                 !isEmpty() && this.aspect != aspect) {
             return 0;
         }
+        BlockState state = level.getBlockState(worldPosition);
+        if (!(state.getBlock() instanceof BaseEssentiaPipeBlock pipe) ||
+                !pipe.canEnter(state, level, worldPosition, travel, aspect)) {
+            return 0;
+        }
         int taken = Math.min(amount, CAPACITY - this.amount);
         if (taken > 0 && !simulate) {
             if (isEmpty()) {
@@ -208,8 +216,11 @@ public class EssentiaPipeBlockEntity extends BlockEntity {
             return;
         }
         BlockState state = level.getBlockState(worldPosition);
+        if (!(state.getBlock() instanceof BaseEssentiaPipeBlock pipeBlock)) {
+            return;
+        }
         for (Direction side : route(travel, level.random)) {
-            if (!EssentiaPipeBlock.isConnected(state, side) || !canPass(side, aspect)) {
+            if (!pipeBlock.canLeave(state, level, worldPosition, side, aspect)) {
                 continue;
             }
             BlockEntity next = level.getBlockEntity(worldPosition.relative(side));

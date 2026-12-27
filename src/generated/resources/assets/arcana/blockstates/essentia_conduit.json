@@ -3,6 +3,9 @@
     {
       "apply": {
         "model": "arcana:block/pipe/essentia_conduit_middle"
+      },
+      "when": {
+        "tier": "none"
       }
     },
     {
@@ -12,7 +15,8 @@
         "x": 90
       },
       "when": {
-        "down": "true"
+        "down": "true",
+        "tier": "none"
       }
     },
     {
@@ -22,6 +26,7 @@
         "x": 270
       },
       "when": {
+        "tier": "none",
         "up": "true"
       }
     },
@@ -31,7 +36,8 @@
         "uvlock": true
       },
       "when": {
-        "north": "true"
+        "north": "true",
+        "tier": "none"
       }
     },
     {
@@ -41,7 +47,8 @@
         "y": 180
       },
       "when": {
-        "south": "true"
+        "south": "true",
+        "tier": "none"
       }
     },
     {
@@ -51,6 +58,7 @@
         "y": 270
       },
       "when": {
+        "tier": "none",
         "west": "true"
       }
     },
@@ -61,7 +69,154 @@
         "y": 90
       },
       "when": {
-        "east": "true"
+        "east": "true",
+        "tier": "none"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/essentia_conduit_middle"
+      },
+      "when": {
+        "tier": "basic"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/essentia_pipe_side",
+        "uvlock": true,
+        "x": 90
+      },
+      "when": {
+        "down": "true",
+        "tier": "basic"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/essentia_pipe_side",
+        "uvlock": true,
+        "x": 270
+      },
+      "when": {
+        "tier": "basic",
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/essentia_pipe_side",
+        "uvlock": true
+      },
+      "when": {
+        "north": "true",
+        "tier": "basic"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/essentia_pipe_side",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "south": "true",
+        "tier": "basic"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/essentia_pipe_side",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "tier": "basic",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/essentia_pipe_side",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "true",
+        "tier": "basic"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/essentia_conduit_middle_advanced"
+      },
+      "when": {
+        "tier": "advanced"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/advanced_essentia_pipe_side",
+        "uvlock": true,
+        "x": 90
+      },
+      "when": {
+        "down": "true",
+        "tier": "advanced"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/advanced_essentia_pipe_side",
+        "uvlock": true,
+        "x": 270
+      },
+      "when": {
+        "tier": "advanced",
+        "up": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/advanced_essentia_pipe_side",
+        "uvlock": true
+      },
+      "when": {
+        "north": "true",
+        "tier": "advanced"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/advanced_essentia_pipe_side",
+        "uvlock": true,
+        "y": 180
+      },
+      "when": {
+        "south": "true",
+        "tier": "advanced"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/advanced_essentia_pipe_side",
+        "uvlock": true,
+        "y": 270
+      },
+      "when": {
+        "tier": "advanced",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "arcana:block/pipe/advanced_essentia_pipe_side",
+        "uvlock": true,
+        "y": 90
+      },
+      "when": {
+        "east": "true",
+        "tier": "advanced"
       }
     }
   ]

@@ -2,6 +2,7 @@ package io.pengudev.arcana.common.blockentity;
 
 import io.pengudev.arcana.alchemy.AspectFilter;
 import io.pengudev.arcana.aspect.Aspect;
+import io.pengudev.arcana.common.alchemy.PipeNetworks;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
@@ -40,6 +41,10 @@ public abstract class FilteredPipeBlockEntity extends EssentiaPipeBlockEntity {
         ItemStack old = filterStack;
         filterStack = stack.copyWithCount(stack.isEmpty() ? 0 : 1);
         changed(true);
+        if (level != null) {
+            // Advanced networks route by filter
+            PipeNetworks.changed(level);
+        }
         return old;
     }
 

@@ -1,5 +1,17 @@
 {
   "values": [
-    "arcana:crucible"
+    "arcana:crucible",
+    "arcana:jar",
+    "arcana:pressure_jar",
+    "arcana:secure_jar",
+    "arcana:vacuum_jar",
+    "arcana:void_jar",
+    "arcana:creative_jar",
+    "arcana:essentia_pipe",
+    "arcana:essentia_window_pipe",
+    "arcana:advanced_essentia_pipe",
+    "arcana:essentia_valve",
+    "arcana:essentia_conduit",
+    "arcana:essentia_pump"
   ]
 }

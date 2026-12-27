@@ -16,7 +16,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -152,21 +151,6 @@ public class EssentiaPumpBlockEntity extends EssentiaPipeBlockEntity implements 
 
     public Direction getFacing() {
         return getBlockState().getValue(EssentiaPumpBlock.FACING);
-    }
-
-    @Override
-    public int receive(Aspect aspect, int amount, Direction travel, boolean simulate) {
-        return travel == getFacing() ? super.receive(aspect, amount, travel, simulate) : 0;
-    }
-
-    @Override
-    protected boolean canPass(Direction side, Aspect aspect) {
-        return side == getFacing();
-    }
-
-    @Override
-    protected List<Direction> route(Direction travel, RandomSource random) {
-        return List.of(getFacing());
     }
 
     @Override
