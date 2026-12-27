@@ -1,7 +1,9 @@
 package io.pengudev.arcana.common.registry;
 
+import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.common.item.ArcanumItem;
 import io.pengudev.arcana.common.item.CompletedResearchNoteItem;
+import io.pengudev.arcana.common.item.CrystalItem;
 import io.pengudev.arcana.common.item.EnchantedFilterItem;
 import io.pengudev.arcana.common.item.EssenceItem;
 import io.pengudev.arcana.common.item.GogglesItem;
@@ -11,12 +13,16 @@ import io.pengudev.arcana.common.item.ScannerItem;
 import io.pengudev.arcana.common.item.ScribingToolsItem;
 import io.pengudev.arcana.common.recipe.CustomTags;
 
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraftforge.client.model.generators.ItemModelBuilder;
 import net.minecraftforge.client.model.generators.ModelFile;
 
 import com.tterrag.registrate.util.entry.ItemEntry;
+
+import java.util.List;
+import java.util.Objects;
 
 import static io.pengudev.arcana.common.registry.ArcanaRegistration.REGISTRATE;
 import static io.pengudev.arcana.datagen.models.ItemModels.arcanumModel;
@@ -121,6 +127,26 @@ public class ArcanaItems {
                 .lang("Enchanted " + englishMaterial + " Filter")
                 .register();
     }
+
+    public static final ItemEntry<CrystalItem> ASPECT_CRYSTAL = REGISTRATE.item("aspect_crystal", CrystalItem::new)
+            .model((ctx, prov) -> {
+                ResourceLocation[] layers = new ResourceLocation[CrystalItem.PALETTE_LAYERS];
+                for (int i = 0; i < layers.length; i++) {
+                    layers[i] = prov.modLoc("item/crystals/palette/crystal_" + i);
+                }
+                ItemModelBuilder palette = prov.generated(ctx, layers);
+                List<Aspect> own = CrystalItem.aspectsWithOwnTexture();
+                for (int i = 0; i < own.size(); i++) {
+                    ResourceLocation id = Objects.requireNonNull(own.get(i).id());
+                    ItemModelBuilder model = prov.getBuilder("item/" + ctx.getName() + "/" + id.getPath())
+                            .parent(new ModelFile.UncheckedModelFile("item/generated"))
+                            .texture("layer0", prov.modLoc(CrystalItem.ownTexture(id)));
+                    palette.override().predicate(CrystalItem.TEXTURE_PROPERTY, i + 1).model(model).end();
+                }
+            })
+            .tag(CustomTags.ASPECT_CRYSTALS)
+            .lang("Aspect Crystal")
+            .register();
 
     public static void init() {}
 }

@@ -2,6 +2,7 @@ package io.pengudev.arcana.integration.emi;
 
 import io.pengudev.arcana.client.gui.alchemy.AlembicScreen;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.common.registry.ArcanaItems;
 import io.pengudev.arcana.common.registry.ArcanaMenus;
 import io.pengudev.arcana.integration.recipeviewer.AlchemyRecipeView;
 import io.pengudev.arcana.integration.recipeviewer.ArcaneRecipeView;
@@ -18,6 +19,7 @@ import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
+import dev.emi.emi.api.stack.Comparison;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.Bounds;
 import dev.emi.emi.registry.EmiStackList;
@@ -53,6 +55,8 @@ public class ArcanaEMIPlugin implements EmiPlugin {
             RecipeViewerKnowledge.onKnowledgeChanged(EmiReloadBatcher::request);
         }
         RecipeViewerAspects.stacks().forEach(stack -> emiRegistry.addEmiStack(new AspectEmiStack(stack)));
+        emiRegistry.setDefaultComparison(ArcanaItems.ASPECT_CRYSTAL.get(), Comparison.compareNbt());
+        emiRegistry.setDefaultComparison(ArcanaItems.ESSENCE.get(), Comparison.compareNbt());
         // Dragging an aspect onto an empty, unlocked alembic's tank locks it to that aspect
         emiRegistry.addDragDropHandler(AlembicScreen.class, new EmiDragDropHandler.BoundsBased<>((screen, add) -> {
             Rect2i area = screen.aspectDropArea();

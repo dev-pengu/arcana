@@ -4,8 +4,11 @@ import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.client.gui.alchemy.AlembicScreen;
+import io.pengudev.arcana.common.item.CrystalItem;
+import io.pengudev.arcana.common.item.EssenceItem;
 import io.pengudev.arcana.common.menu.ArcaneCraftingTableMenu;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.common.registry.ArcanaItems;
 import io.pengudev.arcana.common.registry.ArcanaMenus;
 import io.pengudev.arcana.integration.ModIntegration;
 import io.pengudev.arcana.integration.recipeviewer.AlchemyRecipeView;
@@ -25,8 +28,10 @@ import net.minecraft.world.item.ItemStack;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.handlers.IGhostIngredientHandler;
 import mezz.jei.api.ingredients.ITypedIngredient;
+import mezz.jei.api.ingredients.subtypes.IIngredientSubtypeInterpreter;
 import mezz.jei.api.recipe.IRecipeManager;
 import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IModIngredientRegistration;
@@ -43,6 +48,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -85,6 +91,18 @@ public class ArcanaJEIPlugin implements IModPlugin {
         if (inactive()) {
             return;
         }
+        registration.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, ArcanaItems.ASPECT_CRYSTAL.get(),
+                byAspect(CrystalItem::getAspect));
+        registration.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, ArcanaItems.ESSENCE.get(),
+                byAspect(EssenceItem::getAspect));
+    }
+
+    private static IIngredientSubtypeInterpreter<ItemStack> byAspect(Function<ItemStack, @Nullable Aspect> aspectOf) {
+        return (stack, context) -> {
+            Aspect aspect = aspectOf.apply(stack);
+            ResourceLocation id = aspect == null ? null : aspect.id();
+            return id == null ? IIngredientSubtypeInterpreter.NONE : id.toString();
+        };
     }
 
     @Override

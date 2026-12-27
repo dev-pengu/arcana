@@ -6,7 +6,7 @@ import io.pengudev.arcana.aspect.AspectCarrier;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.aspect.ColorRange;
-import io.pengudev.arcana.client.gui.AspectDisplay;
+import io.pengudev.arcana.common.aspect.AspectKnowledge;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -15,9 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.util.thread.EffectiveSide;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -85,14 +82,8 @@ public class EssenceItem extends Item implements AspectCarrier, CreativeTabVaria
         if (aspect == null || aspect == Aspect.EMPTY) {
             return super.getName(stack);
         }
-        return isKnownHere(aspect) ? Component.translatable(NAMED_KEY, aspect.getDescription()) :
+        return AspectKnowledge.isKnownHere(aspect) ? Component.translatable(NAMED_KEY, aspect.getDescription()) :
                 Component.translatable(UNKNOWN_KEY);
-    }
-
-    private static boolean isKnownHere(Aspect aspect) {
-        return !EffectiveSide.get().isClient() ||
-                !Boolean.FALSE
-                        .equals(DistExecutor.unsafeCallWhenOn(Dist.CLIENT, () -> () -> AspectDisplay.isKnown(aspect)));
     }
 
     @Override

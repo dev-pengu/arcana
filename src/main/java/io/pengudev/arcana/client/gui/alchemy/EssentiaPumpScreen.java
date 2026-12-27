@@ -23,7 +23,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class EssentiaPumpScreen extends AbstractContainerScreen<EssentiaPumpMenu> {
 
     private static final ResourceLocation GHOST_CRYSTAL = Constants.resource(
-            "textures/item/crystals/fire_crystal.png");
+            "textures/item/crystals/crystal_crystal.png");
     private static final float GHOST_ALPHA = 0.35F;
     private static final int LABEL = 0xE0C8B0;
     private static final int LABEL_Y = 7;

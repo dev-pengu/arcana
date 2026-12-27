@@ -141,7 +141,8 @@ public class AthanorScreen extends AbstractContainerScreen<AthanorMenu> {
         ContainerWidgets.itemSlot(graphics, leftPos + AthanorMenu.WIDGET_X, topPos + AthanorMenu.INPUT_WIDGET_Y);
         ContainerWidgets.itemSlot(graphics, leftPos + AthanorMenu.WIDGET_X, topPos + AthanorMenu.FILTER_WIDGET_Y);
 
-        ContainerWidgets.progress(graphics, leftPos + AthanorMenu.PROGRESS_ARROW_X, topPos + AthanorMenu.PROGRESS_ARROW_Y,
+        ContainerWidgets.progress(graphics, leftPos + AthanorMenu.PROGRESS_ARROW_X,
+                topPos + AthanorMenu.PROGRESS_ARROW_Y,
                 menu.progress());
 
         Map<Aspect, Integer> pool = menu.pool();
@@ -205,7 +206,8 @@ public class AthanorScreen extends AbstractContainerScreen<AthanorMenu> {
         centred(graphics, AlchemyText.ATHANOR_INPUT.text(), AthanorMenu.WIDGET_X + widgetCentre, AthanorMenu.LABEL_Y);
         centred(graphics, AlchemyText.ATHANOR_FILTER.text(), AthanorMenu.WIDGET_X + widgetCentre,
                 AthanorMenu.FILTER_LABEL_Y);
-        centred(graphics, AlchemyText.ATHANOR_ESSENTIA.text(), AthanorMenu.ESSENTIA_POOL_X + tankCentre, AthanorMenu.LABEL_Y);
+        centred(graphics, AlchemyText.ATHANOR_ESSENTIA.text(), AthanorMenu.ESSENTIA_POOL_X + tankCentre,
+                AthanorMenu.LABEL_Y);
         centred(graphics, AlchemyText.ATHANOR_JAR.text(), AthanorMenu.JAR_WIDGET_X + widgetCentre, AthanorMenu.LABEL_Y);
     }
 
