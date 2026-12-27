@@ -1,6 +1,7 @@
 package io.pengudev.arcana.module;
 
 import io.pengudev.arcana.alchemy.Crucible;
+import io.pengudev.arcana.alchemy.EssentiaJar;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
@@ -25,4 +26,8 @@ public interface AlchemyAPI {
     /** Returns the crucible at the position, or {@code null} if there is none. */
     @Nullable
     Crucible getCrucible(BlockGetter level, BlockPos pos);
+
+    /** Returns the essentia jar at the position, of any kind, or {@code null} if there is none. */
+    @Nullable
+    EssentiaJar getJar(BlockGetter level, BlockPos pos);
 }

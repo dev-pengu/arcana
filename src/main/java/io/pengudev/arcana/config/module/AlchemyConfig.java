@@ -48,4 +48,17 @@ public class AlchemyConfig {
     @Configurable.Comment("Once aspects are decaying, how many ticks pass between each point that decays.")
     @Configurable.Range(min = 1, max = 72000)
     public int decayIntervalTicks = 20;
+
+    @Configurable
+    @Configurable.Comment({
+            "How many ticks pass between each time a vacuum jar pulls essentia from, or a pressurized jar pushes",
+            "essentia into, what's above it."
+    })
+    @Configurable.Range(min = 1, max = 1200)
+    public int jarTransferTicks = 5;
+
+    @Configurable
+    @Configurable.Comment("How many units of essentia a vacuum or pressurized jar moves each time.")
+    @Configurable.Range(min = 1, max = 64)
+    public int jarTransferAmount = 4;
 }

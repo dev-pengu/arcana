@@ -10,6 +10,7 @@ import io.pengudev.arcana.common.item.ScannerItem;
 import io.pengudev.arcana.common.item.ScribingToolsItem;
 import io.pengudev.arcana.common.recipe.CustomTags;
 
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraftforge.client.model.generators.ItemModelBuilder;
 import net.minecraftforge.client.model.generators.ModelFile;
@@ -96,6 +97,11 @@ public class ArcanaItems {
             .item("completed_research_note", CompletedResearchNoteItem::new)
             .model((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/research_note_complete")))
             .lang("Completed Research Note")
+            .register();
+
+    public static final ItemEntry<Item> JAR_LABEL = REGISTRATE.item("jar_label", Item::new)
+            .model((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/label")))
+            .lang("Jar Label")
             .register();
 
     public static void init() {}

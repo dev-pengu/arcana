@@ -8,10 +8,13 @@ import io.pengudev.arcana.common.block.ArcanaWoodBlock;
 import io.pengudev.arcana.common.block.ArcaneCraftingTableBlock;
 import io.pengudev.arcana.common.block.AuraNodeBlock;
 import io.pengudev.arcana.common.block.CrucibleBlock;
+import io.pengudev.arcana.common.block.JarBlock;
+import io.pengudev.arcana.common.block.JarType;
 import io.pengudev.arcana.common.block.ResearchTableBlock;
 import io.pengudev.arcana.common.block.TableBlock;
 import io.pengudev.arcana.common.block.TablePart;
 import io.pengudev.arcana.common.block.TaintedGooBlock;
+import io.pengudev.arcana.common.blockentity.JarBlockEntity;
 import io.pengudev.arcana.common.recipe.CustomTags;
 import io.pengudev.arcana.datagen.models.BlockModels;
 import io.pengudev.arcana.taint.GooForm;
@@ -41,8 +44,10 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.CopyNbtFunction;
 import net.minecraft.world.level.storage.loot.predicates.ExplosionCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
+import net.minecraft.world.level.storage.loot.providers.nbt.ContextNbtProvider;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -141,6 +146,34 @@ public class ArcanaBlocks {
             return "block/crucible";
         }
         return water == CrucibleBlock.SEGMENTS ? "block/crucible_full" : "block/crucible_water_" + water;
+    }
+
+    public static final BlockEntry<JarBlock> JAR = jar(JarType.NORMAL);
+    public static final BlockEntry<JarBlock> PRESSURE_JAR = jar(JarType.PRESSURE);
+    public static final BlockEntry<JarBlock> SECURE_JAR = jar(JarType.SECURE);
+    public static final BlockEntry<JarBlock> VACUUM_JAR = jar(JarType.VACUUM);
+    public static final BlockEntry<JarBlock> VOID_JAR = jar(JarType.VOID);
+
+    private static BlockEntry<JarBlock> jar(JarType type) {
+        return REGISTRATE
+                .block(type.getId(), p -> new JarBlock(p, type))
+                .initialProperties(() -> Blocks.GLASS)
+                .properties(p -> p.mapColor(MapColor.NONE).noOcclusion().strength(0.3F).sound(ArcanaSounds.JAR)
+                        .isValidSpawn((state, level, pos, entity) -> false)
+                        .isRedstoneConductor((state, level, pos) -> false)
+                        .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false))
+                .blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
+                        prov.models().getExistingFile(prov.modLoc("block/" + ctx.getName()))))
+                .loot((loot, block) -> loot.add(block, LootTable.lootTable().withPool(LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1))
+                        .add(LootItem.lootTableItem(block).apply(CopyNbtFunction
+                                .copyData(ContextNbtProvider.BLOCK_ENTITY)
+                                .copy(JarBlockEntity.TAG_ASPECT, "BlockEntityTag." + JarBlockEntity.TAG_ASPECT)
+                                .copy(JarBlockEntity.TAG_AMOUNT, "BlockEntityTag." + JarBlockEntity.TAG_AMOUNT)
+                                .copy(JarBlockEntity.TAG_LABEL, "BlockEntityTag." + JarBlockEntity.TAG_LABEL))))))
+                .lang(type.getEnglishName())
+                .simpleItem()
+                .register();
     }
 
     public static final BlockEntry<TaintedGooBlock> TAINTED_GOO_GAS = taintedGoo(GooForm.GAS, "Tainted Goo Gas");

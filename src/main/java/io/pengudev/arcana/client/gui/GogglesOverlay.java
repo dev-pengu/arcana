@@ -1,7 +1,10 @@
 package io.pengudev.arcana.client.gui;
 
+import io.pengudev.arcana.aspect.AspectList;
+import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.common.blockentity.AuraNodeBlockEntity;
 import io.pengudev.arcana.common.blockentity.CrucibleBlockEntity;
+import io.pengudev.arcana.common.blockentity.JarBlockEntity;
 import io.pengudev.arcana.common.item.ScanTargeting;
 import io.pengudev.arcana.common.item.ScannerItem;
 import io.pengudev.arcana.common.node.NodeSight;
@@ -32,7 +35,13 @@ public final class GogglesOverlay {
                     !crucible.getAspects().isEmpty()) {
                 ScannerOverlay.renderAspects(graphics, minecraft.font, crucible.getBlockState().getBlock().getName(),
                         crucible.getAspects(), width / 2, height / 2);
-            }
+            } else if (minecraft.hitResult instanceof BlockHitResult hit && minecraft.level != null &&
+                    minecraft.level.getBlockEntity(hit.getBlockPos()) instanceof JarBlockEntity jar &&
+                    !jar.isEmpty()) {
+                        ScannerOverlay.renderAspects(graphics, minecraft.font, jar.getBlockState().getBlock().getName(),
+                                AspectList.of(new AspectStack(jar.getAspect(), jar.getAmount())), width / 2,
+                                height / 2);
+                    }
             return;
         }
         ScannerOverlay.renderNode(graphics, minecraft.font, node, ScanTargeting.nodeName(node), width / 2,

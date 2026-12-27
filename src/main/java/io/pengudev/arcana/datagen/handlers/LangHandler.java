@@ -75,6 +75,9 @@ public class LangHandler {
         provider.add("arcana.sounds.arcananodes", "Aura node hums");
         provider.add("arcana.sounds.arcananodesnegative", "Dark aura node hums");
         provider.add("arcana.sounds.arcana_hunger_node", "Hungry node churns");
+        provider.add("arcana.sounds.jar_break", "Jar shatters");
+        provider.add("arcana.sounds.jar_step", "Footsteps");
+        provider.add("arcana.sounds.jar_place", "Jar placed");
         provider.add("curios.identifier.monocle", "Monocle");
         provider.add(EssenceItem.NAMED_KEY, "Essence of %s");
         provider.add(EssenceItem.UNKNOWN_KEY, "Essence of ???");

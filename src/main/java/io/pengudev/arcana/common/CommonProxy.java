@@ -1,5 +1,6 @@
 package io.pengudev.arcana.common;
 
+import io.pengudev.arcana.alchemy.EssentiaHandler;
 import io.pengudev.arcana.common.network.NetworkService;
 import io.pengudev.arcana.common.node.ArcanaNodeTypes;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
@@ -65,6 +66,7 @@ public class CommonProxy {
     @SubscribeEvent
     public void registerCapabilities(RegisterCapabilitiesEvent e) {
         e.register(VisHandler.class);
+        e.register(EssentiaHandler.class);
     }
 
     @SubscribeEvent
