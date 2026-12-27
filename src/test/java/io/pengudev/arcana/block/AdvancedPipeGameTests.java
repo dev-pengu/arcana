@@ -63,9 +63,10 @@ public class AdvancedPipeGameTests {
         }
     }
 
-    /** Uses a wand on a pipe, clicking near the end of one of its arms. */
+    /** Uses a wand on a pipe sneaking, as extract mode is toggled, clicking near the end of one of its arms. */
     private static void useWandOnArm(GameTestHelper helper, BlockPos pos, Direction arm) {
         Player player = helper.makeMockSurvivalPlayer();
+        player.setShiftKeyDown(true);
         ItemStack wand = new ItemStack(ArcanaWandItems.WAND.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, wand);
         BlockPos absolute = helper.absolutePos(pos);

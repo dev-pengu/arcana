@@ -1,6 +1,8 @@
 {
   "values": [
     "arcana:crucible",
+    "arcana:alembic",
+    "arcana:athanor",
     "arcana:jar",
     "arcana:pressure_jar",
     "arcana:secure_jar",

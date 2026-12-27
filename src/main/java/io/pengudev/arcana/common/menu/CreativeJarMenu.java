@@ -1,7 +1,7 @@
 package io.pengudev.arcana.common.menu;
 
-import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.aspect.Aspect;
+import io.pengudev.arcana.common.alchemy.AspectButtons;
 import io.pengudev.arcana.common.blockentity.JarBlockEntity;
 import io.pengudev.arcana.common.registry.ArcanaMenus;
 
@@ -19,8 +19,6 @@ import net.minecraft.world.level.block.Block;
 import lombok.Getter;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
@@ -52,14 +50,11 @@ public class CreativeJarMenu extends AbstractContainerMenu {
     }
 
     public static List<Aspect> choices() {
-        List<Aspect> aspects = new ArrayList<>();
-        ArcanaAPI.get().aspect().getWithoutEmpty().forEach(aspects::add);
-        aspects.sort(Comparator.comparing(aspect -> String.valueOf(aspect.id()), Comparator.naturalOrder()));
-        return aspects;
+        return AspectButtons.all();
     }
 
     public static int buttonFor(Aspect aspect) {
-        int index = choices().indexOf(aspect);
+        int index = AspectButtons.indexOf(aspect);
         return index < 0 ? EMPTY_BUTTON : index + 1;
     }
 

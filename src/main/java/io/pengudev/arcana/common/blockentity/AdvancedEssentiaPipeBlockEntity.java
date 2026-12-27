@@ -14,7 +14,12 @@ import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,7 +46,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
  */
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
-public class AdvancedEssentiaPipeBlockEntity extends BlockEntity {
+public class AdvancedEssentiaPipeBlockEntity extends BlockEntity implements CuttablePipe {
 
     private final Map<Aspect, List<Target>> routes = new HashMap<>();
     private long routesVersion = -1;
@@ -53,8 +58,49 @@ public class AdvancedEssentiaPipeBlockEntity extends BlockEntity {
         }
     });
 
+    /** Its cut sides, a bit per side, see {@link CuttablePipe}. */
+    private int cut;
+
     public AdvancedEssentiaPipeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
+    }
+
+    @Override
+    public boolean isCut(Direction side) {
+        return CuttablePipe.has(cut, side);
+    }
+
+    @Override
+    public void setCut(Direction side, boolean cut) {
+        this.cut = CuttablePipe.with(this.cut, side, cut);
+        setChanged();
+        if (level != null && !level.isClientSide) {
+            level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        if (cut != 0) {
+            tag.putByte(TAG, (byte) cut);
+        }
+    }
+
+    @Override
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        cut = tag.getByte(TAG);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag() {
+        return saveWithoutMetadata();
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     public AdvancedEssentiaPipeBlockEntity(BlockPos pos, BlockState state) {
@@ -178,7 +224,7 @@ public class AdvancedEssentiaPipeBlockEntity extends BlockEntity {
 
         @Override
         public int insert(Aspect aspect, int amount, boolean simulate) {
-            if (amount <= 0 || aspect == Aspect.EMPTY || level == null || level.isClientSide) {
+            if (amount <= 0 || aspect == Aspect.EMPTY || level == null || level.isClientSide || isCut(side)) {
                 return 0;
             }
             BlockPos from = worldPosition.relative(side);

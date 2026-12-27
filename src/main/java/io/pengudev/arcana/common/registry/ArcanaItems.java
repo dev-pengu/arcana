@@ -2,6 +2,7 @@ package io.pengudev.arcana.common.registry;
 
 import io.pengudev.arcana.common.item.ArcanumItem;
 import io.pengudev.arcana.common.item.CompletedResearchNoteItem;
+import io.pengudev.arcana.common.item.EnchantedFilterItem;
 import io.pengudev.arcana.common.item.EssenceItem;
 import io.pengudev.arcana.common.item.GogglesItem;
 import io.pengudev.arcana.common.item.MonocleItem;
@@ -103,6 +104,23 @@ public class ArcanaItems {
             .model((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/label")))
             .lang("Jar Label")
             .register();
+
+    // Enchanted filters: efficiency and speed levels for essentia pumps, as in the old mod
+    public static final ItemEntry<EnchantedFilterItem> ARCANIUM_FILTER = filter("arcanium", "Arcanium", 1, 1);
+    public static final ItemEntry<EnchantedFilterItem> SILVERWOOD_FILTER = filter("silverwood", "Silverwood", 2, 0);
+    public static final ItemEntry<EnchantedFilterItem> GREATWOOD_FILTER = filter("greatwood", "Greatwood", 0, 2);
+    public static final ItemEntry<EnchantedFilterItem> HAWTHORN_FILTER = filter("hawthorn", "Hawthorn", 3, -1);
+    public static final ItemEntry<EnchantedFilterItem> DAIR_FILTER = filter("dair", "Dair", 3, -1);
+    public static final ItemEntry<EnchantedFilterItem> WILLOW_FILTER = filter("willow", "Willow", -1, 3);
+    public static final ItemEntry<EnchantedFilterItem> EUCALYPTUS_FILTER = filter("eucalyptus", "Eucalyptus", -1, 3);
+
+    private static ItemEntry<EnchantedFilterItem> filter(String material, String englishMaterial, int efficiency,
+                                                         int speed) {
+        return REGISTRATE.item(material + "_filter", p -> new EnchantedFilterItem(p, efficiency, speed))
+                .properties(p -> p.stacksTo(1))
+                .lang("Enchanted " + englishMaterial + " Filter")
+                .register();
+    }
 
     public static void init() {}
 }

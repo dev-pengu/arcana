@@ -7,6 +7,7 @@ import io.pengudev.arcana.common.wand.WandUsable;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -68,9 +69,13 @@ public class EssentiaPipeBlock extends BaseEssentiaPipeBlock implements WandUsab
     @Override
     public InteractionResult useWand(BlockState state, Level level, BlockPos pos, Player player, ItemStack device,
                                      BlockHitResult hit) {
-        Block converted = wandConversion();
-        if (converted == null || player.isShiftKeyDown()) {
+        if (player.isShiftKeyDown()) {
             return InteractionResult.PASS;
+        }
+        InteractionResult cut = cutWithWand(state, level, pos, hit);
+        Block converted = wandConversion();
+        if (cut != InteractionResult.PASS || converted == null) {
+            return cut;
         }
         if (!level.isClientSide) {
             replaceKeepingContents(level, pos, state, converted.defaultBlockState());
@@ -90,6 +95,10 @@ public class EssentiaPipeBlock extends BaseEssentiaPipeBlock implements WandUsab
         level.setBlock(pos, to, Block.UPDATE_ALL);
         if (contents != null && level.getBlockEntity(pos) instanceof EssentiaPipeBlockEntity replaced) {
             replaced.adoptContents(contents);
+            refreshConnections(level, pos);
+            for (Direction side : Direction.values()) {
+                refreshConnections(level, pos.relative(side));
+            }
         }
     }
 

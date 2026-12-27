@@ -4,8 +4,10 @@ import io.pengudev.arcana.client.render.AuraNodeRenderer;
 import io.pengudev.arcana.client.render.JarRenderer;
 import io.pengudev.arcana.client.render.WindowPipeRenderer;
 import io.pengudev.arcana.common.blockentity.AdvancedEssentiaPipeBlockEntity;
+import io.pengudev.arcana.common.blockentity.AlembicBlockEntity;
 import io.pengudev.arcana.common.blockentity.ArcanaSignBlockEntity;
 import io.pengudev.arcana.common.blockentity.ArcaneCraftingTableBlockEntity;
+import io.pengudev.arcana.common.blockentity.AthanorBlockEntity;
 import io.pengudev.arcana.common.blockentity.AuraNodeBlockEntity;
 import io.pengudev.arcana.common.blockentity.CrucibleBlockEntity;
 import io.pengudev.arcana.common.blockentity.EssentiaConduitBlockEntity;
@@ -38,6 +40,16 @@ public class ArcanaBlockEntities {
     public static final BlockEntityEntry<CrucibleBlockEntity> CRUCIBLE = REGISTRATE
             .<CrucibleBlockEntity>blockEntity("crucible", CrucibleBlockEntity::new)
             .validBlock(ArcanaBlocks.CRUCIBLE)
+            .register();
+
+    public static final BlockEntityEntry<AlembicBlockEntity> ALEMBIC = REGISTRATE
+            .<AlembicBlockEntity>blockEntity("alembic", AlembicBlockEntity::new)
+            .validBlock(ArcanaBlocks.ALEMBIC)
+            .register();
+
+    public static final BlockEntityEntry<AthanorBlockEntity> ATHANOR = REGISTRATE
+            .<AthanorBlockEntity>blockEntity("athanor", AthanorBlockEntity::new)
+            .validBlock(ArcanaBlocks.ATHANOR)
             .register();
 
     public static final BlockEntityEntry<JarBlockEntity> JAR = REGISTRATE

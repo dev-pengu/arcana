@@ -2,6 +2,7 @@ package io.pengudev.arcana.client.gui;
 
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.AspectStack;
+import io.pengudev.arcana.common.blockentity.AlembicBlockEntity;
 import io.pengudev.arcana.common.blockentity.AuraNodeBlockEntity;
 import io.pengudev.arcana.common.blockentity.CrucibleBlockEntity;
 import io.pengudev.arcana.common.blockentity.EssentiaPipeBlockEntity;
@@ -56,6 +57,9 @@ public final class GogglesOverlay {
         } else if (looked instanceof JarBlockEntity jar && !jar.isEmpty()) {
             name = jar.getBlockState().getBlock().getName();
             contents = AspectList.of(new AspectStack(jar.getAspect(), jar.getAmount()));
+        } else if (looked instanceof AlembicBlockEntity alembic && !alembic.isEmpty()) {
+            name = alembic.getBlockState().getBlock().getName();
+            contents = AspectList.of(new AspectStack(alembic.getAspect(), alembic.getAmount()));
         } else if (looked instanceof EssentiaPipeBlockEntity pipe && pipe.isClogged() && !pipe.isEmpty()) {
             name = ScannerText.PIPE_CLOGGED.get();
             contents = AspectList.of(new AspectStack(pipe.getAspect(), pipe.getAmount()));

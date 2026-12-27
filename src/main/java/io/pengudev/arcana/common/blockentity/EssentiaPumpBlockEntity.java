@@ -4,6 +4,7 @@ import io.pengudev.arcana.alchemy.AspectFilter;
 import io.pengudev.arcana.alchemy.EssentiaHandler;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.common.block.EssentiaPumpBlock;
+import io.pengudev.arcana.common.item.EnchantedFilterItem;
 import io.pengudev.arcana.common.menu.EssentiaPumpMenu;
 import io.pengudev.arcana.common.recipe.CustomTags;
 import io.pengudev.arcana.common.registry.ArcanaBlockEntities;
@@ -15,17 +16,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
 
 import lombok.Getter;
@@ -40,15 +39,17 @@ import javax.annotation.ParametersAreNonnullByDefault;
 public class EssentiaPumpBlockEntity extends EssentiaPipeBlockEntity implements MenuProvider {
 
     public static final int FILTER_SLOT = 0;
-    public static final int FIRST_UPGRADE_SLOT = 1;
-    public static final int SLOTS = 3;
+    public static final int UPGRADE_SLOT = 1;
+    public static final int SLOTS = 2;
+    public static final int FLOW_SECONDS = 5;
+    public static final int BASE_DRAW = 2;
 
     @Getter
     private final ItemStackHandler inventory = new ItemStackHandler(SLOTS) {
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return isValidFor(slot, stack, this);
+            return isValidFor(slot, stack);
         }
 
         @Override
@@ -62,6 +63,13 @@ public class EssentiaPumpBlockEntity extends EssentiaPipeBlockEntity implements 
         }
     };
     private int pumpCooldown;
+    /**
+     * Units drawn in each of the last {@value #FLOW_SECONDS} whole seconds, plus the second under way at
+     * {@link #flowSecond}, which the flow leaves out until it's over.
+     */
+    private final int[] flowBySecond = new int[FLOW_SECONDS + 1];
+    private int flowSecond;
+    private int flowTicks;
 
     public EssentiaPumpBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -71,82 +79,38 @@ public class EssentiaPumpBlockEntity extends EssentiaPipeBlockEntity implements 
         this(ArcanaBlockEntities.ESSENTIA_PUMP.get(), pos, state);
     }
 
-    public static boolean isValidFor(int slot, ItemStack stack, IItemHandler slots) {
-        if (slot == FILTER_SLOT) {
-            return stack.is(CustomTags.ASPECT_CRYSTALS);
-        }
-        UpgradeKind kind = UpgradeKind.of(stack);
-        return kind != null && UpgradeKind.of(slots.getStackInSlot(otherUpgradeSlot(slot))) != kind;
-    }
-
-    private static int otherUpgradeSlot(int slot) {
-        return slot == FIRST_UPGRADE_SLOT ? FIRST_UPGRADE_SLOT + 1 : FIRST_UPGRADE_SLOT;
-    }
-
-    public enum UpgradeKind {
-
-        EFFICIENCY,
-        SPEED;
-
-        public static @Nullable UpgradeKind of(ItemStack stack) {
-            if (stack.is(CustomTags.PUMP_EFFICIENCY_UPGRADES)) {
-                return EFFICIENCY;
-            }
-            return stack.is(CustomTags.PUMP_SPEED_UPGRADES) ? SPEED : null;
-        }
-
-        private List<TagKey<Item>> levels() {
-            return this == EFFICIENCY ? CustomTags.PUMP_EFFICIENCY_LEVELS : CustomTags.PUMP_SPEED_LEVELS;
-        }
-
-        public int levelOf(ItemStack stack) {
-            List<TagKey<Item>> levels = levels();
-            for (int level = levels.size(); level > 0; level--) {
-                if (stack.is(levels.get(level - 1))) {
-                    return level;
-                }
-            }
-            return of(stack) == this ? 1 : 0;
-        }
-
-        public int maxLevel() {
-            return levels().size();
-        }
-    }
-
-    public int upgradeLevel(UpgradeKind kind) {
-        for (int slot = FIRST_UPGRADE_SLOT; slot < SLOTS; slot++) {
-            int level = kind.levelOf(inventory.getStackInSlot(slot));
-            if (level > 0) {
-                return level;
-            }
-        }
-        return 0;
+    public static boolean isValidFor(int slot, ItemStack stack) {
+        return slot == FILTER_SLOT ? stack.is(CustomTags.ASPECT_CRYSTALS) :
+                stack.getItem() instanceof EnchantedFilterItem;
     }
 
     public @Nullable Aspect getFilter() {
         return AspectFilter.of(inventory.getStackInSlot(FILTER_SLOT));
     }
 
-    public int drawAmount() {
-        return drawAmount(upgradeLevel(UpgradeKind.EFFICIENCY));
+    public int efficiency() {
+        return EnchantedFilterItem.efficiencyOf(inventory.getStackInSlot(UPGRADE_SLOT));
     }
 
-    public static int drawAmount(int efficiencyLevel) {
-        return Math.min(CAPACITY, 1 + efficiencyLevel);
+    public int speed() {
+        return EnchantedFilterItem.speedOf(inventory.getStackInSlot(UPGRADE_SLOT));
+    }
+
+    public int drawAmount() {
+        return drawAmount(efficiency());
+    }
+
+    public static int drawAmount(int efficiency) {
+        return Mth.clamp(BASE_DRAW + efficiency, 1, CAPACITY);
     }
 
     public int drawTicks() {
-        return drawTicks(upgradeLevel(UpgradeKind.SPEED));
+        return drawTicks(speed());
     }
 
-    public static int drawTicks(int speedLevel) {
-        AlchemyConfig config = ConfigModules.get(AlchemyConfig.class);
-        return switch (speedLevel) {
-            case 0 -> config.pumpTicks;
-            case 1 -> config.pumpSpeedUpgradeTicks;
-            default -> config.pumpSpeedUpgrade2Ticks;
-        };
+    public static int drawTicks(int speed) {
+        int ticks = ConfigModules.get(AlchemyConfig.class).pumpTicks;
+        return Math.max(1, Mth.ceil(ticks * Math.pow(2, -speed)));
     }
 
     public Direction getFacing() {
@@ -156,10 +120,29 @@ public class EssentiaPumpBlockEntity extends EssentiaPipeBlockEntity implements 
     @Override
     protected void tick() {
         super.tick();
+        if (++flowTicks >= 20) {
+            flowTicks = 0;
+            flowSecond = (flowSecond + 1) % flowBySecond.length;
+            flowBySecond[flowSecond] = 0;
+        }
         if (isEmpty() && --pumpCooldown <= 0) {
             pumpCooldown = drawTicks();
             draw();
         }
+    }
+
+    public int flowTenths() {
+        int total = 0;
+        for (int second = 0; second < flowBySecond.length; second++) {
+            if (second != flowSecond) {
+                total += flowBySecond[second];
+            }
+        }
+        return total * 10 / FLOW_SECONDS;
+    }
+
+    public int maxFlowTenths() {
+        return Math.round(drawAmount() * 200F / (drawTicks() + stepTicks() - 1));
     }
 
     void draw() {
@@ -179,6 +162,7 @@ public class EssentiaPumpBlockEntity extends EssentiaPipeBlockEntity implements 
                 int taken = room > 0 ? source.extract(aspect, room, false) : 0;
                 if (taken > 0) {
                     super.receive(aspect, taken, facing, false);
+                    flowBySecond[flowSecond] += taken;
                     return;
                 }
             }

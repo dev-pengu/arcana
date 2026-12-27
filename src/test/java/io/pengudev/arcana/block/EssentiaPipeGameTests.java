@@ -72,13 +72,13 @@ public class EssentiaPipeGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 20)
-    public static void itHoldsTwoUnitsOfOneAspect(GameTestHelper helper) {
+    public static void itHoldsAPipeFullOfOneAspect(GameTestHelper helper) {
         helper.setBlock(HIGH, ArcanaBlocks.ESSENTIA_PIPE.get());
         EssentiaPipeBlockEntity pipe = pipe(helper, HIGH);
         EssentiaHandler side = pipe.getCapability(EssentiaHandler.CAPABILITY, Direction.WEST).orElseThrow(
                 IllegalStateException::new);
-        check(helper, side.insert(ArcanaAspects.FIRE, 5, false) == EssentiaPipeBlockEntity.CAPACITY,
-                "takes 2 of 5");
+        check(helper, side.insert(ArcanaAspects.FIRE, EssentiaPipeBlockEntity.CAPACITY + 3, false) ==
+                EssentiaPipeBlockEntity.CAPACITY, "takes only a pipe full");
         check(helper, pipe.getTravel() == Direction.EAST, "travelling away from where it came in");
         check(helper, side.insert(ArcanaAspects.FIRE, 1, false) == 0, "no more when full");
         check(helper, side.extract(ArcanaAspects.FIRE, 1, false) == 0 && side.getAspects().isEmpty(),

@@ -3,6 +3,7 @@ package io.pengudev.arcana.integration.jei;
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectStack;
+import io.pengudev.arcana.client.gui.alchemy.AlembicScreen;
 import io.pengudev.arcana.common.menu.ArcaneCraftingTableMenu;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaMenus;
@@ -16,6 +17,7 @@ import io.pengudev.arcana.integration.recipeviewer.RecipeViewerKnowledge;
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +25,10 @@ import net.minecraft.world.item.ItemStack;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.gui.handlers.IGhostIngredientHandler;
+import mezz.jei.api.ingredients.ITypedIngredient;
 import mezz.jei.api.recipe.IRecipeManager;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IModIngredientRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
@@ -105,6 +110,41 @@ public class ArcanaJEIPlugin implements IModPlugin {
                 ArcaneCraftingTableMenu.GRID_END - ArcaneCraftingTableMenu.GRID_START,
                 ArcaneCraftingTableMenu.INVENTORY_START,
                 ArcaneCraftingTableMenu.HOTBAR_END - ArcaneCraftingTableMenu.INVENTORY_START);
+    }
+
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addGhostIngredientHandler(AlembicScreen.class, new AlembicFilterHandler());
+    }
+
+    /** Dragging an aspect onto an empty, unlocked alembic's tank locks it to that aspect. */
+    private static final class AlembicFilterHandler implements IGhostIngredientHandler<AlembicScreen> {
+
+        @Override
+        public <I> List<Target<I>> getTargetsTyped(AlembicScreen screen, ITypedIngredient<I> ingredient,
+                                                   boolean doStart) {
+            Rect2i area = screen.aspectDropArea();
+            if (area == null || ingredient.getIngredient(AspectIngredient.TYPE).isEmpty()) {
+                return List.of();
+            }
+            return List.of(new Target<>() {
+
+                @Override
+                public Rect2i getArea() {
+                    return area;
+                }
+
+                @Override
+                public void accept(I dropped) {
+                    if (dropped instanceof AspectStack stack) {
+                        screen.dropAspect(stack.getAspect());
+                    }
+                }
+            });
+        }
+
+        @Override
+        public void onComplete() {}
     }
 
     @Override

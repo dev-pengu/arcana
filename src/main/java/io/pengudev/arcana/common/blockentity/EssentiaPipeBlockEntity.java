@@ -52,9 +52,9 @@ import javax.annotation.ParametersAreNonnullByDefault;
  */
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
-public class EssentiaPipeBlockEntity extends BlockEntity {
+public class EssentiaPipeBlockEntity extends BlockEntity implements CuttablePipe {
 
-    public static final int CAPACITY = 4;
+    public static final int CAPACITY = 5;
     public static final int STEP_TICKS = 5;
 
     private static final Direction[] HORIZONTALS = { Direction.NORTH, Direction.EAST, Direction.SOUTH,
@@ -270,9 +270,25 @@ public class EssentiaPipeBlockEntity extends BlockEntity {
         return true;
     }
 
+    /** Its cut sides, a bit per side, see {@link CuttablePipe}. */
+    private int cut;
+
+    @Override
+    public boolean isCut(Direction side) {
+        return CuttablePipe.has(cut, side);
+    }
+
+    @Override
+    public void setCut(Direction side, boolean cut) {
+        this.cut = CuttablePipe.with(this.cut, side, cut);
+        changed(true);
+    }
+
+    /** Takes its contents and cut sides out, for the pipe that replaces it. */
     public CompoundTag takeContents() {
         CompoundTag tag = new CompoundTag();
         saveContents(tag);
+        tag.putByte(TAG, (byte) cut);
         aspect = Aspect.EMPTY;
         amount = 0;
         clogged = false;
@@ -282,6 +298,7 @@ public class EssentiaPipeBlockEntity extends BlockEntity {
 
     public void adoptContents(CompoundTag tag) {
         loadContents(tag);
+        cut = tag.getByte(TAG);
         changed(true);
     }
 
@@ -326,7 +343,7 @@ public class EssentiaPipeBlockEntity extends BlockEntity {
 
         @Override
         public int insert(Aspect aspect, int amount, boolean simulate) {
-            return receive(aspect, amount, side.getOpposite(), simulate);
+            return isCut(side) ? 0 : receive(aspect, amount, side.getOpposite(), simulate);
         }
 
         @Override
@@ -339,6 +356,9 @@ public class EssentiaPipeBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
         saveContents(tag);
+        if (cut != 0) {
+            tag.putByte(TAG, (byte) cut);
+        }
     }
 
     private void saveContents(CompoundTag tag) {
@@ -356,6 +376,7 @@ public class EssentiaPipeBlockEntity extends BlockEntity {
     public void load(CompoundTag tag) {
         super.load(tag);
         loadContents(tag);
+        cut = tag.getByte(TAG);
     }
 
     protected void loadContents(CompoundTag tag) {

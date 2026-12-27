@@ -6,10 +6,10 @@ import io.pengudev.arcana.common.block.EssentiaPipeBlock;
 import io.pengudev.arcana.common.block.EssentiaPumpBlock;
 import io.pengudev.arcana.common.blockentity.EssentiaPipeBlockEntity;
 import io.pengudev.arcana.common.blockentity.EssentiaPumpBlockEntity;
-import io.pengudev.arcana.common.blockentity.EssentiaPumpBlockEntity.UpgradeKind;
 import io.pengudev.arcana.common.blockentity.JarBlockEntity;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.common.registry.ArcanaItems;
 import io.pengudev.arcana.config.ConfigModules;
 import io.pengudev.arcana.config.module.AlchemyConfig;
 
@@ -18,6 +18,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -36,8 +37,6 @@ public class EssentiaPumpGameTests {
 
     private static final BlockPos SOURCE = new BlockPos(1, 2, 1);
     private static final BlockPos PUMP = SOURCE.above();
-
-    /** Glowstone and sugar stand in for the upgrades until they're decided. */
 
     private static <T extends BlockEntity> T at(GameTestHelper helper, BlockPos pos, Class<T> type) {
         BlockEntity found = helper.getBlockEntity(pos);
@@ -90,35 +89,69 @@ public class EssentiaPumpGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 20)
-    public static void upgradesMakeItFasterAndDrawMore(GameTestHelper helper) {
+    public static void enchantedFiltersChangeHowMuchAndHowOften(GameTestHelper helper) {
         placePump(helper, PUMP, Direction.UP);
         EssentiaPumpBlockEntity pump = at(helper, PUMP, EssentiaPumpBlockEntity.class);
-        AlchemyConfig config = ConfigModules.get(AlchemyConfig.class);
-        check(helper, pump.drawAmount() == 1 && pump.drawTicks() == config.pumpTicks, "slow with none");
-        check(helper, EssentiaPumpBlockEntity.drawAmount(1) == 2 && EssentiaPumpBlockEntity.drawAmount(2) == 3,
-                "each efficiency level draws one more unit");
-        check(helper, EssentiaPumpBlockEntity.drawAmount(3) == EssentiaPipeBlockEntity.CAPACITY,
-                "level 3 fills a pipe");
-        check(helper, UpgradeKind.EFFICIENCY.maxLevel() == 3 && UpgradeKind.SPEED.maxLevel() == 2, "levels");
-        check(helper, EssentiaPumpBlockEntity.drawTicks(1) == config.pumpSpeedUpgradeTicks &&
-                EssentiaPumpBlockEntity.drawTicks(2) == config.pumpSpeedUpgrade2Ticks, "each speed level");
+        int base = ConfigModules.get(AlchemyConfig.class).pumpTicks;
+        check(helper, pump.drawAmount() == 2 && pump.drawTicks() == base, "2 units every pumpTicks with none");
+
         ItemStackHandler slots = pump.getInventory();
+        slots.setStackInSlot(EssentiaPumpBlockEntity.UPGRADE_SLOT, new ItemStack(ArcanaItems.HAWTHORN_FILTER.get()));
+        check(helper, pump.drawAmount() == EssentiaPipeBlockEntity.CAPACITY && pump.drawTicks() == base * 2,
+                "hawthorn (+3 efficiency, -1 speed) fills a pipe, half as often");
+        slots.setStackInSlot(EssentiaPumpBlockEntity.UPGRADE_SLOT, new ItemStack(ArcanaItems.WILLOW_FILTER.get()));
+        check(helper, pump.drawAmount() == 1 && pump.drawTicks() == Mth.ceil(base / 8F),
+                "willow (-1 efficiency, +3 speed) draws 1, eight times as often");
+        slots.setStackInSlot(EssentiaPumpBlockEntity.UPGRADE_SLOT, new ItemStack(ArcanaItems.ARCANIUM_FILTER.get()));
+        check(helper, pump.drawAmount() == 3 && pump.drawTicks() == Mth.ceil(base / 2F),
+                "arcanium (+1, +1) draws 3, twice as often");
+
         check(helper, !slots.isItemValid(EssentiaPumpBlockEntity.FILTER_SLOT, new ItemStack(Items.DIRT)),
-                "the filter slot only takes aspect crystals");
-        check(helper, !slots.isItemValid(1, new ItemStack(Items.DIRT)), "upgrade slots only take upgrades");
-        check(helper, UpgradeKind.EFFICIENCY.levelOf(new ItemStack(Items.DIRT)) == 0, "dirt is no upgrade");
+                "the aspect slot only takes aspect crystals");
+        check(helper, !slots.isItemValid(EssentiaPumpBlockEntity.FILTER_SLOT,
+                new ItemStack(ArcanaItems.ARCANIUM_FILTER.get())), "not enchanted filters");
+        check(helper, !slots.isItemValid(EssentiaPumpBlockEntity.UPGRADE_SLOT, new ItemStack(Items.DIRT)),
+                "the filter slot only takes enchanted filters");
         check(helper, pump.getFilter() == null && AspectFilter.of(new ItemStack(Items.QUARTZ)) == null,
                 "with no crystal it lets any aspect through");
 
-        // No upgrade items exist yet: put stand-ins straight in to see it drops what it holds
-        slots.setStackInSlot(1, new ItemStack(Items.DIRT));
-        slots.setStackInSlot(2, new ItemStack(Items.STONE));
         helper.setBlock(PUMP, Blocks.AIR);
         check(helper, helper.getLevel().getEntitiesOfClass(ItemEntity.class,
-                new AABB(helper.absolutePos(PUMP)).inflate(2)).size() == 2,
-                "broken, it drops its upgrades");
+                new AABB(helper.absolutePos(PUMP)).inflate(2)).size() == 1,
+                "broken, it drops its filter");
         helper.killAllEntities();
         helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void itMeasuresItsFlow(GameTestHelper helper) {
+        helper.setBlock(SOURCE, ArcanaBlocks.JAR.get());
+        placePump(helper, PUMP, Direction.UP);
+        helper.setBlock(PUMP.above(), ArcanaBlocks.JAR.get());
+        at(helper, SOURCE, JarBlockEntity.class).setContents(ArcanaAspects.FIRE, 64);
+        EssentiaPumpBlockEntity pump = at(helper, PUMP, EssentiaPumpBlockEntity.class);
+        check(helper, pump.flowTenths() == 0, "no flow before it draws");
+        helper.succeedWhen(() -> check(helper, pump.flowTenths() > 0, "flow once it draws"));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void unhinderedItFlowsAtItsMost(GameTestHelper helper) {
+        helper.setBlock(SOURCE, ArcanaBlocks.CREATIVE_JAR.get());
+        at(helper, SOURCE, JarBlockEntity.class).setCreativeAspect(ArcanaAspects.FIRE);
+        placePump(helper, PUMP, Direction.UP);
+        helper.setBlock(PUMP.above(), ArcanaBlocks.ESSENTIA_PIPE.get());
+        helper.setBlock(PUMP.above().east(), ArcanaBlocks.ESSENTIA_PIPE.get());
+        helper.setBlock(PUMP.east(), ArcanaBlocks.VOID_JAR.get());
+        EssentiaPumpBlockEntity pump = at(helper, PUMP, EssentiaPumpBlockEntity.class);
+        pump.getInventory().setStackInSlot(EssentiaPumpBlockEntity.UPGRADE_SLOT,
+                new ItemStack(ArcanaItems.ARCANIUM_FILTER.get()));
+        // Long enough for five whole seconds of steady flow
+        helper.runAtTickTime(160, () -> {
+            int measured = pump.flowTenths();
+            int most = pump.maxFlowTenths();
+            check(helper, Math.abs(measured - most) <= 2, "measured " + measured + " near most " + most);
+            helper.succeed();
+        });
     }
 
     private static void check(GameTestHelper helper, boolean condition, String what) {

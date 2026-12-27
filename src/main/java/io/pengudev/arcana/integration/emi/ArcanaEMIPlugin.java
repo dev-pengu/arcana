@@ -1,5 +1,6 @@
 package io.pengudev.arcana.integration.emi;
 
+import io.pengudev.arcana.client.gui.alchemy.AlembicScreen;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaMenus;
 import io.pengudev.arcana.integration.recipeviewer.AlchemyRecipeView;
@@ -10,12 +11,15 @@ import io.pengudev.arcana.integration.recipeviewer.RecipeViewerKnowledge;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.Rect2i;
 
+import dev.emi.emi.api.EmiDragDropHandler;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.VanillaEmiRecipeCategories;
 import dev.emi.emi.api.stack.EmiStack;
+import dev.emi.emi.api.widget.Bounds;
 import dev.emi.emi.registry.EmiStackList;
 import dev.emi.emi.runtime.EmiReloadManager;
 import dev.emi.emi.search.EmiSearch;
@@ -49,6 +53,17 @@ public class ArcanaEMIPlugin implements EmiPlugin {
             RecipeViewerKnowledge.onKnowledgeChanged(EmiReloadBatcher::request);
         }
         RecipeViewerAspects.stacks().forEach(stack -> emiRegistry.addEmiStack(new AspectEmiStack(stack)));
+        // Dragging an aspect onto an empty, unlocked alembic's tank locks it to that aspect
+        emiRegistry.addDragDropHandler(AlembicScreen.class, new EmiDragDropHandler.BoundsBased<>((screen, add) -> {
+            Rect2i area = screen.aspectDropArea();
+            if (area != null) {
+                add.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()),
+                        ingredient -> ingredient.getEmiStacks().stream()
+                                .filter(AspectEmiStack.class::isInstance)
+                                .findFirst()
+                                .ifPresent(stack -> screen.dropAspect(((AspectEmiStack) stack).getAspect())));
+            }
+        }));
 
         emiRegistry.addCategory(AspectSourceEmiRecipe.CATEGORY);
         AspectSource.all().stream()

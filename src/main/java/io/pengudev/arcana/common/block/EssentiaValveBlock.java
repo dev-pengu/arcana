@@ -66,6 +66,10 @@ public class EssentiaValveBlock extends EssentiaControlPipeBlock {
         if (player.isShiftKeyDown()) {
             return InteractionResult.PASS;
         }
+        InteractionResult cut = cutWithWand(state, level, pos, hit);
+        if (cut != InteractionResult.PASS) {
+            return cut;
+        }
         if (!level.isClientSide) {
             toggle(state, level, pos, OPEN);
         }

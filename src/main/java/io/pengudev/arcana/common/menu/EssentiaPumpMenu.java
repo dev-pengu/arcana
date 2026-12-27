@@ -8,8 +8,10 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -25,37 +27,46 @@ import javax.annotation.ParametersAreNonnullByDefault;
 @ParametersAreNonnullByDefault
 public class EssentiaPumpMenu extends AbstractContainerMenu {
 
-    public static final int FILTER_X = 44;
-    public static final int UPGRADE_X = 98;
-    public static final int SLOT_Y = 35;
+    public static final int FRAME_HEIGHT = 84;
+    public static final int ASPECT_WIDGET_X = 48;
+    public static final int FILTER_WIDGET_X = 100;
+    public static final int WIDGET_Y = 18;
+    public static final int FILTER_X = ASPECT_WIDGET_X + 6;
+    public static final int UPGRADE_X = FILTER_WIDGET_X + 6;
+    public static final int SLOT_Y = WIDGET_Y + 6;
     public static final int SLOT_STEP = 18;
     public static final int INVENTORY_X = 8;
-    public static final int INVENTORY_Y = 84;
-    public static final int HOTBAR_Y = 142;
+    public static final int INVENTORY_Y = FRAME_HEIGHT + 9;
+    public static final int HOTBAR_Y = FRAME_HEIGHT + 67;
 
     private final ContainerLevelAccess access;
     private final @Nullable Block block;
+    /**
+     * Index 0: the pump's flow, see {@link EssentiaPumpBlockEntity#flowTenths()}; index 1: its most, see
+     * {@link EssentiaPumpBlockEntity#maxFlowTenths()}.
+     */
+    private final ContainerData data;
 
     public EssentiaPumpMenu(MenuType<?> type, int containerId, Inventory playerInventory, FriendlyByteBuf buf) {
-        this(type, containerId, playerInventory, new PumpSlots(), ContainerLevelAccess.NULL, null);
+        this(type, containerId, playerInventory, new PumpSlots(), ContainerLevelAccess.NULL, null,
+                new SimpleContainerData(2));
     }
 
     public EssentiaPumpMenu(int containerId, Inventory playerInventory, EssentiaPumpBlockEntity pump) {
         this(ArcanaMenus.ESSENTIA_PUMP.get(), containerId, playerInventory, pump.getInventory(),
                 ContainerLevelAccess.create(pump.getLevel(), pump.getBlockPos()),
-                pump.getBlockState().getBlock());
+                pump.getBlockState().getBlock(), new FlowData(pump));
     }
 
     private EssentiaPumpMenu(MenuType<?> type, int containerId, Inventory playerInventory, IItemHandler slots,
-                             ContainerLevelAccess access, @Nullable Block block) {
+                             ContainerLevelAccess access, @Nullable Block block, ContainerData data) {
         super(type, containerId);
         this.access = access;
         this.block = block;
+        this.data = data;
+        addDataSlots(data);
         addSlot(new SlotItemHandler(slots, EssentiaPumpBlockEntity.FILTER_SLOT, FILTER_X, SLOT_Y));
-        for (int i = 0; i < EssentiaPumpBlockEntity.SLOTS - EssentiaPumpBlockEntity.FIRST_UPGRADE_SLOT; i++) {
-            addSlot(new SlotItemHandler(slots, EssentiaPumpBlockEntity.FIRST_UPGRADE_SLOT + i,
-                    UPGRADE_X + i * SLOT_STEP, SLOT_Y));
-        }
+        addSlot(new SlotItemHandler(slots, EssentiaPumpBlockEntity.UPGRADE_SLOT, UPGRADE_X, SLOT_Y));
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
                 addSlot(new Slot(playerInventory, 9 + row * 9 + column, INVENTORY_X + column * SLOT_STEP,
@@ -67,6 +78,30 @@ public class EssentiaPumpMenu extends AbstractContainerMenu {
         }
     }
 
+    public int flowTenths() {
+        return data.get(0);
+    }
+
+    public int maxFlowTenths() {
+        return data.get(1);
+    }
+
+    private record FlowData(EssentiaPumpBlockEntity pump) implements ContainerData {
+
+        @Override
+        public int get(int index) {
+            return index == 0 ? pump.flowTenths() : pump.maxFlowTenths();
+        }
+
+        @Override
+        public void set(int index, int value) {}
+
+        @Override
+        public int getCount() {
+            return 2;
+        }
+    }
+
     private static final class PumpSlots extends ItemStackHandler {
 
         PumpSlots() {
@@ -75,7 +110,7 @@ public class EssentiaPumpMenu extends AbstractContainerMenu {
 
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
-            return EssentiaPumpBlockEntity.isValidFor(slot, stack, this);
+            return EssentiaPumpBlockEntity.isValidFor(slot, stack);
         }
 
         @Override

@@ -68,6 +68,12 @@ public class EssentiaConduitBlock extends EssentiaControlPipeBlock {
     @Override
     public InteractionResult useWand(BlockState state, Level level, BlockPos pos, Player player, ItemStack device,
                                      BlockHitResult hit) {
+        if (!player.isShiftKeyDown()) {
+            InteractionResult cut = cutWithWand(state, level, pos, hit);
+            if (cut != InteractionResult.PASS) {
+                return cut;
+            }
+        }
         if (!level.isClientSide) {
             if (player.isShiftKeyDown()) {
                 Direction next = Direction.from3DDataValue(state.getValue(FACING).get3DDataValue() + 1);

@@ -39,8 +39,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
  * the advanced network, and anything holding essentia.
  *
  * <p>
- * A casting device used on the arm facing a storage puts that side in extract mode, shown by a pump over the end,
- * or takes it out again.
+ * A casting device used sneaking on the arm facing a storage puts that side in extract mode, shown by a pump over the
+ * end, or takes it out again. Used without sneaking, it cuts the arm, as on any pipe.
  */
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
@@ -105,10 +105,10 @@ public class AdvancedEssentiaPipeBlock extends BaseEssentiaPipeBlock implements 
     @Override
     public InteractionResult useWand(BlockState state, Level level, BlockPos pos, Player player, ItemStack device,
                                      BlockHitResult hit) {
-        if (player.isShiftKeyDown()) {
-            return InteractionResult.PASS;
+        if (!player.isShiftKeyDown()) {
+            return cutWithWand(state, level, pos, hit);
         }
-        Direction side = clickedArm(state, level, pos, hit);
+        Direction side = storageArm(state, level, pos, hit);
         if (side == null) {
             return InteractionResult.PASS;
         }
@@ -121,7 +121,7 @@ public class AdvancedEssentiaPipeBlock extends BaseEssentiaPipeBlock implements 
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    private @Nullable Direction clickedArm(BlockState state, BlockGetter level, BlockPos pos, BlockHitResult hit) {
+    private @Nullable Direction storageArm(BlockState state, BlockGetter level, BlockPos pos, BlockHitResult hit) {
         Vec3 offset = hit.getLocation().subtract(Vec3.atCenterOf(pos));
         Direction along = Direction.getNearest(offset.x, offset.y, offset.z);
         if (facesStorage(state, level, pos, along)) {

@@ -2,11 +2,13 @@ package io.pengudev.arcana.common.registry;
 
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.common.block.AdvancedEssentiaPipeBlock;
+import io.pengudev.arcana.common.block.AlembicBlock;
 import io.pengudev.arcana.common.block.ArcanaLogBlock;
 import io.pengudev.arcana.common.block.ArcanaStandingSignBlock;
 import io.pengudev.arcana.common.block.ArcanaWallSignBlock;
 import io.pengudev.arcana.common.block.ArcanaWoodBlock;
 import io.pengudev.arcana.common.block.ArcaneCraftingTableBlock;
+import io.pengudev.arcana.common.block.AthanorBlock;
 import io.pengudev.arcana.common.block.AuraNodeBlock;
 import io.pengudev.arcana.common.block.CrucibleBlock;
 import io.pengudev.arcana.common.block.EssentiaConduitBlock;
@@ -151,6 +153,28 @@ public class ArcanaBlocks {
             .simpleItem()
             .register();
 
+    public static final BlockEntry<AlembicBlock> ALEMBIC = REGISTRATE
+            .block("alembic", AlembicBlock::new)
+            .initialProperties(() -> Blocks.IRON_BLOCK)
+            .properties(p -> p.mapColor(MapColor.STONE).noOcclusion().strength(3.0F).requiresCorrectToolForDrops())
+            .blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
+                    prov.models().getExistingFile(prov.modLoc("block/alembic"))))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .lang("Alembic")
+            .simpleItem()
+            .register();
+
+    public static final BlockEntry<AthanorBlock> ATHANOR = REGISTRATE
+            .block("athanor", AthanorBlock::new)
+            .initialProperties(() -> Blocks.FURNACE)
+            .properties(p -> p.mapColor(MapColor.NETHER).noOcclusion())
+            .blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(), state -> prov.models().getExistingFile(
+                    prov.modLoc(state.getValue(AthanorBlock.LIT) ? "block/athanor_lit" : "block/athanor"))))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .lang("Athanor")
+            .simpleItem()
+            .register();
+
     private static String crucibleModel(int water) {
         if (water == 0) {
             return "block/crucible";
@@ -172,7 +196,8 @@ public class ArcanaBlocks {
                 .properties(p -> p.mapColor(MapColor.NONE).noOcclusion().strength(0.3F).sound(ArcanaSounds.JAR)
                         .isValidSpawn((state, level, pos, entity) -> false)
                         .isRedstoneConductor((state, level, pos) -> false)
-                        .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false))
+                        .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false)
+                        .forceSolidOn())
                 .blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
                         prov.models().getExistingFile(prov.modLoc("block/" + ctx.getName()))))
                 .tag(BlockTags.MINEABLE_WITH_PICKAXE)
@@ -190,7 +215,7 @@ public class ArcanaBlocks {
     public static final BlockEntry<EssentiaPipeBlock> ESSENTIA_PIPE = REGISTRATE
             .block("essentia_pipe", EssentiaPipeBlock::new)
             .properties(p -> p.mapColor(MapColor.METAL).noOcclusion().strength(0.5F).sound(SoundType.METAL)
-                    .isRedstoneConductor((state, level, pos) -> false))
+                    .isRedstoneConductor((state, level, pos) -> false).forceSolidOn())
             .blockstate((ctx, prov) -> BlockModels.pipe(prov, ctx.get(), "block/pipe/essentia_pipe"))
             .tag(BlockTags.MINEABLE_WITH_PICKAXE)
             .lang("Essentia Pipe")
@@ -203,7 +228,7 @@ public class ArcanaBlocks {
     public static final BlockEntry<EssentiaWindowPipeBlock> ESSENTIA_WINDOW_PIPE = REGISTRATE
             .block("essentia_window_pipe", EssentiaWindowPipeBlock::new)
             .properties(p -> p.mapColor(MapColor.NONE).noOcclusion().strength(0.5F).sound(SoundType.GLASS)
-                    .isRedstoneConductor((state, level, pos) -> false))
+                    .isRedstoneConductor((state, level, pos) -> false).forceSolidOn())
             .blockstate((ctx, prov) -> BlockModels.pipe(prov, ctx.get(), "block/pipe/essentia_window_middle",
                     "block/pipe/essentia_window_side"))
             .tag(BlockTags.MINEABLE_WITH_PICKAXE)
@@ -216,7 +241,7 @@ public class ArcanaBlocks {
     public static final BlockEntry<AdvancedEssentiaPipeBlock> ADVANCED_ESSENTIA_PIPE = REGISTRATE
             .block("advanced_essentia_pipe", AdvancedEssentiaPipeBlock::new)
             .properties(p -> p.mapColor(MapColor.COLOR_PURPLE).noOcclusion().strength(0.5F).sound(SoundType.METAL)
-                    .isRedstoneConductor((state, level, pos) -> false))
+                    .isRedstoneConductor((state, level, pos) -> false).forceSolidOn())
             .tag(BlockTags.MINEABLE_WITH_PICKAXE)
             .blockstate((ctx, prov) -> BlockModels.advancedPipe(prov, ctx.get()))
             .lang("Advanced Essentia Pipe")
@@ -238,7 +263,7 @@ public class ArcanaBlocks {
         return REGISTRATE
                 .block(name, factory)
                 .properties(p -> p.mapColor(MapColor.METAL).noOcclusion().strength(0.5F).sound(SoundType.METAL)
-                        .isRedstoneConductor((state, level, pos) -> false))
+                        .isRedstoneConductor((state, level, pos) -> false).forceSolidOn())
                 .blockstate((ctx, prov) -> BlockModels.controlPipe(prov, ctx.get(), name))
                 .tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .lang(lang)
@@ -252,7 +277,7 @@ public class ArcanaBlocks {
     public static final BlockEntry<EssentiaPumpBlock> ESSENTIA_PUMP = REGISTRATE
             .block("essentia_pump", EssentiaPumpBlock::new)
             .properties(p -> p.mapColor(MapColor.METAL).noOcclusion().strength(0.5F).sound(SoundType.METAL)
-                    .isRedstoneConductor((state, level, pos) -> false))
+                    .isRedstoneConductor((state, level, pos) -> false).forceSolidOn())
             .blockstate((ctx, prov) -> BlockModels.pump(prov, ctx.get()))
             .tag(BlockTags.MINEABLE_WITH_PICKAXE)
             .lang("Essentia Pump")
