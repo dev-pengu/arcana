@@ -17,6 +17,8 @@ import net.minecraft.world.level.material.Fluid;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class CustomTags {
 
@@ -25,6 +27,16 @@ public class CustomTags {
     // ---------------------------------------------------------------------
     public static final TagKey<Item> MAGICAL_LOGS = createModItemTag("magical_logs");
     public static final TagKey<Item> GREATWOOD_LOGS = createModItemTag("greatwood_logs");
+    public static final TagKey<Item> ASPECT_CRYSTALS = createModItemTag("aspect_crystals");
+    public static final TagKey<Item> PUMP_EFFICIENCY_UPGRADES = createModItemTag("pump_upgrades/efficiency");
+    public static final List<TagKey<Item>> PUMP_EFFICIENCY_LEVELS = List.of(
+            createModItemTag("pump_upgrades/efficiency/level_1"),
+            createModItemTag("pump_upgrades/efficiency/level_2"),
+            createModItemTag("pump_upgrades/efficiency/level_3"));
+    public static final TagKey<Item> PUMP_SPEED_UPGRADES = createModItemTag("pump_upgrades/speed");
+    public static final List<TagKey<Item>> PUMP_SPEED_LEVELS = List.of(
+            createModItemTag("pump_upgrades/speed/level_1"),
+            createModItemTag("pump_upgrades/speed/level_2"));
 
     // Integrations
     public static final TagKey<Item> CURIOS_HEAD = createModIntegrationItemTag(ModIntegration.CURIOS, "head");

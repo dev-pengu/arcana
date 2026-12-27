@@ -4,16 +4,22 @@ import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.common.blockentity.AuraNodeBlockEntity;
 import io.pengudev.arcana.common.blockentity.CrucibleBlockEntity;
+import io.pengudev.arcana.common.blockentity.EssentiaPipeBlockEntity;
 import io.pengudev.arcana.common.blockentity.JarBlockEntity;
 import io.pengudev.arcana.common.item.ScanTargeting;
 import io.pengudev.arcana.common.item.ScannerItem;
+import io.pengudev.arcana.common.item.ScannerText;
 import io.pengudev.arcana.common.node.NodeSight;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.client.gui.overlay.ForgeGui;
+
+import org.jetbrains.annotations.Nullable;
 
 public final class GogglesOverlay {
 
@@ -30,21 +36,32 @@ public final class GogglesOverlay {
         }
         AuraNodeBlockEntity node = NodeSight.lookedAt(player, ScanTargeting.RANGE);
         if (node == null) {
-            if (minecraft.hitResult instanceof BlockHitResult hit && minecraft.level != null &&
-                    minecraft.level.getBlockEntity(hit.getBlockPos()) instanceof CrucibleBlockEntity crucible &&
-                    !crucible.getAspects().isEmpty()) {
-                ScannerOverlay.renderAspects(graphics, minecraft.font, crucible.getBlockState().getBlock().getName(),
-                        crucible.getAspects(), width / 2, height / 2);
-            } else if (minecraft.hitResult instanceof BlockHitResult hit && minecraft.level != null &&
-                    minecraft.level.getBlockEntity(hit.getBlockPos()) instanceof JarBlockEntity jar &&
-                    !jar.isEmpty()) {
-                        ScannerOverlay.renderAspects(graphics, minecraft.font, jar.getBlockState().getBlock().getName(),
-                                AspectList.of(new AspectStack(jar.getAspect(), jar.getAmount())), width / 2,
-                                height / 2);
-                    }
+            if (minecraft.hitResult instanceof BlockHitResult hit && minecraft.level != null) {
+                renderContents(graphics, minecraft, minecraft.level.getBlockEntity(hit.getBlockPos()), width / 2,
+                        height / 2);
+            }
             return;
         }
         ScannerOverlay.renderNode(graphics, minecraft.font, node, ScanTargeting.nodeName(node), width / 2,
                 height / 2);
+    }
+
+    private static void renderContents(GuiGraphics graphics, Minecraft minecraft, @Nullable BlockEntity looked,
+                                       int centreX, int centreY) {
+        Component name;
+        AspectList contents;
+        if (looked instanceof CrucibleBlockEntity crucible && !crucible.getAspects().isEmpty()) {
+            name = crucible.getBlockState().getBlock().getName();
+            contents = crucible.getAspects();
+        } else if (looked instanceof JarBlockEntity jar && !jar.isEmpty()) {
+            name = jar.getBlockState().getBlock().getName();
+            contents = AspectList.of(new AspectStack(jar.getAspect(), jar.getAmount()));
+        } else if (looked instanceof EssentiaPipeBlockEntity pipe && pipe.isClogged() && !pipe.isEmpty()) {
+            name = ScannerText.PIPE_CLOGGED.get();
+            contents = AspectList.of(new AspectStack(pipe.getAspect(), pipe.getAmount()));
+        } else {
+            return;
+        }
+        ScannerOverlay.renderAspects(graphics, minecraft.font, name, contents, centreX, centreY);
     }
 }

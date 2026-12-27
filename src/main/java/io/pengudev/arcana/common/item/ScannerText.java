@@ -36,6 +36,8 @@ public enum ScannerText implements LocalizationText {
     NODE_VIS("%s/%s"),
     /** Under the crosshair, for a node with no aspects left. */
     NODE_EMPTY("Empty"),
+    /** Under the crosshair, with goggles, for an essentia pipe whose essentia has nowhere to go. */
+    PIPE_CLOGGED("Clogged Essentia Pipe"),
     ;
 
     @Getter

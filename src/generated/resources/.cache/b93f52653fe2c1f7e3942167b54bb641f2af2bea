@@ -1,7 +1,13 @@
-// 1.20.1	2026-12-26T16:22:48.542596	Registrate Provider for arcana [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
+// 1.20.1	2026-12-26T23:04:35.056357	Registrate Provider for arcana [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
 5cf136bb67176eaffaa1242d9df239d5b3dbc7ad assets/arcana/blockstates/arcane_crafting_table.json
 061b1871a8dc3af5a0d53ce5e77dc5d9d4387d56 assets/arcana/blockstates/aura_node.json
+cd533ce2d365ab8f0afd986f1d0109fc7113226e assets/arcana/blockstates/creative_jar.json
 5860b14c91898e0a6ede8b8e05ffa5c71d0dc15d assets/arcana/blockstates/crucible.json
+d08413455b73b89d46f9404f1bfd2fe7ce47bdb7 assets/arcana/blockstates/essentia_conduit.json
+37c67d993d6ca9f800e6875764e8c19482b6f40a assets/arcana/blockstates/essentia_pipe.json
+fa106673c1411e5c986c7b4c433f879b4ceb94cc assets/arcana/blockstates/essentia_pump.json
+e95fb43044d442b79d800ce27db3fdff5049dc06 assets/arcana/blockstates/essentia_valve.json
+3bce5f3c70844709480a9708f8c19f9558daaaca assets/arcana/blockstates/essentia_window_pipe.json
 6163a28a794d7978eba8752c6e3b5883b4723d40 assets/arcana/blockstates/greatwood_door.json
 ea85e0da9bfc8ed6233dccb39a480a1b68db4df7 assets/arcana/blockstates/greatwood_leaves.json
 d45a4e57fa102ab4ee1b2d2941e6b403de9077e6 assets/arcana/blockstates/greatwood_log.json
@@ -22,8 +28,8 @@ c05d577619a9bca321588471dfcb7bd8c0aa48fb assets/arcana/blockstates/tainted_goo_g
 fa5a8adf3c3a47d2851a5129786a781f4573f3dc assets/arcana/blockstates/tainted_goo_liquid.json
 df0959d06b01140c8bf9002731264b948eca28c6 assets/arcana/blockstates/vacuum_jar.json
 a4bda70b9faf15646bd1fe58a9341fd1e7239111 assets/arcana/blockstates/void_jar.json
-a61c2ee77e49e597b4bdd03c379eb6617de9e4e4 assets/arcana/lang/en_ud.json
-d5eda1b7ffb3e26b5838fd5d52b0101615b799a1 assets/arcana/lang/en_us.json
+4c2d61d29cd9a047be5e9d9c372dd704dcd14cb2 assets/arcana/lang/en_ud.json
+6bfb650dadef4d1e1ea1547a23150e275e02e80e assets/arcana/lang/en_us.json
 af879fe2f1c14934ab0fecf03d903f8eb9ea06f8 assets/arcana/models/block/aura_node.json
 dc2ccf5a454c882f59de0e4a8be9f098db6e9f28 assets/arcana/models/block/greatwood_door_bottom_left.json
 10638ecc6a0b41e12ad3b213e6bc570eb184b4e4 assets/arcana/models/block/greatwood_door_bottom_left_open.json
@@ -98,6 +104,7 @@ ebbc4606de2a9d4cc4aabdc013285db7106f56ad assets/arcana/models/item/clay_staff_co
 ebbc4606de2a9d4cc4aabdc013285db7106f56ad assets/arcana/models/item/clay_wand_core.json
 34d56202f7f669ec583bbbf0b0e1e7e2780edc78 assets/arcana/models/item/completed_research_note.json
 ca4bbc7e6f243dd3bcc95e9f6882d4cb30b4c847 assets/arcana/models/item/copper_cap.json
+fb7499628324665b58dd43e9cfe3b2274d4e984c assets/arcana/models/item/creative_jar.json
 c53fec745a523491add05ed8ccd6330c8f8f6c02 assets/arcana/models/item/crimson_cloth_cap.json
 a00370a006cbd9a78371a678864ea34a364f8f33 assets/arcana/models/item/crucible.json
 e6b048eb65110dbde32e954ae7ecbc7d45c2857c assets/arcana/models/item/dair_staff_core.json
@@ -107,6 +114,11 @@ e6b048eb65110dbde32e954ae7ecbc7d45c2857c assets/arcana/models/item/dair_wand_cor
 8f131900b232d9016d852123e48d69d7333c836e assets/arcana/models/item/end_rod_staff_core.json
 8f131900b232d9016d852123e48d69d7333c836e assets/arcana/models/item/end_rod_wand_core.json
 66bcfe8b2bf5cdc859ba02f99e21869e02f07b10 assets/arcana/models/item/essence.json
+a307b313936916e72f5da6fd93398732658aaa1c assets/arcana/models/item/essentia_conduit.json
+62f97f5654b67f5488aebe6d92b0a11793e754a3 assets/arcana/models/item/essentia_pipe.json
+7ff2226d56b08495a172c3f75bfb35b1413dc7f9 assets/arcana/models/item/essentia_pump.json
+2693e846fbd2f8b8bf71956fdf5720ac0782b3ed assets/arcana/models/item/essentia_valve.json
+ea8641bf381361aa523558fbaf9265bd8561d0e2 assets/arcana/models/item/essentia_window_pipe.json
 b1d5090a3a1e9d4bdea061f64dffae7ec4bd3826 assets/arcana/models/item/eucalyptus_staff_core.json
 b1d5090a3a1e9d4bdea061f64dffae7ec4bd3826 assets/arcana/models/item/eucalyptus_wand_core.json
 9ced928efa718729a7c5b672f5a24c60cb00f8a7 assets/arcana/models/item/goggles_of_revealing.json
@@ -164,7 +176,13 @@ f72b064702e292435eef369b0705af7465cee7ea assets/arcana/models/item/stripped_grea
 4f812e3901287b880aa1f9e2adf17bd9b61f1da7 assets/arcana/models/item/void_cap.json
 a57fbcf19379c286db3e37c22a1436fcb5930751 assets/arcana/models/item/void_jar.json
 851e93f8947e14222b87ff28fbfacce1abd63aeb data/arcana/loot_tables/blocks/arcane_crafting_table.json
+55033675623b66c4d4e657c601ab080bb0595f4b data/arcana/loot_tables/blocks/creative_jar.json
 ec3d47c1500ef4c9296b83962e21315e14de9283 data/arcana/loot_tables/blocks/crucible.json
+c9e431010d598773eb9017d0afaa044ad73bd458 data/arcana/loot_tables/blocks/essentia_conduit.json
+3010a73628feaf14ea986c7bc4db2c2cc019f56d data/arcana/loot_tables/blocks/essentia_pipe.json
+d37601bbd156f6f914aeb1eaae686ca4d5bb8fba data/arcana/loot_tables/blocks/essentia_pump.json
+628991b540eb16e173739db5158919c6fbc3c996 data/arcana/loot_tables/blocks/essentia_valve.json
+f9914ec68eb25baa375fd2970cbf28694fa84afb data/arcana/loot_tables/blocks/essentia_window_pipe.json
 13cbf667c971b6f9992090dd8311509738a9e4ac data/arcana/loot_tables/blocks/greatwood_door.json
 5622c9d25e158610a34d19b267cb0ab21f4cf672 data/arcana/loot_tables/blocks/greatwood_leaves.json
 1c7923f1d6e6a57b13469404830d11102ff5bf72 data/arcana/loot_tables/blocks/greatwood_log.json
@@ -186,8 +204,16 @@ b5f0f4462a32f6e398879acead2e2e179fb21116 data/arcana/loot_tables/blocks/table.js
 d52ac67c7bd1af54ceafee444182c8ed07f4b420 data/arcana/tags/blocks/crucible_heat_sources.json
 35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/arcana/tags/blocks/hungry_node_immune.json
 87afe6bef4f3f78d24d1001ac9de03c6aa22437d data/arcana/tags/blocks/node_replaceable.json
+35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/arcana/tags/items/aspect_crystals.json
 3e1bb7883991d7623fc68e5092a3ebe8943855de data/arcana/tags/items/greatwood_logs.json
 3e1bb7883991d7623fc68e5092a3ebe8943855de data/arcana/tags/items/magical_logs.json
+a71840baab861298fddad26b8b7a8dcfa8c5c4a2 data/arcana/tags/items/pump_upgrades/efficiency.json
+35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/arcana/tags/items/pump_upgrades/efficiency/level_1.json
+35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/arcana/tags/items/pump_upgrades/efficiency/level_2.json
+35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/arcana/tags/items/pump_upgrades/efficiency/level_3.json
+e9f9b1b8b2df42dcb537d83db8a5692292898490 data/arcana/tags/items/pump_upgrades/speed.json
+35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/arcana/tags/items/pump_upgrades/speed/level_1.json
+35133e95f1c8fdd7a1c21afcc231fc0bffefb9a8 data/arcana/tags/items/pump_upgrades/speed/level_2.json
 deed72e6473b0a23150e226554c39ae38d4e5e75 data/curios/tags/items/head.json
 2bc088c3a3cb6466dd3dddcd597db9e284d34bc7 data/curios/tags/items/monocle.json
 c917b794f22e3b45f22ea5a01b70f9865fc2f364 data/minecraft/tags/blocks/leaves.json

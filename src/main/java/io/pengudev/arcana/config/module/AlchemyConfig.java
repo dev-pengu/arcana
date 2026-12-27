@@ -61,4 +61,27 @@ public class AlchemyConfig {
     @Configurable.Comment("How many units of essentia a vacuum or pressurized jar moves each time.")
     @Configurable.Range(min = 1, max = 64)
     public int jarTransferAmount = 4;
+
+    @Configurable
+    @Configurable.Comment("How many ticks pass between each time an essentia pump draws essentia from behind it.")
+    @Configurable.Range(min = 1, max = 1200)
+    public int pumpTicks = 20;
+
+    @Configurable
+    @Configurable.Comment("How many ticks pass between draws for an essentia pump with a level 1 speed upgrade.")
+    @Configurable.Range(min = 1, max = 1200)
+    public int pumpSpeedUpgradeTicks = 10;
+
+    @Configurable
+    @Configurable.Comment("How many ticks pass between draws for an essentia pump with a level 2 speed upgrade.")
+    @Configurable.Range(min = 1, max = 1200)
+    public int pumpSpeedUpgrade2Ticks = 5;
+
+    @Configurable
+    @Configurable.Comment({
+            "How many pipes away a vacuum jar draws essentia from: essentia it can take, in pipes within this many",
+            "of its top, heads for it."
+    })
+    @Configurable.Range(min = 1, max = 1024)
+    public int vacuumRange = 64;
 }

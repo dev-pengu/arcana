@@ -17,6 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import org.joml.Matrix4f;
 
 /**
  * Draws a jar's essentia as a block of fluid in the aspect's colour, as high as the jar is full, and its label: a
@@ -49,9 +50,41 @@ public class JarRenderer implements BlockEntityRenderer<JarBlockEntity> {
         if (fill > 0.001F && jar.getAspect() != Aspect.EMPTY) {
             renderFluid(jar.getAspect(), fill, pose, buffers, light);
         }
+        if (jar.isCreative()) {
+            renderShimmer(pose, buffers);
+        }
         Direction side = jar.getLabelSide();
         if (side != null) {
             renderLabel(jar.getLabelAspect(), side, pose, buffers, light);
+        }
+    }
+
+    private static void renderShimmer(PoseStack pose, MultiBufferSource buffers) {
+        VertexConsumer consumer = buffers.getBuffer(ShimmerRenderType.SHIMMER);
+        Matrix4f matrix = pose.last().pose();
+        float out = 0.002F;
+        shimmerBox(consumer, matrix, 3 * PX - out, -out, 3 * PX - out, 13 * PX + out, 12 * PX, 13 * PX + out);
+        shimmerBox(consumer, matrix, 5 * PX - out, 12 * PX, 5 * PX - out, 11 * PX + out, 14 * PX + out,
+                11 * PX + out);
+    }
+
+    private static void shimmerBox(VertexConsumer consumer, Matrix4f matrix, float x0, float y0, float z0, float x1,
+                                   float y1, float z1) {
+        float[][] faces = {
+                { x0, y0, z0, x0, y1, z0, x1, y1, z0, x1, y0, z0 }, // north
+                { x1, y0, z1, x1, y1, z1, x0, y1, z1, x0, y0, z1 }, // south
+                { x0, y0, z1, x0, y1, z1, x0, y1, z0, x0, y0, z0 }, // west
+                { x1, y0, z0, x1, y1, z0, x1, y1, z1, x1, y0, z1 }, // east
+                { x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0 }, // up
+                { x0, y0, z1, x0, y0, z0, x1, y0, z0, x1, y0, z1 }, // down
+        };
+        float[] us = { 0, 0, 1, 1 };
+        float[] vs = { 1, 0, 0, 1 };
+        for (float[] face : faces) {
+            for (int corner = 0; corner < 4; corner++) {
+                consumer.vertex(matrix, face[corner * 3], face[corner * 3 + 1], face[corner * 3 + 2])
+                        .uv(us[corner], vs[corner]).endVertex();
+            }
         }
     }
 

@@ -8,6 +8,7 @@ import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.common.block.JarBlock;
 import io.pengudev.arcana.common.block.TaintedGooBlock;
 import io.pengudev.arcana.common.blockentity.JarBlockEntity;
+import io.pengudev.arcana.common.menu.CreativeJarMenu;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaBlockEntities;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
@@ -19,11 +20,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -33,6 +36,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,9 +66,86 @@ public class JarGameTests {
     }
 
     @GameTest(template = "empty", timeoutTicks = 20)
+    public static void aJarItemsTooltipNamesItsEssentia(GameTestHelper helper) {
+        helper.setBlock(JAR, ArcanaBlocks.JAR.get());
+        jar(helper).setContents(ArcanaAspects.FIRE, 10);
+        ItemStack filled = new ItemStack(ArcanaBlocks.JAR.get());
+        BlockItem.setBlockEntityData(filled, ArcanaBlockEntities.JAR.get(), jar(helper).saveWithoutMetadata());
+        List<Component> tooltip = new ArrayList<>();
+        ArcanaBlocks.JAR.get().appendHoverText(filled, helper.getLevel(), tooltip, TooltipFlag.NORMAL);
+        check(helper, tooltip.size() == 1 &&
+                tooltip.get(0).getString().equals(ArcanaAspects.FIRE.getDescription().getString()), "names fire");
+        List<Component> empty = new ArrayList<>();
+        ArcanaBlocks.JAR.get().appendHoverText(new ItemStack(ArcanaBlocks.JAR.get()), helper.getLevel(), empty,
+                TooltipFlag.NORMAL);
+        check(helper, empty.isEmpty(), "an empty jar says nothing");
+        helper.succeed();
+    }
+
+    // Creative jars
+
+    private static Player creativePlayer(GameTestHelper helper) {
+        Player player = helper.makeMockSurvivalPlayer();
+        player.getAbilities().instabuild = true;
+        return player;
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void aCreativeJarIsAlwaysFull(GameTestHelper helper) {
+        helper.setBlock(JAR, ArcanaBlocks.CREATIVE_JAR.get());
+        JarBlockEntity jar = jar(helper);
+        check(helper, jar.extract(ArcanaAspects.FIRE, 5, Direction.UP, false) == 0, "nothing before it's chosen");
+        jar.setCreativeAspect(ArcanaAspects.FIRE);
+        check(helper, jar.extract(ArcanaAspects.FIRE, 50, Direction.UP, false) == 50, "gives what's asked");
+        check(helper, jar.extract(ArcanaAspects.FIRE, 50, Direction.UP, false) == 50, "and again");
+        check(helper, jar.getAmount() == EssentiaJar.CAPACITY, "and stays full");
+        check(helper, jar.insert(ArcanaAspects.FIRE, 7, Direction.UP, false) == 7, "takes its own and voids it");
+        check(helper, jar.getAmount() == EssentiaJar.CAPACITY, "still just full");
+        check(helper, jar.insert(ArcanaAspects.WATER, 7, Direction.UP, false) == 0, "but no other");
+        check(helper, jar.extract(ArcanaAspects.FIRE, 5, Direction.NORTH, false) == 0, "only from the top");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void aCreativeJarTakesNoLabelAndCannotBeDumped(GameTestHelper helper) {
+        helper.setBlock(JAR, ArcanaBlocks.CREATIVE_JAR.get());
+        JarBlockEntity jar = jar(helper);
+        jar.setCreativeAspect(ArcanaAspects.FIRE);
+        Player player = creativePlayer(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ArcanaItems.JAR_LABEL.get()));
+        click(helper, player, Direction.NORTH);
+        check(helper, !jar.hasLabel(), "no label");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setShiftKeyDown(true);
+        click(helper, player, Direction.NORTH);
+        check(helper, jar.getAmount() == EssentiaJar.CAPACITY, "not dumped");
+        check(helper, !(helper.getBlockState(JAR.above()).getBlock() instanceof TaintedGooBlock), "no goo");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void creativePlayersPickACreativeJarsAspect(GameTestHelper helper) {
+        helper.setBlock(JAR, ArcanaBlocks.CREATIVE_JAR.get());
+        JarBlockEntity jar = jar(helper);
+        Player creative = creativePlayer(helper);
+        CreativeJarMenu menu = new CreativeJarMenu(0, creative.getInventory(), jar);
+        check(helper, menu.clickMenuButton(creative, CreativeJarMenu.buttonFor(ArcanaAspects.WATER)), "picked");
+        check(helper, jar.getAspect() == ArcanaAspects.WATER && jar.getAmount() == EssentiaJar.CAPACITY,
+                "full of water");
+        Player survival = helper.makeMockSurvivalPlayer();
+        check(helper, !menu.clickMenuButton(survival, CreativeJarMenu.buttonFor(ArcanaAspects.FIRE)),
+                "survival players can't pick");
+        check(helper, jar.getAspect() == ArcanaAspects.WATER, "still water");
+        check(helper, menu.clickMenuButton(creative, CreativeJarMenu.EMPTY_BUTTON) && jar.isEmpty(), "emptied");
+        check(helper, !menu.clickMenuButton(creative, CreativeJarMenu.choices().size() + 1), "no such button");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
     public static void everyKindIsAJar(GameTestHelper helper) {
         for (Block block : List.of(ArcanaBlocks.JAR.get(), ArcanaBlocks.PRESSURE_JAR.get(),
-                ArcanaBlocks.SECURE_JAR.get(), ArcanaBlocks.VACUUM_JAR.get(), ArcanaBlocks.VOID_JAR.get())) {
+                ArcanaBlocks.SECURE_JAR.get(), ArcanaBlocks.VACUUM_JAR.get(), ArcanaBlocks.VOID_JAR.get(),
+                ArcanaBlocks.CREATIVE_JAR.get())) {
             helper.setBlock(JAR, block);
             check(helper, ArcanaAPI.get().alchemy().getJar(helper.getLevel(), helper.absolutePos(JAR)) != null,
                     block + " is a jar through the API");

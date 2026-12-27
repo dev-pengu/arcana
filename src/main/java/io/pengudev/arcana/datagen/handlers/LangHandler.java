@@ -2,6 +2,7 @@ package io.pengudev.arcana.datagen.handlers;
 
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.client.gui.arcanum.ArcanumGuiText;
+import io.pengudev.arcana.common.alchemy.AlchemyText;
 import io.pengudev.arcana.common.corruption.CorruptionText;
 import io.pengudev.arcana.common.item.EssenceItem;
 import io.pengudev.arcana.common.item.ScannerText;
@@ -56,6 +57,9 @@ public class LangHandler {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
         for (ScribingText text : ScribingText.values()) {
+            provider.add(text.getTranslationKey(), text.getEnglishText());
+        }
+        for (AlchemyText text : AlchemyText.values()) {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
         for (ScannerText text : ScannerText.values()) {

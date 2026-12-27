@@ -7,6 +7,8 @@ import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectList;
 import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.aspect.TickingAspect;
+import io.pengudev.arcana.common.alchemy.PipeNetworks;
+import io.pengudev.arcana.common.alchemy.VacuumRequests;
 import io.pengudev.arcana.common.block.JarBlock;
 import io.pengudev.arcana.common.block.JarType;
 import io.pengudev.arcana.common.registry.ArcanaBlockEntities;
@@ -63,6 +65,8 @@ public class JarBlockEntity extends BlockEntity implements EssentiaJar {
      * What Jars transfer to/from
      */
     private @Nullable LazyOptional<EssentiaHandler> above;
+    /** Vacuum jars: the pipe layout version the pipes were last marked toward this jar at. */
+    private long markedVersion = -1;
 
     private float shownAmount;
     private float lastShownAmount;
@@ -101,10 +105,17 @@ public class JarBlockEntity extends BlockEntity implements EssentiaJar {
         return amount <= 0;
     }
 
+    public boolean isCreative() {
+        return jarType.isCreative();
+    }
+
     @Override
     public boolean accepts(Aspect aspect, Direction side) {
         if (side != Direction.UP || aspect == Aspect.EMPTY) {
             return false;
+        }
+        if (isCreative()) {
+            return aspect == this.aspect;
         }
         if (labelAspect != null && labelAspect != aspect) {
             return false;
@@ -116,6 +127,9 @@ public class JarBlockEntity extends BlockEntity implements EssentiaJar {
     public int insert(Aspect aspect, int amount, Direction side, boolean simulate) {
         if (amount <= 0 || level == null || level.isClientSide || !accepts(aspect, side)) {
             return 0;
+        }
+        if (isCreative()) {
+            return amount;
         }
         int added = Math.min(amount, CAPACITY - this.amount);
         if (added > 0 && !simulate) {
@@ -136,7 +150,7 @@ public class JarBlockEntity extends BlockEntity implements EssentiaJar {
             return 0;
         }
         int taken = Math.min(amount, this.amount);
-        if (!simulate) {
+        if (!simulate && !isCreative()) {
             this.amount -= taken;
             if (this.amount == 0) {
                 this.aspect = Aspect.EMPTY;
@@ -147,7 +161,7 @@ public class JarBlockEntity extends BlockEntity implements EssentiaJar {
     }
 
     public boolean applyLabel(Direction side) {
-        if (hasLabel() || !side.getAxis().isHorizontal()) {
+        if (isCreative() || hasLabel() || !side.getAxis().isHorizontal()) {
             return false;
         }
         labelSide = side;
@@ -174,7 +188,7 @@ public class JarBlockEntity extends BlockEntity implements EssentiaJar {
     }
 
     public boolean dump() {
-        if (level == null || isEmpty()) {
+        if (level == null || isEmpty() || isCreative()) {
             return false;
         }
         if (!level.isClientSide) {
@@ -193,6 +207,12 @@ public class JarBlockEntity extends BlockEntity implements EssentiaJar {
         changed();
     }
 
+    public void setCreativeAspect(Aspect aspect) {
+        if (isCreative()) {
+            setContents(aspect, CAPACITY);
+        }
+    }
+
     public int comparatorSignal() {
         return isEmpty() ? 0 : Mth.ceil(amount * 15F / CAPACITY);
     }
@@ -200,6 +220,13 @@ public class JarBlockEntity extends BlockEntity implements EssentiaJar {
     public static void serverTick(Level level, BlockPos pos, BlockState state, JarBlockEntity jar) {
         if (!jar.jarType.isSecure() && jar.aspect instanceof TickingAspect ticking) {
             ticking.aspectTick(jar);
+        }
+        if (jar.jarType.getTransfer() == JarType.Transfer.PULL) {
+            long version = PipeNetworks.version(level);
+            if (jar.markedVersion != version) {
+                jar.markedVersion = version;
+                VacuumRequests.mark(level, pos, ConfigModules.get(AlchemyConfig.class).vacuumRange, version);
+            }
         }
         if (jar.jarType.getTransfer() != JarType.Transfer.NONE) {
             AlchemyConfig config = ConfigModules.get(AlchemyConfig.class);

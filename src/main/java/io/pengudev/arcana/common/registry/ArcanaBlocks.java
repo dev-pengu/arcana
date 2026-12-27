@@ -8,6 +8,12 @@ import io.pengudev.arcana.common.block.ArcanaWoodBlock;
 import io.pengudev.arcana.common.block.ArcaneCraftingTableBlock;
 import io.pengudev.arcana.common.block.AuraNodeBlock;
 import io.pengudev.arcana.common.block.CrucibleBlock;
+import io.pengudev.arcana.common.block.EssentiaConduitBlock;
+import io.pengudev.arcana.common.block.EssentiaControlPipeBlock;
+import io.pengudev.arcana.common.block.EssentiaPipeBlock;
+import io.pengudev.arcana.common.block.EssentiaPumpBlock;
+import io.pengudev.arcana.common.block.EssentiaValveBlock;
+import io.pengudev.arcana.common.block.EssentiaWindowPipeBlock;
 import io.pengudev.arcana.common.block.JarBlock;
 import io.pengudev.arcana.common.block.JarType;
 import io.pengudev.arcana.common.block.ResearchTableBlock;
@@ -15,6 +21,7 @@ import io.pengudev.arcana.common.block.TableBlock;
 import io.pengudev.arcana.common.block.TablePart;
 import io.pengudev.arcana.common.block.TaintedGooBlock;
 import io.pengudev.arcana.common.blockentity.JarBlockEntity;
+import io.pengudev.arcana.common.item.ShimmeringBlockItem;
 import io.pengudev.arcana.common.recipe.CustomTags;
 import io.pengudev.arcana.datagen.models.BlockModels;
 import io.pengudev.arcana.taint.GooForm;
@@ -37,6 +44,7 @@ import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.grower.OakTreeGrower;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.material.MapColor;
@@ -57,6 +65,7 @@ import net.minecraftforge.client.model.generators.ModelFile;
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.nullness.NonNullBiConsumer;
+import com.tterrag.registrate.util.nullness.NonNullFunction;
 
 import java.util.Locale;
 
@@ -153,9 +162,10 @@ public class ArcanaBlocks {
     public static final BlockEntry<JarBlock> SECURE_JAR = jar(JarType.SECURE);
     public static final BlockEntry<JarBlock> VACUUM_JAR = jar(JarType.VACUUM);
     public static final BlockEntry<JarBlock> VOID_JAR = jar(JarType.VOID);
+    public static final BlockEntry<JarBlock> CREATIVE_JAR = jar(JarType.CREATIVE);
 
     private static BlockEntry<JarBlock> jar(JarType type) {
-        return REGISTRATE
+        var builder = REGISTRATE
                 .block(type.getId(), p -> new JarBlock(p, type))
                 .initialProperties(() -> Blocks.GLASS)
                 .properties(p -> p.mapColor(MapColor.NONE).noOcclusion().strength(0.3F).sound(ArcanaSounds.JAR)
@@ -164,6 +174,7 @@ public class ArcanaBlocks {
                         .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false))
                 .blockstate((ctx, prov) -> prov.simpleBlock(ctx.get(),
                         prov.models().getExistingFile(prov.modLoc("block/" + ctx.getName()))))
+                .tag(BlockTags.MINEABLE_WITH_PICKAXE)
                 .loot((loot, block) -> loot.add(block, LootTable.lootTable().withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1))
                         .add(LootItem.lootTableItem(block).apply(CopyNbtFunction
@@ -171,10 +182,71 @@ public class ArcanaBlocks {
                                 .copy(JarBlockEntity.TAG_ASPECT, "BlockEntityTag." + JarBlockEntity.TAG_ASPECT)
                                 .copy(JarBlockEntity.TAG_AMOUNT, "BlockEntityTag." + JarBlockEntity.TAG_AMOUNT)
                                 .copy(JarBlockEntity.TAG_LABEL, "BlockEntityTag." + JarBlockEntity.TAG_LABEL))))))
-                .lang(type.getEnglishName())
-                .simpleItem()
+                .lang(type.getEnglishName());
+        return (type.isCreative() ? builder.item(ShimmeringBlockItem::new).build() : builder.simpleItem()).register();
+    }
+
+    public static final BlockEntry<EssentiaPipeBlock> ESSENTIA_PIPE = REGISTRATE
+            .block("essentia_pipe", EssentiaPipeBlock::new)
+            .properties(p -> p.mapColor(MapColor.METAL).noOcclusion().strength(0.5F).sound(SoundType.METAL)
+                    .isRedstoneConductor((state, level, pos) -> false))
+            .blockstate((ctx, prov) -> BlockModels.pipe(prov, ctx.get(), "block/pipe/essentia_pipe"))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .lang("Essentia Pipe")
+            .item()
+            .model((ctx, prov) -> prov.withExistingParent(ctx.getName(),
+                    prov.modLoc("block/pipe/essentia_pipe_inventory")))
+            .build()
+            .register();
+
+    public static final BlockEntry<EssentiaWindowPipeBlock> ESSENTIA_WINDOW_PIPE = REGISTRATE
+            .block("essentia_window_pipe", EssentiaWindowPipeBlock::new)
+            .properties(p -> p.mapColor(MapColor.NONE).noOcclusion().strength(0.5F).sound(SoundType.GLASS)
+                    .isRedstoneConductor((state, level, pos) -> false))
+            .blockstate((ctx, prov) -> BlockModels.pipe(prov, ctx.get(), "block/pipe/essentia_window_middle",
+                    "block/pipe/essentia_window_side"))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .lang("Essentia Window Pipe")
+            .item()
+            .model((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/essentia_tube_window")))
+            .build()
+            .register();
+
+    public static final BlockEntry<EssentiaValveBlock> ESSENTIA_VALVE = controlPipe("essentia_valve",
+            EssentiaValveBlock::new, "Essentia Valve");
+    public static final BlockEntry<EssentiaConduitBlock> ESSENTIA_CONDUIT = controlPipe("essentia_conduit",
+            EssentiaConduitBlock::new, "Essentia Conduit");
+
+    /** A valve or conduit: a cube on a pipe, with its own middle and inventory models and the pipe's arms. */
+    private static <T extends EssentiaControlPipeBlock> BlockEntry<T> controlPipe(String name,
+                                                                                  NonNullFunction<BlockBehaviour.Properties, T> factory,
+                                                                                  String lang) {
+        return REGISTRATE
+                .block(name, factory)
+                .properties(p -> p.mapColor(MapColor.METAL).noOcclusion().strength(0.5F).sound(SoundType.METAL)
+                        .isRedstoneConductor((state, level, pos) -> false))
+                .blockstate((ctx, prov) -> BlockModels.pipe(prov, ctx.get(), "block/pipe/" + name + "_middle",
+                        "block/pipe/essentia_pipe_side"))
+                .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+                .lang(lang)
+                .item()
+                .model((ctx, prov) -> prov.withExistingParent(ctx.getName(),
+                        prov.modLoc("block/pipe/" + name + "_inventory")))
+                .build()
                 .register();
     }
+
+    public static final BlockEntry<EssentiaPumpBlock> ESSENTIA_PUMP = REGISTRATE
+            .block("essentia_pump", EssentiaPumpBlock::new)
+            .properties(p -> p.mapColor(MapColor.METAL).noOcclusion().strength(0.5F).sound(SoundType.METAL)
+                    .isRedstoneConductor((state, level, pos) -> false))
+            .blockstate((ctx, prov) -> BlockModels.pump(prov, ctx.get()))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .lang("Essentia Pump")
+            .item()
+            .model((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/essentia_pump")))
+            .build()
+            .register();
 
     public static final BlockEntry<TaintedGooBlock> TAINTED_GOO_GAS = taintedGoo(GooForm.GAS, "Tainted Goo Gas");
     public static final BlockEntry<TaintedGooBlock> TAINTED_GOO_LIQUID = taintedGoo(GooForm.LIQUID,
