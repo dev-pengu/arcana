@@ -2,10 +2,13 @@ package io.pengudev.arcana.common.block;
 
 import io.pengudev.arcana.common.blockentity.AspectCrystallizerBlockEntity;
 import io.pengudev.arcana.common.registry.ArcanaBlockEntities;
+import io.pengudev.arcana.common.research.KnowledgeLocked;
+import io.pengudev.arcana.datagen.research.ResearchIds;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
@@ -44,7 +47,12 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
-public class AspectCrystallizerBlock extends BaseEntityBlock {
+public class AspectCrystallizerBlock extends BaseEntityBlock implements KnowledgeLocked {
+
+    @Override
+    public List<ResourceLocation> requiredKnowledge() {
+        return List.of(ResearchIds.Knowledge.ASPECT_CRYSTALLIZATION);
+    }
 
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 

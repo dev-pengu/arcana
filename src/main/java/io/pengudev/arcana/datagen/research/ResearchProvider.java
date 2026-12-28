@@ -98,6 +98,11 @@ public abstract class ResearchProvider implements DataProvider {
         return new KnowledgeBuilder(ResourceLocation.fromNamespaceAndPath(modId, path));
     }
 
+    /** Starts a knowledge file from a {@link ResourceLocation} */
+    protected KnowledgeBuilder knowledge(ResourceLocation rl) {
+        return new KnowledgeBuilder(rl);
+    }
+
     /** Starts a research tab file, {@code <modId>:<path>}. */
     protected TabBuilder tab(String path) {
         return new TabBuilder(ResourceLocation.fromNamespaceAndPath(modId, path));

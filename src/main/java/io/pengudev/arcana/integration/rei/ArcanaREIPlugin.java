@@ -9,6 +9,7 @@ import io.pengudev.arcana.integration.recipeviewer.AlchemyRecipeView;
 import io.pengudev.arcana.integration.recipeviewer.ArcaneRecipeView;
 import io.pengudev.arcana.integration.recipeviewer.AspectSource;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerAspects;
+import io.pengudev.arcana.integration.recipeviewer.RecipeViewerKnowledge;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -37,6 +38,8 @@ import me.shedaniel.rei.forge.REIPluginClient;
 import me.shedaniel.rei.plugin.common.BuiltinPlugin;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Stream;
 
 @REIPluginClient
@@ -47,17 +50,26 @@ public class ArcanaREIPlugin implements REIClientPlugin {
 
     @Override
     public void registerBasicEntryFiltering(BasicFilteringRule<?> rule) {
-        hidden = rule.hide(() -> RecipeViewerAspects.hiddenStacks().stream()
-                .<EntryStack<?>>map(stack -> EntryStack.of(AspectEntryDefinition.TYPE, stack))
-                .toList());
+        hidden = rule.hide(() -> {
+            List<EntryStack<?>> hide = new ArrayList<>();
+            RecipeViewerAspects.hiddenStacks()
+                    .forEach(stack -> hide.add(EntryStack.of(AspectEntryDefinition.TYPE, stack)));
+            if (!RecipeViewerKnowledge.knowsCrystallization()) {
+                RecipeViewerKnowledge.crystals().forEach(stack -> hide.add(EntryStacks.of(stack)));
+            }
+            return hide;
+        });
         if (!refresherAdded) {
             refresherAdded = true;
-            RecipeViewerAspects.onDiscoveriesChanged(() -> {
-                BasicFilteringRule.MarkDirty dirty = hidden;
-                if (dirty != null) {
-                    dirty.markDirty();
-                }
-            });
+            RecipeViewerAspects.onDiscoveriesChanged(ArcanaREIPlugin::refreshHidden);
+            RecipeViewerKnowledge.onKnowledgeChanged(ArcanaREIPlugin::refreshHidden);
+        }
+    }
+
+    private static void refreshHidden() {
+        BasicFilteringRule.MarkDirty dirty = hidden;
+        if (dirty != null) {
+            dirty.markDirty();
         }
     }
 

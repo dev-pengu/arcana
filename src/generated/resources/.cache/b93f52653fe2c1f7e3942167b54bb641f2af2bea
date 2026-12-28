@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-27T20:40:22.833907	Registrate Provider for arcana [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
+// 1.20.1	2026-12-27T21:23:08.560885	Registrate Provider for arcana [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
 c3be2c85496f56ecc8ee217ad9e90b863cfafe60 assets/arcana/blockstates/advanced_essentia_pipe.json
 4f0c62fad0bba308933a38c65569d289e56cfba2 assets/arcana/blockstates/alembic.json
 5cf136bb67176eaffaa1242d9df239d5b3dbc7ad assets/arcana/blockstates/arcane_crafting_table.json
@@ -32,8 +32,8 @@ c05d577619a9bca321588471dfcb7bd8c0aa48fb assets/arcana/blockstates/tainted_goo_g
 fa5a8adf3c3a47d2851a5129786a781f4573f3dc assets/arcana/blockstates/tainted_goo_liquid.json
 df0959d06b01140c8bf9002731264b948eca28c6 assets/arcana/blockstates/vacuum_jar.json
 a4bda70b9faf15646bd1fe58a9341fd1e7239111 assets/arcana/blockstates/void_jar.json
-6570ec295e895c128e885113fc602c8ccbda27de assets/arcana/lang/en_ud.json
-ef3d5606c7fe7c9b3cb45fafc6f05df41e19d007 assets/arcana/lang/en_us.json
+3aa02e2097357b8578730604fbf7319fbbcbc9e4 assets/arcana/lang/en_ud.json
+1306ee8a8e03c7eb6f82a1fccbf93483d7af7c67 assets/arcana/lang/en_us.json
 45ddc69a412ea1610ea7ccfd1b472d815112c555 assets/arcana/models/block/aspect_crystallizer.json
 af879fe2f1c14934ab0fecf03d903f8eb9ea06f8 assets/arcana/models/block/aura_node.json
 dc2ccf5a454c882f59de0e4a8be9f098db6e9f28 assets/arcana/models/block/greatwood_door_bottom_left.json

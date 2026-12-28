@@ -201,9 +201,11 @@ public class ArcanaJEIPlugin implements IModPlugin {
             refresherAdded = true;
             RecipeViewerAspects.onDiscoveriesChanged(ArcanaJEIPlugin::refreshAspects);
             RecipeViewerKnowledge.onKnowledgeChanged(ArcanaJEIPlugin::refreshRecipes);
+            RecipeViewerKnowledge.onKnowledgeChanged(ArcanaJEIPlugin::refreshCrystals);
         }
         refreshAspects();
         refreshRecipes();
+        refreshCrystals();
     }
 
     @Override
@@ -249,6 +251,24 @@ public class ArcanaJEIPlugin implements IModPlugin {
         }
         if (!showSources.isEmpty()) {
             manager.unhideRecipes(AspectSourceCategory.TYPE, showSources);
+        }
+    }
+
+    /** Takes crystals out of JEI's list until aspect crystallization is learned, and puts them back after. */
+    private static void refreshCrystals() {
+        IIngredientManager manager = ingredients;
+        if (manager == null) {
+            return;
+        }
+        List<ItemStack> listed = manager.getAllItemStacks().stream()
+                .filter(stack -> stack.is(ArcanaItems.ASPECT_CRYSTAL.get()))
+                .toList();
+        if (!RecipeViewerKnowledge.knowsCrystallization()) {
+            if (!listed.isEmpty()) {
+                manager.removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, listed);
+            }
+        } else if (listed.isEmpty()) {
+            manager.addIngredientsAtRuntime(VanillaTypes.ITEM_STACK, RecipeViewerKnowledge.crystals());
         }
     }
 

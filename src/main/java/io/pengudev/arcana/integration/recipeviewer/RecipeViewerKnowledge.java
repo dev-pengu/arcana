@@ -4,6 +4,9 @@ import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.ArcanaMod;
 import io.pengudev.arcana.common.recipe.RecipeKnowledge;
 import io.pengudev.arcana.common.recipe.arcane.ArcaneCrafting;
+import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.common.registry.ArcanaItems;
+import io.pengudev.arcana.common.research.KnowledgeLocks;
 import io.pengudev.arcana.recipe.AlchemyRecipe;
 import io.pengudev.arcana.recipe.ArcaneRecipe;
 import io.pengudev.arcana.research.Knowledge;
@@ -12,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -41,6 +45,22 @@ public final class RecipeViewerKnowledge {
     public static boolean knows(AlchemyRecipe recipe) {
         LocalPlayer player = Minecraft.getInstance().player;
         return player != null && RecipeKnowledge.knowsAll(player, recipe.knowledge());
+    }
+
+    /** Whether the player on this client has learned aspect crystallization, so that the viewers list crystals. */
+    public static boolean knowsCrystallization() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        return player != null && KnowledgeLocks.canUse(player, ArcanaBlocks.ASPECT_CRYSTALLIZER.get());
+    }
+
+    /** Whether the viewers hide the stack from their lists: a crystal, until aspect crystallization is learned. */
+    public static boolean isHidden(ItemStack stack) {
+        return stack.is(ArcanaItems.ASPECT_CRYSTAL.get()) && !knowsCrystallization();
+    }
+
+    /** Returns a crystal of every aspect, as the viewers list them once aspect crystallization is learned. */
+    public static List<ItemStack> crystals() {
+        return ArcanaItems.ASPECT_CRYSTAL.get().creativeTabStacks();
     }
 
     /**

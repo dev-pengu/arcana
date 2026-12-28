@@ -1,5 +1,6 @@
 package io.pengudev.arcana.block;
 
+import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.alchemy.EssentiaHandler;
 import io.pengudev.arcana.common.block.AspectCrystallizerBlock;
@@ -14,12 +15,15 @@ import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaItems;
 import io.pengudev.arcana.config.ConfigModules;
 import io.pengudev.arcana.config.module.AlchemyConfig;
+import io.pengudev.arcana.datagen.research.ResearchIds;
+import io.pengudev.arcana.research.Knowledge;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -28,8 +32,16 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+import com.mojang.authlib.GameProfile;
+
+import java.util.Objects;
+import java.util.UUID;
 
 /**
  * The aspect crystallizer: a tank of one aspect, filled by pipes, its essentia let out as goo when broken; and its
@@ -131,7 +143,7 @@ public class AspectCrystallizerGameTests {
     @GameTest(template = "empty", timeoutTicks = 20)
     public static void aCatalystGoesOnThePedestalByHandAndComesBackOff(GameTestHelper helper) {
         AspectCrystallizerBlockEntity crystallizer = place(helper);
-        Player player = helper.makeMockSurvivalPlayer();
+        Player player = player(helper, true);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT));
         helper.useBlock(CRYSTALLIZER, player);
         check(helper, crystallizer.getItem().isEmpty(), "not just any item");
@@ -149,6 +161,61 @@ public class AspectCrystallizerGameTests {
         check(helper, crystallizer.getItem().isEmpty(), "an empty hand takes it back");
         check(helper, player.getInventory().countItem(Items.QUARTZ) == 1, "into the player's inventory");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void aPlayerWhoHasntLearnedCrystallizationCantUseIt(GameTestHelper helper) {
+        AspectCrystallizerBlockEntity crystallizer = place(helper);
+        ServerPlayer player = (ServerPlayer) player(helper, false);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.QUARTZ, 3));
+        click(helper, player);
+        check(helper, crystallizer.getItem().isEmpty(), "no catalyst placed without the knowledge");
+        check(helper, player.getMainHandItem().getCount() == 3, "still in hand");
+
+        crystallizer.setItem(ArcanaItems.ASPECT_CRYSTAL.get().of(ArcanaAspects.AIR));
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        click(helper, player);
+        check(helper, !crystallizer.getItem().isEmpty(), "nor anything taken off");
+
+        ServerPlayer learned = (ServerPlayer) player(helper, true);
+        click(helper, learned);
+        check(helper, crystallizer.getItem().isEmpty(), "but a player who learned it can");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void aPlayerWhoHasntLearnedCrystallizationCanStillBuildAgainstIt(GameTestHelper helper) {
+        place(helper);
+        ServerPlayer player = (ServerPlayer) player(helper, false);
+        player.setShiftKeyDown(true);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STONE));
+        player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(CRYSTALLIZER)), Direction.UP,
+                        helper.absolutePos(CRYSTALLIZER), false));
+        helper.assertBlockPresent(Blocks.STONE, CRYSTALLIZER.above());
+        helper.succeed();
+    }
+
+    /** Right-clicks the crystallizer as a player does, through Forge's interaction events. */
+    private static void click(GameTestHelper helper, ServerPlayer player) {
+        player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(CRYSTALLIZER)), Direction.NORTH,
+                        helper.absolutePos(CRYSTALLIZER), false));
+    }
+
+    /**
+     * A survival player that can hold knowledge: a fake server player, as {@code makeMockServerPlayerInLevel} crashes
+     * under Forge 1.20.1.
+     */
+    private static Player player(GameTestHelper helper, boolean knowsCrystallization) {
+        ServerPlayer player = FakePlayerFactory.get(helper.getLevel(),
+                new GameProfile(UUID.randomUUID(), "arcana_test"));
+        if (knowsCrystallization) {
+            Knowledge knowledge = Objects.requireNonNull(ArcanaAPI.get().knowledge()
+                    .get(ResearchIds.Knowledge.ASPECT_CRYSTALLIZATION), "aspect crystallization isn't loaded");
+            ArcanaAPI.get().knowledge().forceUnlock(player, knowledge);
+        }
+        return player;
     }
 
     @GameTest(template = "empty", timeoutTicks = 60)

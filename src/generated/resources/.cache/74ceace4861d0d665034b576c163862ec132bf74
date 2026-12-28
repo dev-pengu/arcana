@@ -1,6 +1,7 @@
-// 1.20.1	2026-12-26T14:52:46.44702	Research: arcana
+// 1.20.1	2026-12-27T21:16:45.59295	Research: arcana
 46abe4fde65d90a28f60fb0cdb79fbf81955deb6 data/arcana/arcana/knowledge/alchemy.json
 5f8058d5ed09ef5c94a972755c903525adce7edb data/arcana/arcana/knowledge/arcane_crafting.json
+549d101a7f75b83257863078ab81816a2a68e31b data/arcana/arcana/knowledge/aspect_crystallization.json
 a1b3f37e7d9d50a71e88af6c1ffbca1280144391 data/arcana/arcana/knowledge/aspect_theory.json
 2bb7906fdc16694dfa440307053dfc128ed63638 data/arcana/arcana/knowledge/elemental_attunement.json
 4bff46b746adbd0016b4e2d2f897bbdfb3de5178 data/arcana/arcana/knowledge/glowing_dust.json

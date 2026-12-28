@@ -27,7 +27,8 @@ import dev.emi.emi.runtime.EmiReloadManager;
 import dev.emi.emi.search.EmiSearch;
 
 /**
- * Arcana's EMI plugin. Undiscovered aspects are kept out of EMI's list by
+ * Arcana's EMI plugin. Undiscovered aspects, and crystals until aspect crystallization is learned, are kept out of
+ * EMI's list by
  * {@link io.pengudev.arcana.mixins.compat.emi.EmiStackListMixin}, which this refreshes when
  * discoveries change. Arcane and alchemy recipes are added in full once researched, and until then locked, showing only
  * the result and the research that unlocks them; it reloads when the player's knowledge changes.
@@ -37,21 +38,30 @@ public class ArcanaEMIPlugin implements EmiPlugin {
 
     private static boolean refresherAdded;
 
-    /** Whether EMI should list the stack: anything but an aspect the player hasn't discovered. */
+    /**
+     * Whether EMI should list the stack: anything but an aspect the player hasn't discovered, or a crystal before
+     * aspect crystallization is learned.
+     */
     public static boolean isListed(EmiStack stack) {
-        return !(stack instanceof AspectEmiStack aspect) || RecipeViewerAspects.isShown(aspect.getAspect());
+        if (stack instanceof AspectEmiStack aspect) {
+            return RecipeViewerAspects.isShown(aspect.getAspect());
+        }
+        return !RecipeViewerKnowledge.isHidden(stack.getItemStack());
+    }
+
+    private static void refreshList() {
+        if (EmiReloadManager.isLoaded()) {
+            EmiStackList.bakeFiltered();
+            EmiSearch.update();
+        }
     }
 
     @Override
     public void register(EmiRegistry emiRegistry) {
         if (!refresherAdded) {
             refresherAdded = true;
-            RecipeViewerAspects.onDiscoveriesChanged(() -> {
-                if (EmiReloadManager.isLoaded()) {
-                    EmiStackList.bakeFiltered();
-                    EmiSearch.update();
-                }
-            });
+            RecipeViewerAspects.onDiscoveriesChanged(ArcanaEMIPlugin::refreshList);
+            RecipeViewerKnowledge.onKnowledgeChanged(ArcanaEMIPlugin::refreshList);
             RecipeViewerKnowledge.onKnowledgeChanged(EmiReloadBatcher::request);
         }
         RecipeViewerAspects.stacks().forEach(stack -> emiRegistry.addEmiStack(new AspectEmiStack(stack)));

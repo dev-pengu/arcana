@@ -202,6 +202,7 @@
   "arcana.device_effect.water_regen": "Slowly regenerates Aqua",
   "arcana.device_effect.wrench": "Rotates blocks when used while sneaking",
   "arcana.focus.wand_focus": "Wand Focus",
+  "arcana.knowledge.missing": "You lack the knowledge to understand the %s",
   "arcana.node.modifier.bright": "Bright",
   "arcana.node.modifier.fading": "Fading",
   "arcana.node.modifier.normal": "Normal",

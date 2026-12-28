@@ -13,6 +13,7 @@ import io.pengudev.arcana.common.node.ArcanaNodeTypes;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaMobEffects;
 import io.pengudev.arcana.common.registry.commands.CommandText;
+import io.pengudev.arcana.common.research.KnowledgeText;
 import io.pengudev.arcana.common.research.trigger.TriggerText;
 import io.pengudev.arcana.common.wand.ArcanaDeviceEffects;
 import io.pengudev.arcana.common.wand.ArcanaParts;
@@ -70,6 +71,9 @@ public class LangHandler {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
         for (CorruptionText text : CorruptionText.values()) {
+            provider.add(text.getTranslationKey(), text.getEnglishText());
+        }
+        for (KnowledgeText text : KnowledgeText.values()) {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
         for (WandText text : WandText.values()) {
