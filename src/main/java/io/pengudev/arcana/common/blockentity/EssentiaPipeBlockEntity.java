@@ -191,6 +191,11 @@ public class EssentiaPipeBlockEntity extends BlockEntity implements CuttablePipe
             if (isEmpty()) {
                 this.travel = travel;
                 cooldown = stepTicks();
+            } else if (this.travel == travel.getOpposite()) {
+                // Head on: it turns and goes the way the incoming essentia was going. Kept heading back where that
+                // came from, two pipes could hand the same essentia back and forth forever, neither emptying to
+                // pick a new way
+                this.travel = travel;
             }
             this.aspect = aspect;
             this.amount += taken;
@@ -244,6 +249,10 @@ public class EssentiaPipeBlockEntity extends BlockEntity implements CuttablePipe
                 amount = 0;
             } else if (!intoPipe) {
                 travel = side.getOpposite();
+            } else {
+                // The rest follows the part that left. Kept heading its old way, essentia that never empties out never
+                // picks a new way, and two pipes can swap part of it forever while the way on waits as a last resort
+                travel = side;
             }
             boolean wasClogged = clogged;
             clogged = false;
