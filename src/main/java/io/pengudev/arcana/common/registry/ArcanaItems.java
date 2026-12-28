@@ -7,14 +7,17 @@ import io.pengudev.arcana.common.item.CrystalItem;
 import io.pengudev.arcana.common.item.EnchantedFilterItem;
 import io.pengudev.arcana.common.item.EssenceItem;
 import io.pengudev.arcana.common.item.GogglesItem;
+import io.pengudev.arcana.common.item.JarLabelItem;
 import io.pengudev.arcana.common.item.MonocleItem;
+import io.pengudev.arcana.common.item.PhialItem;
 import io.pengudev.arcana.common.item.ResearchNoteItem;
 import io.pengudev.arcana.common.item.ScannerItem;
 import io.pengudev.arcana.common.item.ScribingToolsItem;
 import io.pengudev.arcana.common.recipe.CustomTags;
+import io.pengudev.arcana.datagen.PhialOverlayProvider;
 
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraftforge.client.model.generators.ItemModelBuilder;
 import net.minecraftforge.client.model.generators.ModelFile;
@@ -106,7 +109,7 @@ public class ArcanaItems {
             .lang("Completed Research Note")
             .register();
 
-    public static final ItemEntry<Item> JAR_LABEL = REGISTRATE.item("jar_label", Item::new)
+    public static final ItemEntry<JarLabelItem> JAR_LABEL = REGISTRATE.item("jar_label", JarLabelItem::new)
             .model((ctx, prov) -> prov.generated(ctx, prov.modLoc("item/label")))
             .lang("Jar Label")
             .register();
@@ -146,6 +149,22 @@ public class ArcanaItems {
             })
             .tag(CustomTags.ASPECT_CRYSTALS)
             .lang("Aspect Crystal")
+            .register();
+
+    public static final ItemEntry<PhialItem> PHIAL = REGISTRATE.item("phial", PhialItem::new)
+            .model((ctx, prov) -> {
+                ItemModelBuilder empty = prov.generated(ctx, prov.modLoc("item/empty_phial"));
+                for (int amount = 1; amount <= PhialItem.CAPACITY; amount++) {
+                    ResourceLocation overlay = PhialOverlayProvider.texture(amount);
+                    prov.existingFileHelper.trackGenerated(overlay, PackType.CLIENT_RESOURCES, ".png", "textures");
+                    ItemModelBuilder filled = prov.getBuilder("item/" + ctx.getName() + "/" + amount)
+                            .parent(new ModelFile.UncheckedModelFile("item/generated"))
+                            .texture("layer0", prov.modLoc("item/essentia_phial"))
+                            .texture("layer1", overlay);
+                    empty.override().predicate(PhialItem.AMOUNT_PROPERTY, amount).model(filled).end();
+                }
+            })
+            .lang("Empty Phial")
             .register();
 
     public static void init() {}

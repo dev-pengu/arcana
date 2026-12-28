@@ -1,6 +1,7 @@
 package io.pengudev.arcana.common.block;
 
 import io.pengudev.arcana.common.blockentity.AlembicBlockEntity;
+import io.pengudev.arcana.common.item.PhialItem;
 import io.pengudev.arcana.common.menu.AlembicMenu;
 import io.pengudev.arcana.common.registry.ArcanaBlockEntities;
 
@@ -58,6 +59,9 @@ public class AlembicBlock extends BaseEntityBlock {
                 alembic.release(alembic.aboveStack());
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (player.getItemInHand(hand).getItem() instanceof PhialItem) {
+            return InteractionResult.PASS;
         }
         if (player instanceof ServerPlayer serverPlayer) {
             NetworkHooks.openScreen(serverPlayer, alembic, AlembicMenu.opening(alembic));

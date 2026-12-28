@@ -2,12 +2,14 @@ package io.pengudev.arcana.integration.rei;
 
 import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.client.gui.alchemy.AlembicScreen;
+import io.pengudev.arcana.common.item.PhialItem;
 import io.pengudev.arcana.common.menu.ArcaneCraftingTableMenu;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaItems;
 import io.pengudev.arcana.integration.recipeviewer.AlchemyRecipeView;
 import io.pengudev.arcana.integration.recipeviewer.ArcaneRecipeView;
 import io.pengudev.arcana.integration.recipeviewer.AspectSource;
+import io.pengudev.arcana.integration.recipeviewer.FilteredLabelDisplays;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerAspects;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerKnowledge;
 
@@ -36,10 +38,12 @@ import me.shedaniel.rei.api.common.entry.type.EntryTypeRegistry;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import me.shedaniel.rei.forge.REIPluginClient;
 import me.shedaniel.rei.plugin.common.BuiltinPlugin;
+import me.shedaniel.rei.plugin.common.displays.crafting.DefaultShapelessDisplay;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 @REIPluginClient
@@ -75,7 +79,9 @@ public class ArcanaREIPlugin implements REIClientPlugin {
 
     @Override
     public void registerItemComparators(ItemComparatorRegistry registry) {
-        registry.registerNbt(ArcanaItems.ASPECT_CRYSTAL.get(), ArcanaItems.ESSENCE.get());
+        registry.registerNbt(ArcanaItems.ASPECT_CRYSTAL.get(), ArcanaItems.ESSENCE.get(),
+                ArcanaItems.JAR_LABEL.get());
+        registry.register((context, stack) -> Objects.hashCode(PhialItem.getAspect(stack)), ArcanaItems.PHIAL.get());
     }
 
     @Override
@@ -105,6 +111,7 @@ public class ArcanaREIPlugin implements REIClientPlugin {
     @Override
     public void registerDisplays(DisplayRegistry registry) {
         AspectSource.all().forEach(source -> registry.add(new AspectSourceDisplay(source)));
+        FilteredLabelDisplays.recipes().forEach(recipe -> registry.add(new DefaultShapelessDisplay(recipe)));
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null) {
             ArcaneRecipeView.all(level.getRecipeManager(), level.registryAccess())

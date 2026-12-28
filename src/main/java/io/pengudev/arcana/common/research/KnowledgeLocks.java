@@ -58,6 +58,14 @@ public final class KnowledgeLocks {
         }
     }
 
+    public static boolean check(Player player, Object blockOrItem, Component name) {
+        if (canUse(player, blockOrItem)) {
+            return true;
+        }
+        tell(player, name);
+        return false;
+    }
+
     private static void tell(Player player, Component name) {
         if (!player.level().isClientSide) {
             player.displayClientMessage(KnowledgeText.MISSING.text(name), true);

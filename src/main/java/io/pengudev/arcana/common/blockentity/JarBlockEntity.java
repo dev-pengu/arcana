@@ -161,11 +161,15 @@ public class JarBlockEntity extends BlockEntity implements EssentiaJar {
     }
 
     public boolean applyLabel(Direction side) {
-        if (isCreative() || hasLabel() || !side.getAxis().isHorizontal()) {
+        return applyLabel(side, null);
+    }
+
+    public boolean applyLabel(Direction side, @Nullable Aspect filter) {
+        if (isCreative() || hasLabel() || !side.getAxis().isHorizontal() || filter != null && !isEmpty()) {
             return false;
         }
         labelSide = side;
-        labelAspect = isEmpty() ? null : aspect;
+        labelAspect = filter != null ? filter : isEmpty() ? null : aspect;
         changed();
         return true;
     }

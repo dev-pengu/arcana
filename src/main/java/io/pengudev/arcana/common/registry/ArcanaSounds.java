@@ -21,6 +21,7 @@ public class ArcanaSounds {
     public static final RegistryEntry<SoundEvent> JAR_BREAK = sound("jar_break");
     public static final RegistryEntry<SoundEvent> JAR_STEP = sound("jar_step");
     public static final RegistryEntry<SoundEvent> JAR_PLACE = sound("jar_place");
+    public static final RegistryEntry<SoundEvent> PHIAL_CORKPOP = sound("phial_corkpop");
 
     /** Essentia jars: glass with their own break, step and place sounds. */
     public static final SoundType JAR = new ForgeSoundType(1.0F, 1.0F, JAR_BREAK, JAR_STEP, JAR_PLACE, JAR_STEP,

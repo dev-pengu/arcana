@@ -1,0 +1,56 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "arcana:item/phial/1",
+      "predicate": {
+        "arcana:phial_amount": 1.0
+      }
+    },
+    {
+      "model": "arcana:item/phial/2",
+      "predicate": {
+        "arcana:phial_amount": 2.0
+      }
+    },
+    {
+      "model": "arcana:item/phial/3",
+      "predicate": {
+        "arcana:phial_amount": 3.0
+      }
+    },
+    {
+      "model": "arcana:item/phial/4",
+      "predicate": {
+        "arcana:phial_amount": 4.0
+      }
+    },
+    {
+      "model": "arcana:item/phial/5",
+      "predicate": {
+        "arcana:phial_amount": 5.0
+      }
+    },
+    {
+      "model": "arcana:item/phial/6",
+      "predicate": {
+        "arcana:phial_amount": 6.0
+      }
+    },
+    {
+      "model": "arcana:item/phial/7",
+      "predicate": {
+        "arcana:phial_amount": 7.0
+      }
+    },
+    {
+      "model": "arcana:item/phial/8",
+      "predicate": {
+        "arcana:phial_amount": 8.0
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "arcana:item/empty_phial"
+  }
+}

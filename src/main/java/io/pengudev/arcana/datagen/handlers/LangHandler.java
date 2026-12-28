@@ -6,6 +6,8 @@ import io.pengudev.arcana.common.alchemy.AlchemyText;
 import io.pengudev.arcana.common.corruption.CorruptionText;
 import io.pengudev.arcana.common.item.CrystalItem;
 import io.pengudev.arcana.common.item.EssenceItem;
+import io.pengudev.arcana.common.item.JarLabelItem;
+import io.pengudev.arcana.common.item.PhialItem;
 import io.pengudev.arcana.common.item.ScannerText;
 import io.pengudev.arcana.common.item.ScribingText;
 import io.pengudev.arcana.common.item.WandText;
@@ -92,6 +94,10 @@ public class LangHandler {
         provider.add(EssenceItem.UNKNOWN_KEY, "Essence of ???");
         provider.add(CrystalItem.NAMED_KEY, "%s Crystal");
         provider.add(CrystalItem.UNKNOWN_KEY, "Unknown Crystal");
+        provider.add(PhialItem.NAMED_KEY, "Phial of %s");
+        provider.add(JarLabelItem.NAMED_KEY, "%s Jar Label");
+        provider.add(JarLabelItem.UNKNOWN_KEY, "Unknown Jar Label");
+        provider.add(PhialItem.UNKNOWN_KEY, "Phial of Unknown");
         provider.add("death.attack.arcana.hungry_node", "%1$s was devoured by a hungry node");
         provider.add("death.attack.arcana.hungry_node.player",
                 "%1$s was devoured by a hungry node while fighting %2$s");

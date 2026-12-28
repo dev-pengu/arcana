@@ -39,6 +39,7 @@ public final class DatapackData {
         e.getGenerator().addProvider(e.includeServer(), new ArcanaResearchProvider(output));
         e.getGenerator().addProvider(e.includeServer(), new ArcanaWorldgenProvider(output, e.getLookupProvider()));
         e.getGenerator().addProvider(e.includeServer(), new CuriosSlotsProvider(output));
+        e.getGenerator().addProvider(e.includeClient(), new PhialOverlayProvider(output));
         e.getGenerator().addProvider(e.includeServer(),
                 new ArcanaBiomeTagsProvider(output, e.getLookupProvider(), e.getExistingFileHelper()));
     }

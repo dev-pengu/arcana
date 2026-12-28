@@ -3,7 +3,9 @@ package io.pengudev.arcana.common.block;
 import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.client.gui.AspectDisplay;
+import io.pengudev.arcana.common.alchemy.AlchemyText;
 import io.pengudev.arcana.common.blockentity.JarBlockEntity;
+import io.pengudev.arcana.common.item.JarLabelItem;
 import io.pengudev.arcana.common.menu.CreativeJarMenu;
 import io.pengudev.arcana.common.registry.ArcanaBlockEntities;
 import io.pengudev.arcana.common.registry.ArcanaItems;
@@ -86,8 +88,15 @@ public class JarBlock extends BaseEntityBlock {
             if (jar.hasLabel()) {
                 return InteractionResult.PASS;
             }
+            Aspect filter = JarLabelItem.getAspect(held);
+            if (filter != null && !jar.isEmpty()) {
+                if (!level.isClientSide) {
+                    player.displayClientMessage(AlchemyText.FILTERED_LABEL_NEEDS_EMPTY_JAR.text(), true);
+                }
+                return InteractionResult.sidedSuccess(level.isClientSide);
+            }
             if (!level.isClientSide) {
-                jar.applyLabel(labelSide(hit.getDirection(), player));
+                jar.applyLabel(labelSide(hit.getDirection(), player), filter);
                 if (!player.getAbilities().instabuild) {
                     held.shrink(1);
                 }

@@ -1,4 +1,4 @@
-// 1.20.1	2026-12-27T21:23:08.560885	Registrate Provider for arcana [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
+// 1.20.1	2026-12-27T23:36:46.676886	Registrate Provider for arcana [Recipes, Advancements, Loot Tables, Tags (blocks), Tags (items), Tags (fluids), Tags (entity_types), generic_server_provider, Blockstates, Item models, Lang (en_us/en_ud), generic_client_provider]
 c3be2c85496f56ecc8ee217ad9e90b863cfafe60 assets/arcana/blockstates/advanced_essentia_pipe.json
 4f0c62fad0bba308933a38c65569d289e56cfba2 assets/arcana/blockstates/alembic.json
 5cf136bb67176eaffaa1242d9df239d5b3dbc7ad assets/arcana/blockstates/arcane_crafting_table.json
@@ -32,8 +32,8 @@ c05d577619a9bca321588471dfcb7bd8c0aa48fb assets/arcana/blockstates/tainted_goo_g
 fa5a8adf3c3a47d2851a5129786a781f4573f3dc assets/arcana/blockstates/tainted_goo_liquid.json
 df0959d06b01140c8bf9002731264b948eca28c6 assets/arcana/blockstates/vacuum_jar.json
 a4bda70b9faf15646bd1fe58a9341fd1e7239111 assets/arcana/blockstates/void_jar.json
-3aa02e2097357b8578730604fbf7319fbbcbc9e4 assets/arcana/lang/en_ud.json
-1306ee8a8e03c7eb6f82a1fccbf93483d7af7c67 assets/arcana/lang/en_us.json
+b169f9ce4d0b9d5a4c6363a525804936ea5a2701 assets/arcana/lang/en_ud.json
+43428191448bbb4286b7af90d08a03dd53adae3f assets/arcana/lang/en_us.json
 45ddc69a412ea1610ea7ccfd1b472d815112c555 assets/arcana/models/block/aspect_crystallizer.json
 af879fe2f1c14934ab0fecf03d903f8eb9ea06f8 assets/arcana/models/block/aura_node.json
 dc2ccf5a454c882f59de0e4a8be9f098db6e9f28 assets/arcana/models/block/greatwood_door_bottom_left.json
@@ -202,6 +202,15 @@ df8b4e77ef4f777bbdaa96eaa46b02dc26b04ce1 assets/arcana/models/item/mundane_wood_
 3bacf1e427887d2ca27f1d8ac807af5e2f5d0878 assets/arcana/models/item/netherite_cap.json
 49e7c18cc8230c40dc2ffcd422c5a0a25173897a assets/arcana/models/item/obsidian_staff_core.json
 49e7c18cc8230c40dc2ffcd422c5a0a25173897a assets/arcana/models/item/obsidian_wand_core.json
+b6a69f39e8d8415394058aa5027d44550568547a assets/arcana/models/item/phial.json
+7827f1c7fbfdceb804634482ee8433afe21c444e assets/arcana/models/item/phial/1.json
+0f8a54a06e5eddc2b0d177b33d3dbf8dc1ab70b4 assets/arcana/models/item/phial/2.json
+8dfb3f99fb037a7d5d08b3b2df5fd5e32630492d assets/arcana/models/item/phial/3.json
+f23847905b2aea76f38b7bfacec8d76b9ebf8d49 assets/arcana/models/item/phial/4.json
+e008b3a56abafbee08d8b02de8cca5c9df32480c assets/arcana/models/item/phial/5.json
+7942b50aa0eda7608bc44857ff9b8919873832a1 assets/arcana/models/item/phial/6.json
+1915710464e71ab7c494a6fbccc50993e6f44015 assets/arcana/models/item/phial/7.json
+799490c8e6f70394aa0bc0442bad4a320f773100 assets/arcana/models/item/phial/8.json
 12edbef20df24d7a7f8b6855954570b43e13146e assets/arcana/models/item/pressure_jar.json
 91cce84a198cedae6c59a1aacf8f81f0a9430f1a assets/arcana/models/item/prismarine_cap.json
 5d54834ae7b72547830daf3709a0e1782b51e2a0 assets/arcana/models/item/quartz_cap.json

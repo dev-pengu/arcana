@@ -15,6 +15,7 @@ import io.pengudev.arcana.client.render.NodeTextures;
 import io.pengudev.arcana.common.item.ArcanumItem;
 import io.pengudev.arcana.common.item.CrystalItem;
 import io.pengudev.arcana.common.item.EssenceItem;
+import io.pengudev.arcana.common.item.PhialItem;
 import io.pengudev.arcana.common.item.ScannerItem;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaItems;
@@ -53,6 +54,8 @@ public class ClientProxy {
                 (stack, level, entity, seed) -> ScannerItem.isScanning(stack, entity) ? 1 : 0));
         e.enqueueWork(() -> ItemProperties.register(ArcanaItems.ASPECT_CRYSTAL.get(), CrystalItem.TEXTURE_PROPERTY,
                 (stack, level, entity, seed) -> CrystalItem.textureNumber(stack)));
+        e.enqueueWork(() -> ItemProperties.register(ArcanaItems.PHIAL.get(), PhialItem.AMOUNT_PROPERTY,
+                (stack, level, entity, seed) -> PhialItem.shownAmount(stack)));
         e.enqueueWork(() -> Sheets.addWoodType(ArcanaBlocks.GREATWOOD_TYPE));
         e.enqueueWork(() -> {
             RecipeDisplays.postRegisterEvent();
@@ -88,6 +91,7 @@ public class ClientProxy {
     public void registerItemColors(RegisterColorHandlersEvent.Item e) {
         e.register((stack, layer) -> layer == 0 ? EssenceItem.color(stack) : -1, ArcanaItems.ESSENCE.get());
         e.register(CrystalItem::color, ArcanaItems.ASPECT_CRYSTAL.get());
+        e.register(PhialItem::color, ArcanaItems.PHIAL.get());
     }
 
     @SubscribeEvent

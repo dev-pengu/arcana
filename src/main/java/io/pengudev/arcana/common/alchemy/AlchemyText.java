@@ -66,6 +66,10 @@ public enum AlchemyText implements LocalizationText {
     CRYSTALLIZER_WAITING("Waiting for %s essentia"),
     /** On the creative jar's screen, the choice that empties it. */
     CREATIVE_JAR_EMPTY("Empty"),
+    /** A filled phial's tooltip. Arguments: the units it holds, and its capacity. */
+    PHIAL_AMOUNT("%s/%s essentia"),
+    /** Over the hotbar, when a filtered label is put on a jar that already holds essentia. */
+    FILTERED_LABEL_NEEDS_EMPTY_JAR("A filtered label only goes on an empty jar"),
     ;
 
     private final String englishText;

@@ -8,6 +8,7 @@ import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.common.block.JarBlock;
 import io.pengudev.arcana.common.block.TaintedGooBlock;
 import io.pengudev.arcana.common.blockentity.JarBlockEntity;
+import io.pengudev.arcana.common.item.JarLabelItem;
 import io.pengudev.arcana.common.menu.CreativeJarMenu;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaBlockEntities;
@@ -235,6 +236,52 @@ public class JarGameTests {
         check(helper, jar.getLabelAspect() == null, "an empty jar's label is blank");
         jar.insert(ArcanaAspects.ORDER, 3, Direction.UP, false);
         check(helper, jar.getLabelAspect() == ArcanaAspects.ORDER, "until essentia goes in");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void aFilteredLabelSetsAnEmptyJarsAspect(GameTestHelper helper) {
+        helper.setBlock(JAR, ArcanaBlocks.JAR.get());
+        JarBlockEntity jar = jar(helper);
+        Player player = helper.makeMockSurvivalPlayer();
+        player.setItemInHand(InteractionHand.MAIN_HAND, ArcanaItems.JAR_LABEL.get().of(ArcanaAspects.FIRE));
+        click(helper, player, Direction.EAST);
+        check(helper, jar.getLabelSide() == Direction.EAST && jar.getLabelAspect() == ArcanaAspects.FIRE,
+                "filtered to fire before any essentia");
+        check(helper, player.getMainHandItem().isEmpty(), "uses up the label");
+        check(helper, jar.insert(ArcanaAspects.WATER, 5, Direction.UP, false) == 0, "water refused");
+        check(helper, jar.insert(ArcanaAspects.FIRE, 5, Direction.UP, false) == 5, "fire goes in");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void aFilteredLabelOnlyGoesOnAnEmptyJar(GameTestHelper helper) {
+        helper.setBlock(JAR, ArcanaBlocks.JAR.get());
+        JarBlockEntity jar = jar(helper);
+        jar.setContents(ArcanaAspects.WATER, 5);
+        Player player = helper.makeMockSurvivalPlayer();
+        player.setItemInHand(InteractionHand.MAIN_HAND, ArcanaItems.JAR_LABEL.get().of(ArcanaAspects.FIRE));
+        click(helper, player, Direction.EAST);
+        check(helper, !jar.hasLabel(), "no label on a jar holding essentia");
+        check(helper, player.getMainHandItem().getCount() == 1, "the label stays in hand");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void aFilteredLabelComesOffPlain(GameTestHelper helper) {
+        helper.setBlock(JAR, ArcanaBlocks.JAR.get());
+        JarBlockEntity jar = jar(helper);
+        Player player = helper.makeMockSurvivalPlayer();
+        player.setItemInHand(InteractionHand.MAIN_HAND, ArcanaItems.JAR_LABEL.get().of(ArcanaAspects.FIRE));
+        click(helper, player, Direction.SOUTH);
+        player.setShiftKeyDown(true);
+        click(helper, player, Direction.SOUTH);
+        check(helper, !jar.hasLabel(), "the label comes off");
+        boolean plain = false;
+        for (ItemStack stack : player.getInventory().items) {
+            plain |= stack.is(ArcanaItems.JAR_LABEL.get()) && JarLabelItem.getAspect(stack) == null;
+        }
+        check(helper, plain, "as a plain label");
         helper.succeed();
     }
 

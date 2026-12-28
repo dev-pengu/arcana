@@ -1,5 +1,6 @@
 package io.pengudev.arcana.common.registry;
 
+import io.pengudev.arcana.common.recipe.FilteredLabelRecipe;
 import io.pengudev.arcana.common.recipe.alchemy.CrucibleRecipeSerializer;
 import io.pengudev.arcana.common.recipe.arcane.ArcaneRecipeSerializer;
 import io.pengudev.arcana.common.recipe.arcane.ArcaneShapedRecipe;
@@ -12,6 +13,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 
 import com.tterrag.registrate.util.entry.RegistryEntry;
 
@@ -36,6 +38,10 @@ public class ArcanaRecipes {
 
     public static final RegistryEntry<CrucibleRecipeSerializer> ALCHEMY_SERIALIZER = REGISTRATE
             .simple(AlchemyRecipe.TYPE.getPath(), Registries.RECIPE_SERIALIZER, CrucibleRecipeSerializer::new);
+
+    public static final RegistryEntry<SimpleCraftingRecipeSerializer<FilteredLabelRecipe>> FILTERED_LABEL = REGISTRATE
+            .simple("filtered_jar_label", Registries.RECIPE_SERIALIZER,
+                    () -> new SimpleCraftingRecipeSerializer<>(FilteredLabelRecipe::new));
 
     public static void init() {}
 }

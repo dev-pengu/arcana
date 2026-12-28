@@ -6,6 +6,8 @@ import io.pengudev.arcana.aspect.AspectStack;
 import io.pengudev.arcana.client.gui.alchemy.AlembicScreen;
 import io.pengudev.arcana.common.item.CrystalItem;
 import io.pengudev.arcana.common.item.EssenceItem;
+import io.pengudev.arcana.common.item.JarLabelItem;
+import io.pengudev.arcana.common.item.PhialItem;
 import io.pengudev.arcana.common.menu.ArcaneCraftingTableMenu;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
 import io.pengudev.arcana.common.registry.ArcanaItems;
@@ -14,6 +16,7 @@ import io.pengudev.arcana.integration.ModIntegration;
 import io.pengudev.arcana.integration.recipeviewer.AlchemyRecipeView;
 import io.pengudev.arcana.integration.recipeviewer.ArcaneRecipeView;
 import io.pengudev.arcana.integration.recipeviewer.AspectSource;
+import io.pengudev.arcana.integration.recipeviewer.FilteredLabelDisplays;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerAspects;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerKnowledge;
 
@@ -95,6 +98,10 @@ public class ArcanaJEIPlugin implements IModPlugin {
                 byAspect(CrystalItem::getAspect));
         registration.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, ArcanaItems.ESSENCE.get(),
                 byAspect(EssenceItem::getAspect));
+        registration.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, ArcanaItems.PHIAL.get(),
+                byAspect(PhialItem::getAspect));
+        registration.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, ArcanaItems.JAR_LABEL.get(),
+                byAspect(JarLabelItem::getAspect));
     }
 
     private static IIngredientSubtypeInterpreter<ItemStack> byAspect(Function<ItemStack, @Nullable Aspect> aspectOf) {
@@ -188,6 +195,7 @@ public class ArcanaJEIPlugin implements IModPlugin {
         registration.addRecipes(ArcaneCraftingCategory.TYPE, arcane);
         alchemy = AlchemyRecipeView.all(level.getRecipeManager(), access);
         registration.addRecipes(AlchemyCategory.TYPE, alchemy);
+        registration.addRecipes(RecipeTypes.CRAFTING, new ArrayList<>(FilteredLabelDisplays.recipes()));
     }
 
     @Override
