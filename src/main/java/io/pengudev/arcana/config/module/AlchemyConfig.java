@@ -119,6 +119,19 @@ public class AlchemyConfig {
     public int alembicTransferTicks = 5;
 
     @Configurable
+    @Configurable.Comment("How many ticks an aspect crystallizer takes to turn a catalyst into a crystal.")
+    @Configurable.Range(min = 1, max = 72000)
+    public int crystallizerTicks = 100;
+
+    @Configurable
+    @Configurable.Comment({
+            "How many units of essentia an aspect crystallizer uses for each crystal, taken when it finishes. It waits",
+            "with the catalyst until its tank holds this much."
+    })
+    @Configurable.Range(min = 1, max = 64)
+    public int crystallizerEssentia = 2;
+
+    @Configurable
     @Configurable.Comment("How many units of essentia an alembic pushes into a pipe each time.")
     @Configurable.Range(min = 1, max = 64)
     public int alembicTransferAmount = 4;

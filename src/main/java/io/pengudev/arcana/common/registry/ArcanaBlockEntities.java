@@ -1,5 +1,6 @@
 package io.pengudev.arcana.common.registry;
 
+import io.pengudev.arcana.client.render.AspectCrystallizerRenderer;
 import io.pengudev.arcana.client.render.AuraNodeRenderer;
 import io.pengudev.arcana.client.render.JarRenderer;
 import io.pengudev.arcana.client.render.WindowPipeRenderer;
@@ -7,6 +8,7 @@ import io.pengudev.arcana.common.blockentity.AdvancedEssentiaPipeBlockEntity;
 import io.pengudev.arcana.common.blockentity.AlembicBlockEntity;
 import io.pengudev.arcana.common.blockentity.ArcanaSignBlockEntity;
 import io.pengudev.arcana.common.blockentity.ArcaneCraftingTableBlockEntity;
+import io.pengudev.arcana.common.blockentity.AspectCrystallizerBlockEntity;
 import io.pengudev.arcana.common.blockentity.AthanorBlockEntity;
 import io.pengudev.arcana.common.blockentity.AuraNodeBlockEntity;
 import io.pengudev.arcana.common.blockentity.CrucibleBlockEntity;
@@ -45,6 +47,12 @@ public class ArcanaBlockEntities {
     public static final BlockEntityEntry<AlembicBlockEntity> ALEMBIC = REGISTRATE
             .<AlembicBlockEntity>blockEntity("alembic", AlembicBlockEntity::new)
             .validBlock(ArcanaBlocks.ALEMBIC)
+            .register();
+
+    public static final BlockEntityEntry<AspectCrystallizerBlockEntity> ASPECT_CRYSTALLIZER = REGISTRATE
+            .<AspectCrystallizerBlockEntity>blockEntity("aspect_crystallizer", AspectCrystallizerBlockEntity::new)
+            .validBlock(ArcanaBlocks.ASPECT_CRYSTALLIZER)
+            .renderer(() -> AspectCrystallizerRenderer::new)
             .register();
 
     public static final BlockEntityEntry<AthanorBlockEntity> ATHANOR = REGISTRATE

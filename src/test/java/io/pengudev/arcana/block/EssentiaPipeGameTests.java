@@ -3,11 +3,15 @@ package io.pengudev.arcana.block;
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.alchemy.EssentiaHandler;
 import io.pengudev.arcana.common.block.EssentiaPipeBlock;
+import io.pengudev.arcana.common.block.EssentiaPumpBlock;
 import io.pengudev.arcana.common.block.TaintedGooBlock;
+import io.pengudev.arcana.common.blockentity.AspectCrystallizerBlockEntity;
 import io.pengudev.arcana.common.blockentity.EssentiaPipeBlockEntity;
+import io.pengudev.arcana.common.blockentity.EssentiaPumpBlockEntity;
 import io.pengudev.arcana.common.blockentity.JarBlockEntity;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.common.registry.ArcanaItems;
 import io.pengudev.arcana.common.taint.TaintedGoo;
 import io.pengudev.arcana.taint.GooForm;
 
@@ -176,6 +180,125 @@ public class EssentiaPipeGameTests {
                 helper.setBlock(pos, Blocks.AIR);
             }
         }
+    }
+
+    /**
+     * A full jar under a T, the way on round a corner to an aspect crystallizer, and a pump behind that keeps the
+     * pipes full. With the T heading back toward the pump, it and the corner behind it used to hand the same essentia
+     * back and forth forever, neither emptying to pick the way to the crystallizer.
+     */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void twoPipesDontHandEssentiaBackAndForthForever(GameTestHelper helper) {
+        BlockPos source = new BlockPos(4, 2, 1);
+        helper.setBlock(source, ArcanaBlocks.CREATIVE_JAR.get());
+        at(helper, source, JarBlockEntity.class).setCreativeAspect(ArcanaAspects.AIR);
+        helper.setBlock(source.above(), ArcanaBlocks.ESSENTIA_PUMP.get().defaultBlockState()
+                .setValue(EssentiaPumpBlock.FACING, Direction.UP));
+        BlockPos behind = new BlockPos(4, 4, 1);
+        BlockPos corner = new BlockPos(4, 5, 1);
+        BlockPos tee = new BlockPos(5, 5, 1);
+        for (BlockPos pipe : new BlockPos[] { behind, corner, tee, new BlockPos(6, 5, 1), new BlockPos(6, 4, 1) }) {
+            helper.setBlock(pipe, ArcanaBlocks.ESSENTIA_WINDOW_PIPE.get());
+        }
+        helper.setBlock(tee.below(), ArcanaBlocks.JAR.get());
+        at(helper, tee.below(), JarBlockEntity.class).setContents(ArcanaAspects.AIR, JarBlockEntity.CAPACITY);
+        BlockPos crystallizer = new BlockPos(7, 4, 1);
+        helper.setBlock(crystallizer, ArcanaBlocks.ASPECT_CRYSTALLIZER.get());
+        at(helper, behind, EssentiaPipeBlockEntity.class).setContents(ArcanaAspects.AIR, 5, Direction.UP);
+        at(helper, corner, EssentiaPipeBlockEntity.class).setContents(ArcanaAspects.AIR, 3, Direction.UP);
+        at(helper, tee, EssentiaPipeBlockEntity.class).setContents(ArcanaAspects.AIR, 5, Direction.WEST);
+        helper.succeedWhen(() -> check(helper,
+                at(helper, crystallizer, AspectCrystallizerBlockEntity.class).getAmount() > 0,
+                "essentia reaches the crystallizer"));
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 20)
+    public static void aPipeMetHeadOnTurnsAround(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, ArcanaBlocks.ESSENTIA_PIPE.get());
+        EssentiaPipeBlockEntity pipe = at(helper, pos, EssentiaPipeBlockEntity.class);
+        pipe.setContents(ArcanaAspects.AIR, 2, Direction.EAST);
+        check(helper,
+                pipe.receive(ArcanaAspects.AIR, 1, Direction.UP, false) == 1 && pipe.getTravel() == Direction.EAST,
+                "from the side it keeps its way");
+        check(helper, pipe.receive(ArcanaAspects.AIR, 1, Direction.WEST, false) == 1 &&
+                pipe.getTravel() == Direction.WEST, "met head on it takes it and turns with it");
+        helper.succeed();
+    }
+
+    /**
+     * The same layout run until everything is full and clogged, then the crystallizer emptied: the pipes above the pump
+     * used to face each other and refuse each other forever, so nothing moved again.
+     */
+    @GameTest(template = "empty", timeoutTicks = 900)
+    public static void aFullNetworkFlowsAgainOnceThereIsRoom(GameTestHelper helper) {
+        BlockPos source = new BlockPos(4, 2, 1);
+        helper.setBlock(source, ArcanaBlocks.CREATIVE_JAR.get());
+        at(helper, source, JarBlockEntity.class).setCreativeAspect(ArcanaAspects.AIR);
+        helper.setBlock(source.above(), ArcanaBlocks.ESSENTIA_PUMP.get().defaultBlockState()
+                .setValue(EssentiaPumpBlock.FACING, Direction.UP));
+        BlockPos tee = new BlockPos(5, 5, 1);
+        for (BlockPos pipe : new BlockPos[] { new BlockPos(4, 4, 1), new BlockPos(4, 5, 1), tee, new BlockPos(6, 5, 1),
+                new BlockPos(6, 4, 1) }) {
+            helper.setBlock(pipe, ArcanaBlocks.ESSENTIA_WINDOW_PIPE.get());
+        }
+        helper.setBlock(tee.below(), ArcanaBlocks.JAR.get());
+        at(helper, tee.below(), JarBlockEntity.class).setContents(ArcanaAspects.AIR, JarBlockEntity.CAPACITY);
+        BlockPos crystallizerPos = new BlockPos(7, 4, 1);
+        helper.setBlock(crystallizerPos, ArcanaBlocks.ASPECT_CRYSTALLIZER.get());
+        AspectCrystallizerBlockEntity crystallizer = at(helper, crystallizerPos, AspectCrystallizerBlockEntity.class);
+        crystallizer.setContents(ArcanaAspects.AIR, AspectCrystallizerBlockEntity.CAPACITY - 4);
+        // Long enough to fill the crystallizer and every pipe, bouncing all over
+        helper.runAfterDelay(400, () -> {
+            check(helper, crystallizer.getAmount() == AspectCrystallizerBlockEntity.CAPACITY, "full first");
+            crystallizer.setContents(ArcanaAspects.AIR, 0);
+            helper.succeedWhen(() -> check(helper, crystallizer.getAmount() >= 10,
+                    "flowing again, had " + crystallizer.getAmount()));
+        });
+    }
+
+    /**
+     * The state saved after the pump's filter was switched to water: the two pipes before the crystallizer hold air,
+     * each heading for a dead end. The lower one always found room above it and the upper one room below, so they
+     * swapped part of it forever, never emptying to pick the crystallizer.
+     */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void partlyMovedEssentiaFollowsThePartThatLeft(GameTestHelper helper) {
+        BlockPos source = new BlockPos(4, 2, 1);
+        helper.setBlock(source, ArcanaBlocks.CREATIVE_JAR.get());
+        at(helper, source, JarBlockEntity.class).setCreativeAspect(ArcanaAspects.WATER);
+        helper.setBlock(source.above(), ArcanaBlocks.ESSENTIA_PUMP.get().defaultBlockState()
+                .setValue(EssentiaPumpBlock.FACING, Direction.UP));
+        at(helper, source.above(), EssentiaPumpBlockEntity.class).getInventory().setStackInSlot(
+                EssentiaPumpBlockEntity.FILTER_SLOT, ArcanaItems.ASPECT_CRYSTAL.get().of(ArcanaAspects.WATER));
+        BlockPos behind = new BlockPos(4, 4, 1);
+        BlockPos corner = new BlockPos(4, 5, 1);
+        BlockPos tee = new BlockPos(5, 5, 1);
+        BlockPos top = new BlockPos(6, 5, 1);
+        BlockPos last = new BlockPos(6, 4, 1);
+        for (BlockPos pipe : new BlockPos[] { behind, corner, tee, top, last }) {
+            helper.setBlock(pipe, ArcanaBlocks.ESSENTIA_WINDOW_PIPE.get());
+        }
+        helper.setBlock(tee.below(), ArcanaBlocks.JAR.get());
+        at(helper, tee.below(), JarBlockEntity.class).setContents(ArcanaAspects.AIR, JarBlockEntity.CAPACITY);
+        BlockPos crystallizer = new BlockPos(7, 4, 1);
+        helper.setBlock(crystallizer, ArcanaBlocks.ASPECT_CRYSTALLIZER.get());
+        at(helper, behind, EssentiaPipeBlockEntity.class).setContents(ArcanaAspects.WATER, 5, Direction.UP);
+        at(helper, corner, EssentiaPipeBlockEntity.class).setContents(ArcanaAspects.WATER, 5, Direction.UP);
+        at(helper, tee, EssentiaPipeBlockEntity.class).setContents(ArcanaAspects.WATER, 3, Direction.EAST);
+        at(helper, top, EssentiaPipeBlockEntity.class).setContents(ArcanaAspects.AIR, 3, Direction.WEST);
+        at(helper, last, EssentiaPipeBlockEntity.class).setContents(ArcanaAspects.AIR, 5, Direction.WEST);
+        helper.succeedWhen(() -> check(helper,
+                at(helper, crystallizer, AspectCrystallizerBlockEntity.class).getAmount() == 8,
+                "all the air reaches the crystallizer"));
+    }
+
+    private static <T extends BlockEntity> T at(GameTestHelper helper, BlockPos pos, Class<T> type) {
+        BlockEntity found = helper.getBlockEntity(pos);
+        if (!type.isInstance(found)) {
+            throw new GameTestAssertException("no " + type.getSimpleName() + " at " + pos);
+        }
+        return type.cast(found);
     }
 
     private static void check(GameTestHelper helper, boolean condition, String what) {

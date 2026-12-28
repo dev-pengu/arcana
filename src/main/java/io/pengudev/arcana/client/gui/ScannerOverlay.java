@@ -79,8 +79,8 @@ public final class ScannerOverlay {
         renderAspects(graphics, font, looked.name(), looked.points(), centreX, centreY);
     }
 
-    public static void renderAspects(GuiGraphics graphics, Font font, Component name, AspectList aspects,
-                                     int centreX, int centreY) {
+    public static int renderAspects(GuiGraphics graphics, Font font, Component name, AspectList aspects,
+                                    int centreX, int centreY) {
         graphics.drawCenteredString(font, name, centreX, centreY + NAME_Y, NAME_COLOR);
         int x = centreX - (aspects.size() * ICON_STEP - (ICON_STEP - ICON_SIZE)) / 2;
         int y = centreY + ICONS_Y;
@@ -95,6 +95,11 @@ public final class ScannerOverlay {
             graphics.pose().popPose();
             x += ICON_STEP;
         }
+        return aspects.isEmpty() ? y : y + ICON_SIZE;
+    }
+
+    public static void renderLineUnder(GuiGraphics graphics, Font font, Component line, int centreX, int y) {
+        graphics.drawCenteredString(font, line, centreX, y + 2, LACKING_COLOR);
     }
 
     public static int renderNode(GuiGraphics graphics, Font font, AuraNode node, Component name, int centreX,

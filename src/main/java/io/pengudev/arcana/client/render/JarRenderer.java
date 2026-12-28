@@ -2,7 +2,6 @@ package io.pengudev.arcana.client.render;
 
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.aspect.Aspect;
-import io.pengudev.arcana.aspect.ColorRange;
 import io.pengudev.arcana.client.gui.AspectDisplay;
 import io.pengudev.arcana.common.blockentity.JarBlockEntity;
 
@@ -10,7 +9,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 
@@ -25,9 +23,6 @@ import org.joml.Matrix4f;
  */
 public class JarRenderer implements BlockEntityRenderer<JarBlockEntity> {
 
-    private static final ResourceLocation FLUID_TOP = Constants.resource("textures/models/parts/fluid_top.png");
-    private static final ResourceLocation FLUID_SIDE = Constants.resource("textures/models/parts/fluid_side.png");
-    private static final ResourceLocation FLUID_BOTTOM = Constants.resource("textures/models/parts/fluid_bottom.png");
     private static final ResourceLocation LABEL = Constants.resource("textures/models/parts/jar_label.png");
 
     private static final float PX = 1 / 16F;
@@ -35,7 +30,6 @@ public class JarRenderer implements BlockEntityRenderer<JarBlockEntity> {
     private static final float FLUID_MAX = 12 * PX;
     private static final float FLUID_BOTTOM_Y = 1 * PX;
     private static final float FLUID_FULL_HEIGHT = 10 * PX;
-    private static final int FLUID_ALPHA = 0xD0;
     private static final float GLASS_FACE = 5 * PX;
     private static final float LABEL_HALF = 3 * PX;
     private static final float LABEL_BOTTOM = 3 * PX;
@@ -48,7 +42,9 @@ public class JarRenderer implements BlockEntityRenderer<JarBlockEntity> {
                        int overlay) {
         float fill = jar.shownFill(partialTick);
         if (fill > 0.001F && jar.getAspect() != Aspect.EMPTY) {
-            renderFluid(jar.getAspect(), fill, pose, buffers, light);
+            EssentiaFluid.render(jar.getAspect(), fill, pose, buffers, light, FLUID_MIN, FLUID_MIN, FLUID_MAX,
+                    FLUID_MAX,
+                    FLUID_BOTTOM_Y, FLUID_FULL_HEIGHT);
         }
         if (jar.isCreative()) {
             renderShimmer(pose, buffers);
@@ -88,61 +84,6 @@ public class JarRenderer implements BlockEntityRenderer<JarBlockEntity> {
         }
     }
 
-    private static void renderFluid(Aspect aspect, float fill, PoseStack pose, MultiBufferSource buffers,
-                                    int light) {
-        ColorRange colors = aspect.colors();
-        int rgb = colors == null ? 0xFFFFFF : colors.get(2);
-        int r = rgb >> 16 & 0xFF;
-        int g = rgb >> 8 & 0xFF;
-        int b = rgb & 0xFF;
-        float lo = FLUID_MIN;
-        float hi = FLUID_MAX;
-        float bottom = FLUID_BOTTOM_Y;
-        float top = bottom + FLUID_FULL_HEIGHT * Math.min(fill, 1);
-        float vTop = 1 - (top - bottom) / FLUID_FULL_HEIGHT;
-        PoseStack.Pose last = pose.last();
-
-        VertexConsumer topFace = buffers.getBuffer(RenderType.entityTranslucentCull(FLUID_TOP));
-        quad(topFace, last, r, g, b, FLUID_ALPHA, light, 0, 1, 0,
-                lo, top, hi, 0, 1,
-                hi, top, hi, 1, 1,
-                hi, top, lo, 1, 0,
-                lo, top, lo, 0, 0);
-
-        VertexConsumer bottomFace = buffers.getBuffer(RenderType.entityTranslucentCull(FLUID_BOTTOM));
-        quad(bottomFace, last, r, g, b, FLUID_ALPHA, light, 0, -1, 0,
-                lo, bottom, lo, 0, 0,
-                hi, bottom, lo, 1, 0,
-                hi, bottom, hi, 1, 1,
-                lo, bottom, hi, 0, 1);
-
-        VertexConsumer sides = buffers.getBuffer(RenderType.entityTranslucentCull(FLUID_SIDE));
-        // North (-Z)
-        quad(sides, last, r, g, b, FLUID_ALPHA, light, 0, 0, -1,
-                hi, bottom, lo, 0, 1,
-                lo, bottom, lo, 1, 1,
-                lo, top, lo, 1, vTop,
-                hi, top, lo, 0, vTop);
-        // South (+Z)
-        quad(sides, last, r, g, b, FLUID_ALPHA, light, 0, 0, 1,
-                lo, bottom, hi, 0, 1,
-                hi, bottom, hi, 1, 1,
-                hi, top, hi, 1, vTop,
-                lo, top, hi, 0, vTop);
-        // West (-X)
-        quad(sides, last, r, g, b, FLUID_ALPHA, light, -1, 0, 0,
-                lo, bottom, lo, 0, 1,
-                lo, bottom, hi, 1, 1,
-                lo, top, hi, 1, vTop,
-                lo, top, lo, 0, vTop);
-        // East (+X)
-        quad(sides, last, r, g, b, FLUID_ALPHA, light, 1, 0, 0,
-                hi, bottom, hi, 0, 1,
-                hi, bottom, lo, 1, 1,
-                hi, top, lo, 1, vTop,
-                hi, top, hi, 0, vTop);
-    }
-
     private static void renderLabel(Aspect aspect, Direction side, PoseStack pose, MultiBufferSource buffers,
                                     int light) {
         pose.pushPose();
@@ -152,7 +93,7 @@ public class JarRenderer implements BlockEntityRenderer<JarBlockEntity> {
 
         float z = GLASS_FACE + 0.002F;
         VertexConsumer label = buffers.getBuffer(RenderType.entityCutoutNoCull(LABEL));
-        quad(label, last, 255, 255, 255, 255, light, 0, 0, 1,
+        EssentiaFluid.quad(label, last, 255, 255, 255, 255, light, 0, 0, 1,
                 -LABEL_HALF, LABEL_BOTTOM, z, 0, 1,
                 LABEL_HALF, LABEL_BOTTOM, z, 1, 1,
                 LABEL_HALF, LABEL_BOTTOM + 2 * LABEL_HALF, z, 1, 0,
@@ -162,26 +103,12 @@ public class JarRenderer implements BlockEntityRenderer<JarBlockEntity> {
             float iconZ = z + 0.002F;
             float iconBottom = LABEL_BOTTOM + LABEL_HALF - ICON_HALF;
             VertexConsumer icon = buffers.getBuffer(RenderType.entityCutoutNoCull(AspectDisplay.paperIcon(aspect)));
-            quad(icon, last, 255, 255, 255, 255, light, 0, 0, 1,
+            EssentiaFluid.quad(icon, last, 255, 255, 255, 255, light, 0, 0, 1,
                     -ICON_HALF, iconBottom, iconZ, 0, 1,
                     ICON_HALF, iconBottom, iconZ, 1, 1,
                     ICON_HALF, iconBottom + 2 * ICON_HALF, iconZ, 1, 0,
                     -ICON_HALF, iconBottom + 2 * ICON_HALF, iconZ, 0, 0);
         }
         pose.popPose();
-    }
-
-    private static void quad(VertexConsumer consumer, PoseStack.Pose pose, int r, int g, int b, int a, int light,
-                             float nx, float ny, float nz, float... corners) {
-        for (int i = 0; i < 4; i++) {
-            int at = i * 5;
-            consumer.vertex(pose.pose(), corners[at], corners[at + 1], corners[at + 2])
-                    .color(r, g, b, a)
-                    .uv(corners[at + 3], corners[at + 4])
-                    .overlayCoords(OverlayTexture.NO_OVERLAY)
-                    .uv2(light)
-                    .normal(pose.normal(), nx, ny, nz)
-                    .endVertex();
-        }
     }
 }

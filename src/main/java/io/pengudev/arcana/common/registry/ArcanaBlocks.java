@@ -8,6 +8,7 @@ import io.pengudev.arcana.common.block.ArcanaStandingSignBlock;
 import io.pengudev.arcana.common.block.ArcanaWallSignBlock;
 import io.pengudev.arcana.common.block.ArcanaWoodBlock;
 import io.pengudev.arcana.common.block.ArcaneCraftingTableBlock;
+import io.pengudev.arcana.common.block.AspectCrystallizerBlock;
 import io.pengudev.arcana.common.block.AthanorBlock;
 import io.pengudev.arcana.common.block.AuraNodeBlock;
 import io.pengudev.arcana.common.block.CrucibleBlock;
@@ -161,6 +162,20 @@ public class ArcanaBlocks {
                     prov.models().getExistingFile(prov.modLoc("block/alembic"))))
             .tag(BlockTags.MINEABLE_WITH_PICKAXE)
             .lang("Alembic")
+            .simpleItem()
+            .register();
+
+    public static final BlockEntry<AspectCrystallizerBlock> ASPECT_CRYSTALLIZER = REGISTRATE
+            .block("aspect_crystallizer", AspectCrystallizerBlock::new)
+            .initialProperties(() -> Blocks.IRON_BLOCK)
+            .properties(p -> p.mapColor(MapColor.STONE).noOcclusion().strength(3.0F).requiresCorrectToolForDrops())
+            .blockstate((ctx, prov) -> prov.horizontalBlock(ctx.get(), prov.models()
+                    .withExistingParent(ctx.getName(), prov.modLoc("block/" + ctx.getName() + "_base"))
+                    .renderType("translucent")
+                    .texture("1", prov.modLoc("block/" + ctx.getName()))
+                    .texture("particle", prov.modLoc("block/" + ctx.getName()))))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .lang("Aspect Crystallizer")
             .simpleItem()
             .register();
 

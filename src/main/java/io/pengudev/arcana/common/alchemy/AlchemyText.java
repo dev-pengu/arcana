@@ -60,6 +60,10 @@ public enum AlchemyText implements LocalizationText {
     ALEMBIC_CLICK_TO_LOCK("Click to lock to %s"),
     /** On an empty, unlocked alembic's tank. */
     ALEMBIC_DRAG_TO_LOCK("Drag an aspect here from a recipe viewer to lock it"),
+    /** In the goggles, under an aspect crystallizer's contents. Argument: the percent its catalyst has turned. */
+    CRYSTALLIZER_PROGRESS("Crystallizing: %s%%"),
+    /** In the goggles, under an aspect crystallizer's contents. Argument: the essentia one crystal uses. */
+    CRYSTALLIZER_WAITING("Waiting for %s essentia"),
     /** On the creative jar's screen, the choice that empties it. */
     CREATIVE_JAR_EMPTY("Empty"),
     ;
