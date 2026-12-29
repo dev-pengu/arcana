@@ -8,6 +8,7 @@ import io.pengudev.arcana.common.registry.ArcanaWandParts;
 import io.pengudev.arcana.common.wand.DeviceData;
 import io.pengudev.arcana.common.wand.DeviceEffects;
 import io.pengudev.arcana.common.wand.DeviceVisHandler;
+import io.pengudev.arcana.common.wand.WandUsable;
 import io.pengudev.arcana.common.wand.Wrench;
 import io.pengudev.arcana.config.ConfigModules;
 import io.pengudev.arcana.config.module.VisConfig;
@@ -39,6 +40,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
@@ -111,6 +114,18 @@ public class CastingDeviceItem extends Item implements MagicDevice, CreativeTabV
             NodeDrawing.draw(node, vis, amount, reserve,
                     DeviceEffects.get(stack, player, DeviceProperties.NODE_DAMAGE));
         }
+    }
+
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+        Player player = context.getPlayer();
+        BlockState state = context.getLevel().getBlockState(context.getClickedPos());
+        if (player == null || !(state.getBlock() instanceof WandUsable usable)) {
+            return InteractionResult.PASS;
+        }
+        return usable.useWand(state, context.getLevel(), context.getClickedPos(), player, stack,
+                new BlockHitResult(context.getClickLocation(), context.getClickedFace(), context.getClickedPos(),
+                        context.isInside()));
     }
 
     @Override

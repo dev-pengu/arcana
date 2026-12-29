@@ -1,0 +1,234 @@
+{
+  "parent": "minecraft:item/generated",
+  "overrides": [
+    {
+      "model": "arcana:item/aspect_crystal/ice",
+      "predicate": {
+        "arcana:crystal_texture": 1.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/light",
+      "predicate": {
+        "arcana:crystal_texture": 2.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/movement",
+      "predicate": {
+        "arcana:crystal_texture": 3.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/exchange",
+      "predicate": {
+        "arcana:crystal_texture": 4.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/strength",
+      "predicate": {
+        "arcana:crystal_texture": 5.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/wind",
+      "predicate": {
+        "arcana:crystal_texture": 6.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/vacuum",
+      "predicate": {
+        "arcana:crystal_texture": 7.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/crystal",
+      "predicate": {
+        "arcana:crystal_texture": 8.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/beast",
+      "predicate": {
+        "arcana:crystal_texture": 9.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/plant",
+      "predicate": {
+        "arcana:crystal_texture": 10.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/slime",
+      "predicate": {
+        "arcana:crystal_texture": 11.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/metal",
+      "predicate": {
+        "arcana:crystal_texture": 12.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/death",
+      "predicate": {
+        "arcana:crystal_texture": 13.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/mana",
+      "predicate": {
+        "arcana:crystal_texture": 14.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/imprison",
+      "predicate": {
+        "arcana:crystal_texture": 15.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/flight",
+      "predicate": {
+        "arcana:crystal_texture": 16.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/ender",
+      "predicate": {
+        "arcana:crystal_texture": 17.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/aura",
+      "predicate": {
+        "arcana:crystal_texture": 18.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/undead",
+      "predicate": {
+        "arcana:crystal_texture": 19.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/senses",
+      "predicate": {
+        "arcana:crystal_texture": 20.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/mind",
+      "predicate": {
+        "arcana:crystal_texture": 21.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/nether",
+      "predicate": {
+        "arcana:crystal_texture": 22.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/taint",
+      "predicate": {
+        "arcana:crystal_texture": 23.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/creation",
+      "predicate": {
+        "arcana:crystal_texture": 24.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/tool",
+      "predicate": {
+        "arcana:crystal_texture": 25.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/mining",
+      "predicate": {
+        "arcana:crystal_texture": 26.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/eldritch",
+      "predicate": {
+        "arcana:crystal_texture": 27.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/weapon",
+      "predicate": {
+        "arcana:crystal_texture": 28.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/armour",
+      "predicate": {
+        "arcana:crystal_texture": 29.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/human",
+      "predicate": {
+        "arcana:crystal_texture": 30.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/lust",
+      "predicate": {
+        "arcana:crystal_texture": 31.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/sloth",
+      "predicate": {
+        "arcana:crystal_texture": 32.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/gluttony",
+      "predicate": {
+        "arcana:crystal_texture": 33.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/wrath",
+      "predicate": {
+        "arcana:crystal_texture": 34.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/envy",
+      "predicate": {
+        "arcana:crystal_texture": 35.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/pride",
+      "predicate": {
+        "arcana:crystal_texture": 36.0
+      }
+    },
+    {
+      "model": "arcana:item/aspect_crystal/greed",
+      "predicate": {
+        "arcana:crystal_texture": 37.0
+      }
+    }
+  ],
+  "textures": {
+    "layer0": "arcana:item/crystals/palette/crystal_0",
+    "layer1": "arcana:item/crystals/palette/crystal_1",
+    "layer2": "arcana:item/crystals/palette/crystal_2",
+    "layer3": "arcana:item/crystals/palette/crystal_3",
+    "layer4": "arcana:item/crystals/palette/crystal_4"
+  }
+}

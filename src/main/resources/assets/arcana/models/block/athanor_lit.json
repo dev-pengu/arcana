@@ -1,0 +1,7 @@
+{
+  "parent": "arcana:block/athanor",
+  "textures": {
+    "0": "arcana:block/athanor_lit",
+    "particle": "arcana:block/athanor"
+  }
+}

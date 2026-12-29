@@ -1,0 +1,6 @@
+{
+  "parent": "arcana:block/jar",
+  "textures": {
+    "0": "arcana:block/jar_vacuum"
+  }
+}

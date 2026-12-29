@@ -1,7 +1,16 @@
 {
   "values": [
-    "minecraft:fire",
-    "minecraft:soul_fire",
-    "minecraft:lava"
+    {
+      "id": "minecraft:fire",
+      "required": false
+    },
+    {
+      "id": "minecraft:soul_fire",
+      "required": false
+    },
+    {
+      "id": "minecraft:lava",
+      "required": false
+    }
   ]
 }

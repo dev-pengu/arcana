@@ -3,19 +3,27 @@ package io.pengudev.arcana.integration.jei;
 import io.pengudev.arcana.Constants;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.AspectStack;
+import io.pengudev.arcana.client.gui.alchemy.AlembicScreen;
+import io.pengudev.arcana.common.item.CrystalItem;
+import io.pengudev.arcana.common.item.EssenceItem;
+import io.pengudev.arcana.common.item.JarLabelItem;
+import io.pengudev.arcana.common.item.PhialItem;
 import io.pengudev.arcana.common.menu.ArcaneCraftingTableMenu;
 import io.pengudev.arcana.common.registry.ArcanaBlocks;
+import io.pengudev.arcana.common.registry.ArcanaItems;
 import io.pengudev.arcana.common.registry.ArcanaMenus;
 import io.pengudev.arcana.integration.ModIntegration;
 import io.pengudev.arcana.integration.recipeviewer.AlchemyRecipeView;
 import io.pengudev.arcana.integration.recipeviewer.ArcaneRecipeView;
 import io.pengudev.arcana.integration.recipeviewer.AspectSource;
+import io.pengudev.arcana.integration.recipeviewer.FilteredLabelDisplays;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerAspects;
 import io.pengudev.arcana.integration.recipeviewer.RecipeViewerKnowledge;
 
 import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -23,7 +31,12 @@ import net.minecraft.world.item.ItemStack;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.gui.handlers.IGhostIngredientHandler;
+import mezz.jei.api.ingredients.ITypedIngredient;
+import mezz.jei.api.ingredients.subtypes.IIngredientSubtypeInterpreter;
 import mezz.jei.api.recipe.IRecipeManager;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IModIngredientRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
@@ -38,6 +51,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -80,6 +94,22 @@ public class ArcanaJEIPlugin implements IModPlugin {
         if (inactive()) {
             return;
         }
+        registration.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, ArcanaItems.ASPECT_CRYSTAL.get(),
+                byAspect(CrystalItem::getAspect));
+        registration.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, ArcanaItems.ESSENCE.get(),
+                byAspect(EssenceItem::getAspect));
+        registration.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, ArcanaItems.PHIAL.get(),
+                byAspect(PhialItem::getAspect));
+        registration.registerSubtypeInterpreter(VanillaTypes.ITEM_STACK, ArcanaItems.JAR_LABEL.get(),
+                byAspect(JarLabelItem::getAspect));
+    }
+
+    private static IIngredientSubtypeInterpreter<ItemStack> byAspect(Function<ItemStack, @Nullable Aspect> aspectOf) {
+        return (stack, context) -> {
+            Aspect aspect = aspectOf.apply(stack);
+            ResourceLocation id = aspect == null ? null : aspect.id();
+            return id == null ? IIngredientSubtypeInterpreter.NONE : id.toString();
+        };
     }
 
     @Override
@@ -108,6 +138,41 @@ public class ArcanaJEIPlugin implements IModPlugin {
     }
 
     @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addGhostIngredientHandler(AlembicScreen.class, new AlembicFilterHandler());
+    }
+
+    /** Dragging an aspect onto an empty, unlocked alembic's tank locks it to that aspect. */
+    private static final class AlembicFilterHandler implements IGhostIngredientHandler<AlembicScreen> {
+
+        @Override
+        public <I> List<Target<I>> getTargetsTyped(AlembicScreen screen, ITypedIngredient<I> ingredient,
+                                                   boolean doStart) {
+            Rect2i area = screen.aspectDropArea();
+            if (area == null || ingredient.getIngredient(AspectIngredient.TYPE).isEmpty()) {
+                return List.of();
+            }
+            return List.of(new Target<>() {
+
+                @Override
+                public Rect2i getArea() {
+                    return area;
+                }
+
+                @Override
+                public void accept(I dropped) {
+                    if (dropped instanceof AspectStack stack) {
+                        screen.dropAspect(stack.getAspect());
+                    }
+                }
+            });
+        }
+
+        @Override
+        public void onComplete() {}
+    }
+
+    @Override
     public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         if (inactive()) {
             return;
@@ -130,6 +195,7 @@ public class ArcanaJEIPlugin implements IModPlugin {
         registration.addRecipes(ArcaneCraftingCategory.TYPE, arcane);
         alchemy = AlchemyRecipeView.all(level.getRecipeManager(), access);
         registration.addRecipes(AlchemyCategory.TYPE, alchemy);
+        registration.addRecipes(RecipeTypes.CRAFTING, new ArrayList<>(FilteredLabelDisplays.recipes()));
     }
 
     @Override
@@ -143,9 +209,11 @@ public class ArcanaJEIPlugin implements IModPlugin {
             refresherAdded = true;
             RecipeViewerAspects.onDiscoveriesChanged(ArcanaJEIPlugin::refreshAspects);
             RecipeViewerKnowledge.onKnowledgeChanged(ArcanaJEIPlugin::refreshRecipes);
+            RecipeViewerKnowledge.onKnowledgeChanged(ArcanaJEIPlugin::refreshCrystals);
         }
         refreshAspects();
         refreshRecipes();
+        refreshCrystals();
     }
 
     @Override
@@ -191,6 +259,24 @@ public class ArcanaJEIPlugin implements IModPlugin {
         }
         if (!showSources.isEmpty()) {
             manager.unhideRecipes(AspectSourceCategory.TYPE, showSources);
+        }
+    }
+
+    /** Takes crystals out of JEI's list until aspect crystallization is learned, and puts them back after. */
+    private static void refreshCrystals() {
+        IIngredientManager manager = ingredients;
+        if (manager == null) {
+            return;
+        }
+        List<ItemStack> listed = manager.getAllItemStacks().stream()
+                .filter(stack -> stack.is(ArcanaItems.ASPECT_CRYSTAL.get()))
+                .toList();
+        if (!RecipeViewerKnowledge.knowsCrystallization()) {
+            if (!listed.isEmpty()) {
+                manager.removeIngredientsAtRuntime(VanillaTypes.ITEM_STACK, listed);
+            }
+        } else if (listed.isEmpty()) {
+            manager.addIngredientsAtRuntime(VanillaTypes.ITEM_STACK, RecipeViewerKnowledge.crystals());
         }
     }
 

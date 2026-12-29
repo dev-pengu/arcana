@@ -25,6 +25,8 @@ public class CustomTags {
     // ---------------------------------------------------------------------
     public static final TagKey<Item> MAGICAL_LOGS = createModItemTag("magical_logs");
     public static final TagKey<Item> GREATWOOD_LOGS = createModItemTag("greatwood_logs");
+    public static final TagKey<Item> ASPECT_CRYSTALS = createModItemTag("aspect_crystals");
+    public static final TagKey<Item> CRYSTALLIZATION_CATALYST = createModItemTag("crystallization_catalyst");
 
     // Integrations
     public static final TagKey<Item> CURIOS_HEAD = createModIntegrationItemTag(ModIntegration.CURIOS, "head");

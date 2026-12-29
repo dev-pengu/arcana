@@ -1,0 +1,21 @@
+{
+  "aspects": [
+    {
+      "amount": 2.0,
+      "aspect": "arcana:mana"
+    },
+    {
+      "amount": 2.0,
+      "aspect": "arcana:crystal"
+    },
+    {
+      "amount": 2.0,
+      "aspect": "arcana:movement"
+    }
+  ],
+  "complexity": 2,
+  "prerequisites": [
+    "arcana:alchemy"
+  ],
+  "unlock": "research"
+}

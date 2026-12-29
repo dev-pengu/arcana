@@ -2,8 +2,12 @@ package io.pengudev.arcana.datagen.handlers;
 
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.client.gui.arcanum.ArcanumGuiText;
+import io.pengudev.arcana.common.alchemy.AlchemyText;
 import io.pengudev.arcana.common.corruption.CorruptionText;
+import io.pengudev.arcana.common.item.CrystalItem;
 import io.pengudev.arcana.common.item.EssenceItem;
+import io.pengudev.arcana.common.item.JarLabelItem;
+import io.pengudev.arcana.common.item.PhialItem;
 import io.pengudev.arcana.common.item.ScannerText;
 import io.pengudev.arcana.common.item.ScribingText;
 import io.pengudev.arcana.common.item.WandText;
@@ -11,6 +15,7 @@ import io.pengudev.arcana.common.node.ArcanaNodeTypes;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaMobEffects;
 import io.pengudev.arcana.common.registry.commands.CommandText;
+import io.pengudev.arcana.common.research.KnowledgeText;
 import io.pengudev.arcana.common.research.trigger.TriggerText;
 import io.pengudev.arcana.common.wand.ArcanaDeviceEffects;
 import io.pengudev.arcana.common.wand.ArcanaParts;
@@ -58,6 +63,9 @@ public class LangHandler {
         for (ScribingText text : ScribingText.values()) {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
+        for (AlchemyText text : AlchemyText.values()) {
+            provider.add(text.getTranslationKey(), text.getEnglishText());
+        }
         for (ScannerText text : ScannerText.values()) {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
@@ -65,6 +73,9 @@ public class LangHandler {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
         for (CorruptionText text : CorruptionText.values()) {
+            provider.add(text.getTranslationKey(), text.getEnglishText());
+        }
+        for (KnowledgeText text : KnowledgeText.values()) {
             provider.add(text.getTranslationKey(), text.getEnglishText());
         }
         for (WandText text : WandText.values()) {
@@ -75,9 +86,18 @@ public class LangHandler {
         provider.add("arcana.sounds.arcananodes", "Aura node hums");
         provider.add("arcana.sounds.arcananodesnegative", "Dark aura node hums");
         provider.add("arcana.sounds.arcana_hunger_node", "Hungry node churns");
+        provider.add("arcana.sounds.jar_break", "Jar shatters");
+        provider.add("arcana.sounds.jar_step", "Footsteps");
+        provider.add("arcana.sounds.jar_place", "Jar placed");
         provider.add("curios.identifier.monocle", "Monocle");
         provider.add(EssenceItem.NAMED_KEY, "Essence of %s");
         provider.add(EssenceItem.UNKNOWN_KEY, "Essence of ???");
+        provider.add(CrystalItem.NAMED_KEY, "%s Crystal");
+        provider.add(CrystalItem.UNKNOWN_KEY, "Unknown Crystal");
+        provider.add(PhialItem.NAMED_KEY, "Phial of %s");
+        provider.add(JarLabelItem.NAMED_KEY, "%s Jar Label");
+        provider.add(JarLabelItem.UNKNOWN_KEY, "Unknown Jar Label");
+        provider.add(PhialItem.UNKNOWN_KEY, "Phial of Unknown");
         provider.add("death.attack.arcana.hungry_node", "%1$s was devoured by a hungry node");
         provider.add("death.attack.arcana.hungry_node.player",
                 "%1$s was devoured by a hungry node while fighting %2$s");

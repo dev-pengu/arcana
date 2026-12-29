@@ -1,0 +1,8 @@
+{
+  "parent": "arcana:block/aspect_crystallizer_base",
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "1": "arcana:block/aspect_crystallizer",
+    "particle": "arcana:block/aspect_crystallizer"
+  }
+}

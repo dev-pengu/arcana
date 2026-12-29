@@ -34,22 +34,27 @@ public class ArcanaResearchProvider extends ResearchProvider {
     @Override
     protected void addResearch() {
         // Knowledge
-        ResourceLocation aspectTheory = knowledge("aspect_theory")
+        ResourceLocation aspectTheory = knowledge(ResearchIds.Knowledge.ASPECT_THEORY)
                 .aspects(aspect(ORDER, 2), aspect(AIR, 2))
                 .complexity(1)
                 .build();
-        ResourceLocation arcaneCrafting = knowledge("arcane_crafting")
+        ResourceLocation arcaneCrafting = knowledge(ResearchIds.Knowledge.ARCANE_CRAFTING)
                 .prerequisites(aspectTheory)
                 .aspects(aspect(ORDER, 4), aspect(EARTH, 2), aspect(FIRE, 2))
                 .complexity(2)
                 .milestone()
                 .build();
-        ResourceLocation alchemy = knowledge("alchemy")
+        ResourceLocation alchemy = knowledge(ResearchIds.Knowledge.ALCHEMY)
                 .prerequisites(aspectTheory)
                 .aspects(aspect(FIRE, 4), aspect(WATER, 2))
                 .complexity(1)
                 .build();
-        ResourceLocation goggles = knowledge("goggles_of_revealing")
+        ResourceLocation crystallization = knowledge(ResearchIds.Knowledge.ASPECT_CRYSTALLIZATION)
+                .prerequisites(ResearchIds.Knowledge.ALCHEMY)
+                .aspects(aspect(MANA, 2), aspect(CRYSTAL, 2), aspect(MOVEMENT, 2))
+                .complexity(2)
+                .build();
+        ResourceLocation goggles = knowledge(ResearchIds.Knowledge.GOGGLES_OF_REVEALING)
                 .prerequisites(arcaneCrafting)
                 .aspects(aspect(SENSES, 3), aspect(AURA, 2), aspect(LIGHT, 2))
                 .complexity(2)
@@ -64,7 +69,7 @@ public class ArcanaResearchProvider extends ResearchProvider {
                 .aspects(aspect(EARTH, 4), aspect(CRYSTAL, 2))
                 .trigger(ScanTrigger.item(Items.AMETHYST_SHARD))
                 .build();
-        ResourceLocation primalAspects = knowledge("primal_aspects")
+        ResourceLocation primalAspects = knowledge(ResearchIds.Knowledge.PRIMAL_ASPECTS)
                 .prerequisites(aspectTheory)
                 .unlock(Knowledge.UnlockMethod.AUTOMATIC)
                 .build();

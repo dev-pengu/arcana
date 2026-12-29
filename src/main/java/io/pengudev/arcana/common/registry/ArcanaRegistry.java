@@ -18,12 +18,17 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnmodifiableView;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiPredicate;
 
 public abstract class ArcanaRegistry<K, V> implements Iterable<V> {
 
@@ -31,6 +36,7 @@ public abstract class ArcanaRegistry<K, V> implements Iterable<V> {
 
     protected final Map<K, V> entries;
     protected final Map<V, K> reversed;
+    protected final Map<String, SortedView<K, V>> sortedCaches;
     @Getter
     protected final ResourceLocation registryName;
     @Getter
@@ -53,7 +59,7 @@ public abstract class ArcanaRegistry<K, V> implements Iterable<V> {
         this.entries = ordered ? new LinkedHashMap<>() : new HashMap<>();
         this.reversed = new HashMap<>();
         this.registryName = registryName;
-
+        this.sortedCaches = new ConcurrentHashMap<>();
         REGISTERED.put(registryName, this);
     }
 
@@ -87,6 +93,8 @@ public abstract class ArcanaRegistry<K, V> implements Iterable<V> {
         }
 
         this.frozen = false;
+        // Entries may change while it is open again, so sorted views worked out before would be stale.
+        sortedCaches.clear();
     }
 
     public <T extends V> T register(K key, T value) {
@@ -209,6 +217,102 @@ public abstract class ArcanaRegistry<K, V> implements Iterable<V> {
         return !modId.equals(this.registryName.getNamespace()) &&
                 !modId.equals(ArcanaAPI.MOD_ID) &&
                 !modId.equals("minecraft");
+    }
+
+    /**
+     * Returns a sorted view of the registry, worked out afresh. Prefer a cached one where possible:
+     * {@link #sorted(SortComparator, BiPredicate, String)}.
+     *
+     * @param sortComparator the {@link SortComparator} to order entries by, comparing either their keys or values.
+     * @return the sorted registry map, unmodifiable.
+     * @throws IllegalStateException if the registry is not frozen yet.
+     */
+    public Map<K, V> sorted(SortComparator<K, V> sortComparator) {
+        return sorted(sortComparator, null, null);
+    }
+
+    /**
+     * Returns a sorted view of the registry, cached under {@code cacheKey} if one is given. See
+     * {@link #sorted(SortComparator, BiPredicate, String)}.
+     */
+    public Map<K, V> sorted(SortComparator<K, V> sortComparator, @Nullable String cacheKey) {
+        return sorted(sortComparator, null, cacheKey);
+    }
+
+    /**
+     * Returns a sorted view of the registry, keeping only the entries {@code filter} accepts. If a cacheKey is given
+     * the result is cached under it, and later calls with the same key return the cached view without filtering or
+     * sorting again, whatever comparator and filter they pass: use one key per comparator and filter.
+     *
+     * @param sortComparator the {@link SortComparator} to order entries by, comparing either their keys or values.
+     * @param filter         which entries to keep, or null to keep them all.
+     * @param cacheKey       the key to cache the view under and look it up by, or null not to cache it.
+     * @return the sorted registry map, unmodifiable.
+     * @throws IllegalStateException if the registry is not frozen yet.
+     */
+    public Map<K, V> sorted(SortComparator<K, V> sortComparator, @Nullable BiPredicate<K, V> filter,
+                            @Nullable String cacheKey) {
+        return sortedView(sortComparator, filter, cacheKey).map();
+    }
+
+    /**
+     * The values of {@link #sorted(SortComparator, BiPredicate, String)} as a list, for looking entries up by their
+     * place in the order. Cached with the map under the same key.
+     *
+     * @return the sorted values, unmodifiable.
+     * @throws IllegalStateException if the registry is not frozen yet.
+     */
+    public List<V> sortedValues(SortComparator<K, V> sortComparator, @Nullable BiPredicate<K, V> filter,
+                                @Nullable String cacheKey) {
+        return sortedView(sortComparator, filter, cacheKey).values();
+    }
+
+    private SortedView<K, V> sortedView(SortComparator<K, V> sortComparator, @Nullable BiPredicate<K, V> filter,
+                                        @Nullable String cacheKey) {
+        if (!frozen) {
+            throw new IllegalStateException("Attempted to sort an unfrozen registry");
+        }
+        if (cacheKey == null) {
+            return sort(sortComparator, filter);
+        }
+        return sortedCaches.computeIfAbsent(cacheKey, key -> sort(sortComparator, filter));
+    }
+
+    private SortedView<K, V> sort(SortComparator<K, V> sortComparator, @Nullable BiPredicate<K, V> filter) {
+        Comparator<Entry<K, V>> order = sortComparator.isKey() ?
+                Entry.comparingByKey(sortComparator.keyComparator()) :
+                Entry.comparingByValue(sortComparator.valueComparator());
+        LinkedHashMap<K, V> map = new LinkedHashMap<>();
+        entries.entrySet().stream()
+                .filter(entry -> filter == null || filter.test(entry.getKey(), entry.getValue()))
+                .sorted(order)
+                .forEachOrdered(entry -> map.put(entry.getKey(), entry.getValue()));
+        return new SortedView<>(Collections.unmodifiableMap(map), List.copyOf(map.values()));
+    }
+
+    /** A sorted view of the registry: the map in order, and its values as a list. */
+    public record SortedView<K, V>(Map<K, V> map, List<V> values) {}
+
+    /** What to order a registry's entries by: their keys or their values, exactly one of the two. */
+    public record SortComparator<K, V>(@Nullable Comparator<K> keyComparator, @Nullable Comparator<V> valueComparator) {
+
+        public SortComparator {
+            if ((keyComparator == null) == (valueComparator == null)) {
+                throw new IllegalArgumentException("Give exactly one of a key comparator and a value comparator");
+            }
+        }
+
+        public static <K, V> SortComparator<K, V> key(Comparator<K> comparator) {
+            return new SortComparator<>(comparator, null);
+        }
+
+        public static <K, V> SortComparator<K, V> value(Comparator<V> comparator) {
+            return new SortComparator<>(null, comparator);
+        }
+
+        public boolean isKey() {
+            return keyComparator != null;
+        }
     }
 
     public static class StringKeyed<V> extends ArcanaRegistry<String, V> {

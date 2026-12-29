@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_nbt",
+              "ops": [
+                {
+                  "op": "replace",
+                  "source": "Aspect",
+                  "target": "BlockEntityTag.Aspect"
+                },
+                {
+                  "op": "replace",
+                  "source": "Amount",
+                  "target": "BlockEntityTag.Amount"
+                },
+                {
+                  "op": "replace",
+                  "source": "Label",
+                  "target": "BlockEntityTag.Label"
+                }
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "arcana:void_jar"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "arcana:blocks/void_jar"
+}

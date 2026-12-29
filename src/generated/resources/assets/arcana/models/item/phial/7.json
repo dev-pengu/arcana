@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "arcana:item/essentia_phial",
+    "layer1": "arcana:item/phial/overlay_7"
+  }
+}
