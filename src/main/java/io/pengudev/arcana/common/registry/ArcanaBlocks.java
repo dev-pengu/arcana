@@ -25,6 +25,7 @@ import io.pengudev.arcana.common.block.TableBlock;
 import io.pengudev.arcana.common.block.TablePart;
 import io.pengudev.arcana.common.block.TaintedGooBlock;
 import io.pengudev.arcana.common.blockentity.JarBlockEntity;
+import io.pengudev.arcana.common.item.JarBlockItem;
 import io.pengudev.arcana.common.item.ShimmeringBlockItem;
 import io.pengudev.arcana.common.recipe.CustomTags;
 import io.pengudev.arcana.datagen.models.BlockModels;
@@ -224,7 +225,8 @@ public class ArcanaBlocks {
                                 .copy(JarBlockEntity.TAG_AMOUNT, "BlockEntityTag." + JarBlockEntity.TAG_AMOUNT)
                                 .copy(JarBlockEntity.TAG_LABEL, "BlockEntityTag." + JarBlockEntity.TAG_LABEL))))))
                 .lang(type.getEnglishName());
-        return (type.isCreative() ? builder.item(ShimmeringBlockItem::new).build() : builder.simpleItem()).register();
+        return (type.isCreative() ? builder.item(ShimmeringBlockItem::new).build() :
+                builder.item(JarBlockItem::new).build()).register();
     }
 
     public static final BlockEntry<EssentiaPipeBlock> ESSENTIA_PIPE = REGISTRATE

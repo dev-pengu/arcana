@@ -2,35 +2,26 @@ package io.pengudev.arcana.common.item;
 
 import io.pengudev.arcana.ArcanaAPI;
 import io.pengudev.arcana.Constants;
-import io.pengudev.arcana.alchemy.EssentiaHandler;
 import io.pengudev.arcana.aspect.Aspect;
 import io.pengudev.arcana.aspect.ColorRange;
 import io.pengudev.arcana.common.alchemy.AlchemyText;
 import io.pengudev.arcana.common.aspect.AspectKnowledge;
-import io.pengudev.arcana.common.block.BaseEssentiaPipeBlock;
 import io.pengudev.arcana.common.registry.ArcanaAspects;
 import io.pengudev.arcana.common.registry.ArcanaSounds;
-import io.pengudev.arcana.common.research.KnowledgeLocks;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.MethodsReturnNonnullByDefault;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundSource;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.BlockState;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -41,7 +32,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 
 @MethodsReturnNonnullByDefault
 @ParametersAreNonnullByDefault
-public class PhialItem extends Item implements CreativeTabVariants {
+public class PhialItem extends Item implements CreativeTabVariants, HeldEssentia.Container {
 
     public static final int CAPACITY = 8;
     public static final String ASPECT_TAG = "Aspect";
@@ -120,106 +111,32 @@ public class PhialItem extends Item implements CreativeTabVariants {
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        Level level = context.getLevel();
-        BlockPos pos = context.getClickedPos();
-        if (level.getBlockState(pos).getBlock() instanceof BaseEssentiaPipeBlock) {
-            return InteractionResult.PASS;
-        }
-        BlockEntity blockEntity = level.getBlockEntity(pos);
-        List<EssentiaHandler> handlers = handlers(blockEntity, context.getClickedFace());
-        if (handlers.isEmpty()) {
-            return InteractionResult.PASS;
-        }
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
-        }
-        Player player = context.getPlayer();
-        BlockState state = level.getBlockState(pos);
-        if (player != null && !KnowledgeLocks.check(player, state.getBlock(), state.getBlock().getName())) {
-            return InteractionResult.FAIL;
-        }
-        ItemStack held = context.getItemInHand();
-        boolean pourFirst = PhialItem.getAmount(held) >= CAPACITY || player != null && player.isSecondaryUseActive();
-        ItemStack result = pourFirst ? pour(held, handlers) : fill(held, handlers);
-        if (result == null && !isEmpty(held)) {
-            result = pourFirst ? fill(held, handlers) : pour(held, handlers);
-        }
-        if (result == null) {
-            return InteractionResult.PASS;
-        }
-        hand(player, context.getHand(), held, result);
-        level.playSound(null, pos, ArcanaSounds.PHIAL_CORKPOP.get(), SoundSource.BLOCKS, 0.6F,
-                0.9F + level.random.nextFloat() * 0.2F);
-        return InteractionResult.CONSUME;
+        return HeldEssentia.useOn(context, this);
     }
 
-    private static List<EssentiaHandler> handlers(@Nullable BlockEntity blockEntity, Direction clicked) {
-        List<EssentiaHandler> found = new ArrayList<>();
-        if (blockEntity == null) {
-            return found;
-        }
-        List<@Nullable Direction> sides = new ArrayList<>();
-        sides.add(clicked);
-        sides.add(null);
-        sides.addAll(List.of(Direction.values()));
-        for (Direction side : sides) {
-            blockEntity.getCapability(EssentiaHandler.CAPABILITY, side).ifPresent(handler -> {
-                if (!found.contains(handler)) {
-                    found.add(handler);
-                }
-            });
-        }
-        return found;
+    @Override
+    public @Nullable Aspect heldAspect(ItemStack stack) {
+        return getAspect(stack);
     }
 
-    private @Nullable ItemStack fill(ItemStack held, List<EssentiaHandler> handlers) {
-        Aspect holding = getAspect(held);
-        int room = CAPACITY - getAmount(held);
-        if (room <= 0) {
-            return null;
-        }
-        for (EssentiaHandler handler : handlers) {
-            List<Aspect> offered = holding != null ? List.of(holding) : List.copyOf(handler.getAspects());
-            for (Aspect aspect : offered) {
-                int taken = handler.extract(aspect, room, true);
-                if (taken > 0) {
-                    taken = handler.extract(aspect, taken, false);
-                    return of(aspect, getAmount(held) + taken);
-                }
-            }
-        }
-        return null;
+    @Override
+    public int heldAmount(ItemStack stack) {
+        return getAmount(stack);
     }
 
-    private @Nullable ItemStack pour(ItemStack held, List<EssentiaHandler> handlers) {
-        Aspect aspect = getAspect(held);
-        int amount = getAmount(held);
-        if (aspect == null) {
-            return null;
-        }
-        for (EssentiaHandler handler : handlers) {
-            int put = handler.insert(aspect, amount, true);
-            if (put > 0) {
-                put = handler.insert(aspect, put, false);
-                return of(aspect, amount - put);
-            }
-        }
-        return null;
+    @Override
+    public int heldCapacity(ItemStack stack) {
+        return CAPACITY;
     }
 
-    private static void hand(@Nullable Player player, InteractionHand hand, ItemStack held, ItemStack result) {
-        if (player == null) {
-            held.setCount(0);
-            return;
-        }
-        if (held.getCount() == 1) {
-            player.setItemInHand(hand, result);
-            return;
-        }
-        held.shrink(1);
-        if (!player.getInventory().add(result)) {
-            player.drop(result, false);
-        }
+    @Override
+    public ItemStack withContents(ItemStack stack, @Nullable Aspect aspect, int amount) {
+        return aspect == null ? new ItemStack(this) : of(aspect, amount);
+    }
+
+    @Override
+    public SoundEvent transferSound() {
+        return ArcanaSounds.PHIAL_CORKPOP.get();
     }
 
     @Override
